@@ -1,0 +1,2028 @@
+{
+ "id": 3,
+ "title": "Функции",
+ "description": "Как упаковывать код в функции: параметры, return, области видимости, lambda, рекурсия и встроенные функции.",
+ "lessons": [
+  {
+   "id": "l3_01",
+   "title": "Создание функций",
+   "minutes": 20,
+   "summary": "def, вызов функции, зачем нужны функции.",
+   "isProject": false,
+   "theory": "## Что такое функция\n**Функция** — именованный блок кода, который можно вызывать много раз. Вы уже пользовались встроенными функциями: `print()`, `len()`, `input()`. Теперь научимся создавать свои.\n\n```\ndef greet():\n    print(\"Привет!\")\n    print(\"Рад тебя видеть\")\n\ngreet()\ngreet()\n```\n\n## Зачем нужны функции\n- **Не повторять код** (принцип DRY — Don't Repeat Yourself).\n- **Разбить задачу на части**: каждая функция делает одно понятное дело.\n- **Упростить чтение**: `calculate_tax()` понятнее, чем 10 строк формул.\n- **Легко исправлять**: ошибку чините в одном месте.\n\n## Как устроено\n- `def` — ключевое слово «определить».\n- Имя функции — по тем же правилам, что и переменные, обычно глагол: `show_menu`, `get_total`.\n- Круглые скобки и двоеточие.\n- Тело — с отступом.\n- Определение функции **не выполняет** её код. Код выполняется при **вызове**: `greet()`.\n\n## Документирование\nПервой строкой тела можно написать строку-описание (docstring) в тройных кавычках — её показывает `help()`.\n\n## Частые ошибки новичков\n! Вызвать функцию до её определения — NameError. Сначала `def`, потом вызов.\n! Забыть скобки при вызове: `greet` — это сама функция, а `greet()` — вызов.\n! Назвать функцию так же, как переменную — одно перезапишет другое.",
+   "examples": [
+    {
+     "title": "Функция-разделитель",
+     "code": "def line():\n    print(\"-\" * 10)\n\nline()\nprint(\"Меню\")\nline()",
+     "lines": [
+      "Определяем функцию line.",
+      "Её тело — вывод линии.",
+      "Первый вызов.",
+      "Обычная команда.",
+      "Второй вызов."
+     ],
+     "output": "----------\nМеню\n----------",
+     "why": "Код внутри def выполняется только при вызове line(). Пустые строки кода не нумеруются.",
+     "stdin": ""
+    },
+    {
+     "title": "Docstring",
+     "code": "def hello():\n    \"\"\"Печатает приветствие.\"\"\"\n    print(\"Hello!\")\n\nprint(hello.__doc__)\nhello()",
+     "lines": [
+      "Определяем функцию.",
+      "Строка документации.",
+      "Тело функции.",
+      "Читаем документацию функции.",
+      "Вызываем."
+     ],
+     "output": "Печатает приветствие.\nHello!",
+     "why": "Docstring хранится в атрибуте __doc__ и помогает понять, что делает функция.",
+     "stdin": ""
+    }
+   ],
+   "note": {
+    "title": "Создание функций",
+    "definition": "Функция — именованный блок кода, который выполняется при вызове.",
+    "rules": [
+     "def имя(): — определение.",
+     "Тело — с отступом.",
+     "имя() — вызов.",
+     "Сначала определить, потом вызывать.",
+     "Имя — глагол в snake_case."
+    ],
+    "syntax": "def имя_функции():\n    \"\"\"Описание.\"\"\"\n    тело",
+    "code": "def stars():\n    print(\"***\")\n\nstars()\nstars()",
+    "output": "***\n***",
+    "remarks": [
+     "greet без () — не вызов.",
+     "Одна функция — одна задача."
+    ],
+    "stdin": ""
+   },
+   "tasks": [
+    {
+     "id": "l3_01_t1",
+     "difficulty": "easy",
+     "kind": "write",
+     "title": "Функция приветствия",
+     "prompt": "Создайте функцию `hello()`, которая выводит `Привет, Python!`. Вызовите её два раза.",
+     "starter": "",
+     "hints": [
+      "def hello():",
+      "Два вызова hello()."
+     ],
+     "solution": "def hello():\n    print(\"Привет, Python!\")\n\nhello()\nhello()",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": "Привет, Python!\nПривет, Python!",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert callable(hello), 'Нужна функция hello'",
+       "hidden": false
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l3_01_t2",
+     "difficulty": "easy",
+     "kind": "predict",
+     "title": "Когда выполняется функция",
+     "prompt": "Что выведет этот код? Впишите вывод точно (каждая строка вывода — с новой строки).",
+     "starter": "def f():\n    print(\"внутри\")\n\nprint(\"начало\")\nf()\nprint(\"конец\")",
+     "hints": [
+      "def не выполняет код сразу."
+     ],
+     "solution": "def f():\n    print(\"внутри\")\n\nprint(\"начало\")\nf()\nprint(\"конец\")",
+     "explanation": "Определение только запоминает функцию; код выполняется при вызове f().",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": "начало\nвнутри\nконец",
+       "assert": null,
+       "hidden": false
+      }
+     ],
+     "answer": "начало\nвнутри\nконец"
+    },
+    {
+     "id": "l3_01_t3",
+     "difficulty": "medium",
+     "kind": "fix",
+     "title": "Вызов до определения",
+     "prompt": "Программа падает с NameError. Переставьте строки так, чтобы она вывела `Меню` в рамке из звёздочек (3 строки).",
+     "starter": "menu()\n\ndef menu():\n    print(\"*****\")\n    print(\"Меню\")\n    print(\"*****\")",
+     "hints": [
+      "Функцию нужно определить до вызова."
+     ],
+     "solution": "def menu():\n    print(\"*****\")\n    print(\"Меню\")\n    print(\"*****\")\n\nmenu()",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": "*****\nМеню\n*****",
+       "assert": null,
+       "hidden": false
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l3_01_t4",
+     "difficulty": "medium",
+     "kind": "write",
+     "title": "Рамка",
+     "prompt": "Создайте функцию `border()`, выводящую строку из 20 символов `=`. Прочитайте заголовок и выведите его между двумя вызовами border().",
+     "starter": "",
+     "hints": [
+      "Функция без параметров.",
+      "Вызов border() дважды."
+     ],
+     "solution": "def border():\n    print(\"=\" * 20)\n\ntitle = input()\nborder()\nprint(title)\nborder()",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "Отчёт",
+       "expected": "====================\nОтчёт\n====================",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "x",
+       "expected": "====================\nx\n====================",
+       "assert": "assert callable(border)",
+       "hidden": false
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l3_01_t5",
+     "difficulty": "hard",
+     "kind": "practical",
+     "title": "Меню программы",
+     "prompt": "Создайте функцию `show_menu()`, которая выводит:\n```\n1. Начать урок\n2. Конспекты\n3. Выход\n```\nЗатем читайте номера пунктов, пока не введут 3. Перед каждым вводом вызывайте show_menu(). На 1 выводите `Урок начат`, на 2 — `Открываю конспекты`, на другое (кроме 3) — `Нет такого пункта`. После 3 выведите `Пока!`.",
+     "starter": "",
+     "hints": [
+      "while True + break.",
+      "show_menu() — в начале каждой итерации."
+     ],
+     "solution": "def show_menu():\n    print(\"1. Начать урок\")\n    print(\"2. Конспекты\")\n    print(\"3. Выход\")\n\nwhile True:\n    show_menu()\n    c = input()\n    if c == \"3\":\n        print(\"Пока!\")\n        break\n    elif c == \"1\":\n        print(\"Урок начат\")\n    elif c == \"2\":\n        print(\"Открываю конспекты\")\n    else:\n        print(\"Нет такого пункта\")",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "1\n3",
+       "expected": "1. Начать урок\n2. Конспекты\n3. Выход\nУрок начат\n1. Начать урок\n2. Конспекты\n3. Выход\nПока!",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "3",
+       "expected": "1. Начать урок\n2. Конспекты\n3. Выход\nПока!",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "2\n9\n3",
+       "expected": "1. Начать урок\n2. Конспекты\n3. Выход\nОткрываю конспекты\n1. Начать урок\n2. Конспекты\n3. Выход\nНет такого пункта\n1. Начать урок\n2. Конспекты\n3. Выход\nПока!",
+       "assert": null,
+       "hidden": true
+      }
+     ],
+     "answer": null
+    }
+   ],
+   "quiz": [
+    {
+     "type": "choice",
+     "question": "Какое слово определяет функцию?",
+     "code": null,
+     "options": [
+      "func",
+      "def",
+      "function"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "def — от define, «определить»."
+    },
+    {
+     "type": "code",
+     "question": "Что выведет код?",
+     "code": "def f():\n    print(\"Привет\")",
+     "options": [
+      "Привет",
+      "Ничего",
+      "Ошибка"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "Функция определена, но не вызвана."
+    },
+    {
+     "type": "choice",
+     "question": "Как вызвать функцию run?",
+     "code": null,
+     "options": [
+      "run",
+      "run()",
+      "call run"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "Вызов — имя и круглые скобки."
+    },
+    {
+     "type": "text",
+     "question": "Сколько раз выведется «А»?",
+     "code": "def a():\n    print(\"А\")\n\na()\na()\na()",
+     "options": [],
+     "correct": -1,
+     "answer": "3",
+     "explanation": "Функция вызвана три раза.",
+     "verify": false
+    }
+   ],
+   "sources": [
+    {
+     "title": "Defining Functions",
+     "url": "https://docs.python.org/3/tutorial/controlflow.html#defining-functions",
+     "license": "Документация Python © Python Software Foundation, PSF License; примеры кода — Zero-Clause BSD"
+    }
+   ]
+  },
+  {
+   "id": "l3_02",
+   "title": "Параметры, аргументы и return",
+   "minutes": 25,
+   "summary": "Передача данных в функцию и возврат результата.",
+   "isProject": false,
+   "theory": "## Параметры и аргументы\nФункции становятся полезнее, когда принимают данные:\n```\ndef greet(name):         # name — параметр\n    print(\"Привет,\", name)\n\ngreet(\"Аня\")             # \"Аня\" — аргумент\n```\n- **Параметр** — переменная в определении функции.\n- **Аргумент** — конкретное значение при вызове.\n\n## return — вернуть результат\n`return` завершает функцию и **отдаёт значение** тому, кто её вызвал:\n```\ndef square(x):\n    return x * x\n\nresult = square(5) + 1   # 26\n```\n\n## print или return?\n- `print` только **показывает** значение человеку.\n- `return` **отдаёт** значение программе: его можно сохранить, сложить, передать дальше.\nФункция без return возвращает `None`.\n\n## Несколько значений\n`return a, b` возвращает кортеж: `mn, mx = min_max(nums)`.\n\n## Особенности return\n- После return код функции не выполняется.\n- return может стоять в нескольких местах (например, в разных ветках if).\n\n## Частые ошибки новичков\n! Использовать print вместо return, а потом пытаться сложить результат: `None + 1` — TypeError.\n! Передать не то количество аргументов — TypeError: missing/takes ... positional arguments.\n! Писать код после return и ждать, что он выполнится.",
+   "examples": [
+    {
+     "title": "return и использование результата",
+     "code": "def area(w, h):\n    return w * h\n\na = area(3, 4)\nprint(a, area(2, 5) + a)",
+     "lines": [
+      "Два параметра.",
+      "Возвращаем произведение.",
+      "Сохраняем результат.",
+      "Используем результат в выражении."
+     ],
+     "output": "12 22",
+     "why": "area(3, 4) возвращает 12, area(2, 5) — 10, 10 + 12 = 22.",
+     "stdin": ""
+    },
+    {
+     "title": "print вместо return",
+     "code": "def bad(x):\n    print(x * 2)\n\ndef good(x):\n    return x * 2\n\nr1 = bad(5)\nr2 = good(5)\nprint(r1, r2)",
+     "lines": [
+      "Функция выводит, но ничего не возвращает.",
+      "Вывод внутри функции.",
+      "Эта функция возвращает результат.",
+      "return.",
+      "bad выводит 10 и возвращает None.",
+      "good ничего не выводит, возвращает 10.",
+      "Сравниваем."
+     ],
+     "output": "10\nNone 10",
+     "why": "Функция без return возвращает None. Первая строка «10» — это print внутри bad.",
+     "stdin": ""
+    }
+   ],
+   "note": {
+    "title": "Параметры и return",
+    "definition": "Параметры принимают данные в функцию, return возвращает результат вызывающему коду.",
+    "rules": [
+     "Параметр — в def, аргумент — при вызове.",
+     "return значение — вернуть и завершить функцию.",
+     "Без return функция возвращает None.",
+     "return a, b — вернуть кортеж.",
+     "print показывает, return отдаёт."
+    ],
+    "syntax": "def имя(параметр1, параметр2):\n    return результат",
+    "code": "def add(a, b):\n    return a + b\n\ns = add(2, 3)\nprint(s * 10)",
+    "output": "50",
+    "remarks": [
+     "Количество аргументов = количеству параметров.",
+     "Код после return не выполняется."
+    ],
+    "stdin": ""
+   },
+   "tasks": [
+    {
+     "id": "l3_02_t1",
+     "difficulty": "easy",
+     "kind": "write",
+     "title": "Удвоение",
+     "prompt": "Напишите функцию `double(x)`, которая возвращает x, умноженное на 2. Ничего не выводите — проверка вызывает функцию сама.",
+     "starter": "",
+     "hints": [
+      "return x * 2",
+      "Не используйте print — нужен return."
+     ],
+     "solution": "def double(x):\n    return x * 2",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert double(2) == 4, 'double(2) должно вернуть 4'",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert double(-5) == -10",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert double(0) == 0",
+       "hidden": true
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert double(2.5) == 5.0",
+       "hidden": true
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l3_02_t2",
+     "difficulty": "easy",
+     "kind": "write",
+     "title": "Максимум из трёх",
+     "prompt": "Напишите функцию `max3(a, b, c)`, возвращающую наибольшее из трёх чисел, без встроенной max().",
+     "starter": "",
+     "hints": [
+      "Заведите переменную m = a и сравните с b и c."
+     ],
+     "solution": "def max3(a, b, c):\n    m = a\n    if b > m:\n        m = b\n    if c > m:\n        m = c\n    return m",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert max3(1, 2, 3) == 3",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert max3(3, 2, 1) == 3",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert max3(-1, -5, -2) == -1",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert max3(7, 7, 7) == 7",
+       "hidden": true
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert max3(1, 9, 2) == 9",
+       "hidden": true
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l3_02_t3",
+     "difficulty": "medium",
+     "kind": "fix",
+     "title": "print вместо return",
+     "prompt": "Функция `percent(part, total)` должна возвращать процент (part / total * 100), но программа падает с TypeError. Исправьте функцию.",
+     "starter": "def percent(part, total):\n    print(part / total * 100)\n\nprint(percent(1, 4) + 0)",
+     "hints": [
+      "Функция должна возвращать значение."
+     ],
+     "solution": "def percent(part, total):\n    return part / total * 100\n\nprint(percent(1, 4) + 0)",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": "25.0",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert percent(1, 2) == 50.0",
+       "hidden": false
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l3_02_t4",
+     "difficulty": "medium",
+     "kind": "write",
+     "title": "Минимум и максимум",
+     "prompt": "Напишите функцию `min_max(nums)`, которая возвращает кортеж (минимум, максимум) списка.",
+     "starter": "",
+     "hints": [
+      "return a, b возвращает кортеж."
+     ],
+     "solution": "def min_max(nums):\n    return min(nums), max(nums)",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert min_max([3, 1, 2]) == (1, 3)",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert min_max([5]) == (5, 5)",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert min_max([-1, 10, 0]) == (-1, 10)",
+       "hidden": true
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l3_02_t5",
+     "difficulty": "medium",
+     "kind": "predict",
+     "title": "Ранний return",
+     "prompt": "Что выведет этот код? Впишите вывод точно (каждая строка вывода — с новой строки).",
+     "starter": "def sign(x):\n    if x > 0:\n        return 'плюс'\n    if x < 0:\n        return 'минус'\n    return 'ноль'\n\nprint(sign(5), sign(0), sign(-2))",
+     "hints": [
+      "return сразу завершает функцию."
+     ],
+     "solution": "def sign(x):\n    if x > 0:\n        return 'плюс'\n    if x < 0:\n        return 'минус'\n    return 'ноль'\n\nprint(sign(5), sign(0), sign(-2))",
+     "explanation": "Для каждого вызова срабатывает первый подходящий return.",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": "плюс ноль минус",
+       "assert": null,
+       "hidden": false
+      }
+     ],
+     "answer": "плюс ноль минус"
+    },
+    {
+     "id": "l3_02_t6",
+     "difficulty": "hard",
+     "kind": "practical",
+     "title": "Проверка простоты",
+     "prompt": "Напишите функцию `is_prime(n)`, возвращающую True, если n — простое число (n ≥ 2 и делится только на 1 и себя), иначе False. Для n < 2 — False.",
+     "starter": "",
+     "hints": [
+      "Проверяйте делители до корня из n.",
+      "Можно возвращать False сразу, как нашли делитель."
+     ],
+     "solution": "def is_prime(n):\n    if n < 2:\n        return False\n    d = 2\n    while d * d <= n:\n        if n % d == 0:\n            return False\n        d += 1\n    return True",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert is_prime(2) is True",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert is_prime(1) is False",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert is_prime(9) is False",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert is_prime(13) is True",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert is_prime(0) is False and is_prime(-7) is False",
+       "hidden": true
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert [x for x in range(30) if is_prime(x)] == [2, 3, 5, 7, 11, 13, 17, 19, 23, 29]",
+       "hidden": true
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert is_prime(1000003) is True",
+       "hidden": true
+      }
+     ],
+     "answer": null
+    }
+   ],
+   "quiz": [
+    {
+     "type": "choice",
+     "question": "Что вернёт функция без return?",
+     "code": null,
+     "options": [
+      "0",
+      "None",
+      "Пустую строку"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "По умолчанию функция возвращает None."
+    },
+    {
+     "type": "code",
+     "question": "Что выведет код?",
+     "code": "def f(x):\n    return x * x\n\nprint(f(2) + 2)",
+     "options": [
+      "6",
+      "None",
+      "Ошибка"
+     ],
+     "correct": 0,
+     "answer": null,
+     "explanation": "f(2) возвращает 4, 4 + 2 = 6."
+    },
+    {
+     "type": "choice",
+     "question": "Как называется значение, передаваемое при вызове функции?",
+     "code": null,
+     "options": [
+      "Параметр",
+      "Аргумент",
+      "Возврат"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "Аргумент — значение при вызове, параметр — имя в def."
+    },
+    {
+     "type": "text",
+     "question": "Что выведет код?",
+     "code": "def f():\n    return 3\n    print('после')\n\nprint(f())",
+     "options": [],
+     "correct": -1,
+     "answer": "3",
+     "explanation": "Функция возвращает 3, строка с print не выполняется.",
+     "verify": true
+    }
+   ],
+   "sources": [
+    {
+     "title": "Defining Functions",
+     "url": "https://docs.python.org/3/tutorial/controlflow.html#defining-functions",
+     "license": "Документация Python © Python Software Foundation, PSF License; примеры кода — Zero-Clause BSD"
+    }
+   ]
+  },
+  {
+   "id": "l3_03",
+   "title": "Позиционные и именованные аргументы, значения по умолчанию",
+   "minutes": 25,
+   "summary": "Как передавать аргументы по позиции и по имени, *args и **kwargs.",
+   "isProject": false,
+   "theory": "## Позиционные аргументы\nЗначения сопоставляются с параметрами **по порядку**:\n```\ndef info(name, age):\n    print(name, age)\n\ninfo(\"Аня\", 20)\n```\n\n## Именованные аргументы\nМожно указать имя параметра — тогда порядок не важен:\n```\ninfo(age=20, name=\"Аня\")\n```\nИменованные аргументы делают вызов понятнее: `connect(timeout=5)` читается лучше, чем `connect(5)`.\n\n## Значения по умолчанию\n```\ndef greet(name, greeting=\"Привет\"):\n    print(f\"{greeting}, {name}!\")\n\ngreet(\"Аня\")                 # Привет, Аня!\ngreet(\"Ян\", \"Здравствуй\")    # Здравствуй, Ян!\n```\nПараметры со значением по умолчанию пишутся **после** обычных.\n\n## Произвольное число аргументов\n- `*args` — собирает лишние позиционные аргументы в кортеж.\n- `**kwargs` — собирает лишние именованные в словарь.\n```\ndef total(*nums):\n    return sum(nums)\ntotal(1, 2, 3)   # 6\n```\n\n## Частые ошибки новичков\n! Позиционный аргумент после именованного: `info(name=\"Аня\", 20)` — SyntaxError.\n! Изменяемое значение по умолчанию: `def add(x, items=[])` — список общий для всех вызовов! Правильно: `items=None`, а внутри `if items is None: items = []`.",
+   "examples": [
+    {
+     "title": "По умолчанию и по имени",
+     "code": "def price(cost, discount=0, tax=20):\n    return cost * (100 - discount) / 100 * (100 + tax) / 100\n\nprint(price(100))\nprint(price(100, 10))\nprint(price(100, tax=0))",
+     "lines": [
+      "Два параметра со значениями по умолчанию.",
+      "Считаем цену со скидкой и налогом.",
+      "Только cost — остальное по умолчанию.",
+      "discount = 10 по позиции.",
+      "tax задан по имени, discount — по умолчанию."
+     ],
+     "output": "120.0\n108.0\n100.0",
+     "why": "Именованный аргумент позволяет пропустить discount и сразу задать tax.",
+     "stdin": ""
+    },
+    {
+     "title": "*args и **kwargs",
+     "code": "def report(title, *values, **options):\n    sep = options.get(\"sep\", \", \")\n    print(title + \":\", sep.join(str(v) for v in values))\n\nreport(\"Числа\", 1, 2, 3)\nreport(\"Буквы\", \"a\", \"b\", sep=\" | \")",
+     "lines": [
+      "title — обязательный, values — кортеж, options — словарь.",
+      "Берём разделитель из options или запятую.",
+      "Выводим значения через разделитель.",
+      "Три значения попадают в values.",
+      "sep попадает в options."
+     ],
+     "output": "Числа: 1, 2, 3\nБуквы: a | b",
+     "why": "*values собирает все позиционные аргументы после title, **options — все именованные.",
+     "stdin": ""
+    }
+   ],
+   "note": {
+    "title": "Виды аргументов",
+    "definition": "Аргументы передаются по позиции или по имени; параметры могут иметь значения по умолчанию.",
+    "rules": [
+     "f(1, 2) — позиционные (по порядку).",
+     "f(b=2, a=1) — именованные (по имени).",
+     "def f(a, b=10) — b по умолчанию.",
+     "*args — кортеж лишних позиционных.",
+     "**kwargs — словарь лишних именованных."
+    ],
+    "syntax": "def f(a, b=значение, *args, **kwargs):",
+    "code": "def hi(name, word=\"Привет\"):\n    return f\"{word}, {name}\"\n\nprint(hi(\"Аня\"))\nprint(hi(word=\"Хай\", name=\"Ян\"))",
+    "output": "Привет, Аня\nХай, Ян",
+    "remarks": [
+     "Позиционные — до именованных.",
+     "Не используйте [] или {} как значение по умолчанию."
+    ],
+    "stdin": ""
+   },
+   "tasks": [
+    {
+     "id": "l3_03_t1",
+     "difficulty": "easy",
+     "kind": "write",
+     "title": "Степень по умолчанию",
+     "prompt": "Напишите функцию `power(x, n=2)`, возвращающую x в степени n.",
+     "starter": "",
+     "hints": [
+      "def power(x, n=2):"
+     ],
+     "solution": "def power(x, n=2):\n    return x ** n",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert power(3) == 9",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert power(2, 3) == 8",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert power(x=5, n=0) == 1",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert power(n=3, x=2) == 8",
+       "hidden": true
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l3_03_t2",
+     "difficulty": "easy",
+     "kind": "predict",
+     "title": "Именованные аргументы",
+     "prompt": "Что выведет этот код? Впишите вывод точно (каждая строка вывода — с новой строки).",
+     "starter": "def f(a, b, c=0):\n    return a * 100 + b * 10 + c\n\nprint(f(1, 2))\nprint(f(c=3, b=2, a=1))\nprint(f(4, c=5, b=6))",
+     "hints": [
+      "Именованные сопоставляются по имени, а не по порядку."
+     ],
+     "solution": "def f(a, b, c=0):\n    return a * 100 + b * 10 + c\n\nprint(f(1, 2))\nprint(f(c=3, b=2, a=1))\nprint(f(4, c=5, b=6))",
+     "explanation": "f(1,2)=120; f(1,2,3)=123; f(4,6,5)=465.",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": "120\n123\n465",
+       "assert": null,
+       "hidden": false
+      }
+     ],
+     "answer": "120\n123\n465"
+    },
+    {
+     "id": "l3_03_t3",
+     "difficulty": "medium",
+     "kind": "write",
+     "title": "Сумма любого количества",
+     "prompt": "Напишите функцию `average(*nums)`, возвращающую среднее арифметическое любого количества чисел. Если чисел нет — верните 0.",
+     "starter": "",
+     "hints": [
+      "nums — это кортеж.",
+      "Пустой кортеж ложен: if not nums."
+     ],
+     "solution": "def average(*nums):\n    if not nums:\n        return 0\n    return sum(nums) / len(nums)",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert average(1, 2, 3) == 2",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert average() == 0",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert average(5) == 5",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert average(1, 2) == 1.5",
+       "hidden": true
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l3_03_t4",
+     "difficulty": "medium",
+     "kind": "fix",
+     "title": "Общий список",
+     "prompt": "Функция `add_item(item, items=[])` должна каждый раз возвращать новый список, если items не передан. Сейчас элементы накапливаются между вызовами. Исправьте.",
+     "starter": "def add_item(item, items=[]):\n    items.append(item)\n    return items",
+     "hints": [
+      "Значение по умолчанию создаётся один раз.",
+      "Используйте None и создавайте список внутри."
+     ],
+     "solution": "def add_item(item, items=None):\n    if items is None:\n        items = []\n    items.append(item)\n    return items",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert add_item(1) == [1]\nassert add_item(2) == [2], 'Второй вызов должен вернуть [2]'",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert add_item(3, [1, 2]) == [1, 2, 3]",
+       "hidden": false
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l3_03_t5",
+     "difficulty": "hard",
+     "kind": "practical",
+     "title": "Форматирование цены",
+     "prompt": "Напишите функцию `format_price(amount, currency=\"руб.\", decimals=2, sep=\" \")`, которая возвращает строку: число с заданным количеством знаков после точки, группами по 3 цифры через sep, и валюту через пробел.\nПример: `format_price(1234567.891)` → `1 234 567.89 руб.`; `format_price(1500, currency=\"$\", decimals=0, sep=\",\")` → `1,500 $`.\nПодсказка: `f\"{x:,.2f}\"` даёт `1,234,567.89`.",
+     "starter": "",
+     "hints": [
+      "Количество знаков можно подставить внутрь формата: f\"{x:,.{decimals}f}\".",
+      "Затем замените запятые на sep."
+     ],
+     "solution": "def format_price(amount, currency=\"руб.\", decimals=2, sep=\" \"):\n    s = f\"{amount:,.{decimals}f}\".replace(\",\", sep)\n    return f\"{s} {currency}\"",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert format_price(1234567.891) == '1 234 567.89 руб.', format_price(1234567.891)",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert format_price(1500, currency='$', decimals=0, sep=',') == '1,500 $'",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert format_price(5) == '5.00 руб.'",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert format_price(999.5, decimals=1) == '999.5 руб.'",
+       "hidden": true
+      }
+     ],
+     "answer": null
+    }
+   ],
+   "quiz": [
+    {
+     "type": "choice",
+     "question": "Какой вызов вызовет ошибку для def f(a, b)?",
+     "code": null,
+     "options": [
+      "f(1, 2)",
+      "f(b=2, a=1)",
+      "f(a=1, 2)"
+     ],
+     "correct": 2,
+     "answer": null,
+     "explanation": "Позиционный аргумент не может идти после именованного."
+    },
+    {
+     "type": "choice",
+     "question": "Что содержит args в def f(*args)?",
+     "code": null,
+     "options": [
+      "Список",
+      "Кортеж",
+      "Словарь"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "*args — кортеж позиционных аргументов."
+    },
+    {
+     "type": "code",
+     "question": "Что выведет код?",
+     "code": "def f(a, b=10):\n    return a + b\n\nprint(f(5))",
+     "options": [
+      "15",
+      "6",
+      "Ошибка"
+     ],
+     "correct": 0,
+     "answer": null,
+     "explanation": "b = 10 по умолчанию."
+    },
+    {
+     "type": "text",
+     "question": "Что выведет код?",
+     "code": "def f(**kw):\n    return kw\n\nprint(f(x=1))",
+     "options": [],
+     "correct": -1,
+     "answer": "{'x': 1}",
+     "explanation": "**kw собирает именованные аргументы в словарь.",
+     "verify": true
+    }
+   ],
+   "sources": [
+    {
+     "title": "More on Defining Functions",
+     "url": "https://docs.python.org/3/tutorial/controlflow.html#more-on-defining-functions",
+     "license": "Документация Python © Python Software Foundation, PSF License; примеры кода — Zero-Clause BSD"
+    }
+   ]
+  },
+  {
+   "id": "l3_04",
+   "title": "Области видимости переменных",
+   "minutes": 20,
+   "summary": "Локальные и глобальные переменные, global и nonlocal.",
+   "isProject": false,
+   "theory": "## Что такое область видимости\n**Область видимости** — часть программы, где переменная доступна.\n- **Локальная** переменная создаётся внутри функции и существует только во время её работы.\n- **Глобальная** переменная создаётся вне функций и видна везде.\n\n```\nx = 10          # глобальная\n\ndef f():\n    y = 5       # локальная\n    print(x, y)\n\nf()\nprint(y)        # NameError: y не существует снаружи\n```\n\n## Правило LEGB\nPython ищет имя по порядку: **L**ocal (в функции) → **E**nclosing (во внешней функции) → **G**lobal (в модуле) → **B**uilt-in (встроенные: print, len).\n\n## Присваивание создаёт локальную переменную\nЕсли внутри функции присвоить значение имени, оно становится **локальным** для всей функции:\n```\ncount = 0\ndef inc():\n    count += 1   # UnboundLocalError!\n```\n\n## global и nonlocal\n`global count` разрешает менять глобальную переменную. `nonlocal` — переменную внешней функции. Но лучше **передавать значения параметрами и возвращать результат через return** — так код понятнее и надёжнее.\n\n## Частые ошибки новичков\n! Ждать, что переменная из функции будет видна снаружи.\n! Злоупотреблять global — программа становится запутанной.\n! Одинаковые имена внутри и снаружи — это **разные** переменные.",
+   "examples": [
+    {
+     "title": "Локальная и глобальная с одним именем",
+     "code": "x = \"глобальная\"\n\ndef f():\n    x = \"локальная\"\n    print(x)\n\nf()\nprint(x)",
+     "lines": [
+      "Глобальная переменная x.",
+      "Определяем функцию.",
+      "Создаём НОВУЮ локальную x.",
+      "Внутри видна локальная.",
+      "Вызов.",
+      "Глобальная не изменилась."
+     ],
+     "output": "локальная\nглобальная",
+     "why": "Присваивание внутри функции создало отдельную локальную переменную.",
+     "stdin": ""
+    },
+    {
+     "title": "Лучше return, чем global",
+     "code": "def add_points(score, points):\n    return score + points\n\nscore = 0\nscore = add_points(score, 10)\nscore = add_points(score, 5)\nprint(score)",
+     "lines": [
+      "Функция принимает текущее значение…",
+      "…и возвращает новое.",
+      "Глобальный счёт.",
+      "Обновляем через return.",
+      "Ещё раз.",
+      "Результат."
+     ],
+     "output": "15",
+     "why": "Функция не трогает глобальные переменные — она получает данные и возвращает результат. Такой код легко тестировать.",
+     "stdin": ""
+    }
+   ],
+   "note": {
+    "title": "Области видимости",
+    "definition": "Область видимости определяет, где доступна переменная: локально (в функции) или глобально.",
+    "rules": [
+     "Локальные переменные живут внутри функции.",
+     "Глобальные видны везде, но меняются только через global.",
+     "Порядок поиска: LEGB.",
+     "Присваивание в функции делает имя локальным.",
+     "Лучше: параметры + return."
+    ],
+    "syntax": "def f():\n    global x\n    x = 1",
+    "code": "n = 1\ndef f():\n    n = 2\n    return n\nprint(f(), n)",
+    "output": "2 1",
+    "remarks": [
+     "UnboundLocalError — изменение глобальной без global.",
+     "Одинаковые имена внутри и снаружи — разные переменные."
+    ],
+    "stdin": ""
+   },
+   "tasks": [
+    {
+     "id": "l3_04_t1",
+     "difficulty": "easy",
+     "kind": "predict",
+     "title": "Чья переменная",
+     "prompt": "Что выведет этот код? Впишите вывод точно (каждая строка вывода — с новой строки).",
+     "starter": "a = 1\n\ndef f():\n    a = 2\n    return a\n\nprint(f())\nprint(a)",
+     "hints": [
+      "Присваивание в функции создаёт локальную переменную."
+     ],
+     "solution": "a = 1\n\ndef f():\n    a = 2\n    return a\n\nprint(f())\nprint(a)",
+     "explanation": "f() возвращает свою локальную a = 2, глобальная a осталась 1.",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": "2\n1",
+       "assert": null,
+       "hidden": false
+      }
+     ],
+     "answer": "2\n1"
+    },
+    {
+     "id": "l3_04_t2",
+     "difficulty": "medium",
+     "kind": "fix",
+     "title": "UnboundLocalError",
+     "prompt": "Функция `inc()` должна увеличивать счётчик. Перепишите её без global: `inc(counter)` принимает значение и возвращает его + 1. Код вызова уже написан.",
+     "starter": "def inc():\n    counter += 1\n\ncounter = 0\ncounter = inc(counter)\ncounter = inc(counter)\nprint(counter)",
+     "hints": [
+      "Функция получает значение параметром и возвращает новое."
+     ],
+     "solution": "def inc(counter):\n    return counter + 1\n\ncounter = 0\ncounter = inc(counter)\ncounter = inc(counter)\nprint(counter)",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": "2",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert inc(5) == 6",
+       "hidden": false
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l3_04_t3",
+     "difficulty": "medium",
+     "kind": "write",
+     "title": "Счётчик вызовов через global",
+     "prompt": "Создайте глобальную переменную `calls = 0` и функцию `ping()`, которая при каждом вызове увеличивает calls на 1 (используйте global) и возвращает строку `pong`.",
+     "starter": "",
+     "hints": [
+      "global calls внутри функции."
+     ],
+     "solution": "calls = 0\n\ndef ping():\n    global calls\n    calls += 1\n    return \"pong\"",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert ping() == 'pong'\nassert ping() == 'pong'\nassert calls == 2, 'После двух вызовов calls должно быть 2'",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert calls == 0",
+       "hidden": true
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l3_04_t4",
+     "difficulty": "medium",
+     "kind": "predict",
+     "title": "Вложенные функции",
+     "prompt": "Что выведет этот код? Впишите вывод точно (каждая строка вывода — с новой строки).",
+     "starter": "def outer():\n    x = 'внешняя'\n    def inner():\n        return x + '!'\n    return inner()\n\nprint(outer())",
+     "hints": [
+      "inner видит переменные outer (Enclosing)."
+     ],
+     "solution": "def outer():\n    x = 'внешняя'\n    def inner():\n        return x + '!'\n    return inner()\n\nprint(outer())",
+     "explanation": "inner не нашла x у себя и взяла её из внешней функции.",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": "внешняя!",
+       "assert": null,
+       "hidden": false
+      }
+     ],
+     "answer": "внешняя!"
+    },
+    {
+     "id": "l3_04_t5",
+     "difficulty": "hard",
+     "kind": "practical",
+     "title": "Счётчик через замыкание",
+     "prompt": "Напишите функцию `make_counter()`, которая возвращает новую функцию. Каждый вызов возвращённой функции увеличивает свой счётчик на 1 и возвращает его.\nРазные счётчики независимы. Используйте nonlocal.",
+     "starter": "",
+     "hints": [
+      "Внутри make_counter создайте count = 0 и вложенную функцию.",
+      "nonlocal count разрешает менять count из внешней функции.",
+      "Верните саму функцию, без скобок."
+     ],
+     "solution": "def make_counter():\n    count = 0\n    def counter():\n        nonlocal count\n        count += 1\n        return count\n    return counter",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "c = make_counter()\nassert c() == 1\nassert c() == 2\nassert c() == 3",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "a = make_counter()\nb = make_counter()\na(); a()\nassert b() == 1, 'Счётчики должны быть независимыми'\nassert a() == 3",
+       "hidden": false
+      }
+     ],
+     "answer": null
+    }
+   ],
+   "quiz": [
+    {
+     "type": "choice",
+     "question": "Где доступна переменная, созданная внутри функции?",
+     "code": null,
+     "options": [
+      "Везде",
+      "Только внутри функции",
+      "Только после вызова"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "Локальные переменные существуют только внутри функции."
+    },
+    {
+     "type": "code",
+     "question": "Что выведет код?",
+     "code": "x = 5\ndef f():\n    x = 10\nf()\nprint(x)",
+     "options": [
+      "5",
+      "10",
+      "Ошибка"
+     ],
+     "correct": 0,
+     "answer": null,
+     "explanation": "Функция создала локальную x, глобальная осталась 5."
+    },
+    {
+     "type": "choice",
+     "question": "Что означает L в правиле LEGB?",
+     "code": null,
+     "options": [
+      "Library",
+      "Local",
+      "List"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "Local — локальная область функции."
+    },
+    {
+     "type": "text",
+     "question": "Что выведет код?",
+     "code": "x = 10\ndef f():\n    global x\n    x += 1\nf()\nprint(x)",
+     "options": [],
+     "correct": -1,
+     "answer": "11",
+     "explanation": "global разрешает изменить глобальную переменную.",
+     "verify": true
+    }
+   ],
+   "sources": [
+    {
+     "title": "Python Scopes and Namespaces",
+     "url": "https://docs.python.org/3/tutorial/classes.html#python-scopes-and-namespaces",
+     "license": "Документация Python © Python Software Foundation, PSF License; примеры кода — Zero-Clause BSD"
+    }
+   ]
+  },
+  {
+   "id": "l3_05",
+   "title": "Lambda-функции",
+   "minutes": 15,
+   "summary": "Короткие анонимные функции и где их использовать.",
+   "isProject": false,
+   "theory": "## Что такое lambda\n**lambda** — короткая функция без имени, записанная в одну строку:\n```\nsquare = lambda x: x * x\nprint(square(4))    # 16\n```\nЭто то же самое, что:\n```\ndef square(x):\n    return x * x\n```\n\n## Синтаксис\n`lambda параметры: выражение` — результат выражения возвращается автоматически, `return` не пишут.\n\n## Где применяется\nЧаще всего — как аргумент другой функции:\n- `sorted(people, key=lambda p: p[\"age\"])` — сортировка по возрасту.\n- `max(words, key=lambda w: len(w))` — самое длинное слово.\n- `list(map(lambda x: x * 2, nums))` — применить к каждому.\n- `list(filter(lambda x: x > 0, nums))` — отфильтровать.\n\n## Ограничения\n- Только одно выражение: нельзя писать циклы, несколько строк, присваивания.\n- Если логика сложная — используйте обычный def: он понятнее и его можно документировать.\n\n## Частые ошибки новичков\n! Писать `return` внутри lambda — SyntaxError.\n! Делать слишком сложные lambda — код становится нечитаемым.",
+   "examples": [
+    {
+     "title": "Сортировка с lambda",
+     "code": "people = [(\"Аня\", 25), (\"Ян\", 19), (\"Олег\", 31)]\nby_age = sorted(people, key=lambda p: p[1])\nprint(by_age[0][0], by_age[-1][0])\nprint(max(people, key=lambda p: len(p[0])))",
+     "lines": [
+      "Список пар (имя, возраст).",
+      "Сортируем по второму элементу — возрасту.",
+      "Самый молодой и самый старший.",
+      "Человек с самым длинным именем."
+     ],
+     "output": "Ян Олег\n('Олег', 31)",
+     "why": "key получает функцию, которая для каждого элемента возвращает «по чему сравнивать».",
+     "stdin": ""
+    },
+    {
+     "title": "map и filter",
+     "code": "nums = [1, -2, 3, -4, 5]\nprint(list(map(lambda x: x * x, nums)))\nprint(list(filter(lambda x: x > 0, nums)))",
+     "lines": [
+      "Список чисел.",
+      "map применяет lambda к каждому элементу.",
+      "filter оставляет элементы, для которых lambda вернула True."
+     ],
+     "output": "[1, 4, 9, 16, 25]\n[1, 3, 5]",
+     "why": "map и filter возвращают «ленивые» объекты, list() превращает их в списки.",
+     "stdin": ""
+    }
+   ],
+   "note": {
+    "title": "Lambda-функции",
+    "definition": "lambda — анонимная функция из одного выражения.",
+    "rules": [
+     "lambda аргументы: выражение.",
+     "return не пишется.",
+     "Используется в key=, map, filter.",
+     "Сложная логика — через def."
+    ],
+    "syntax": "lambda x, y: x + y",
+    "code": "add = lambda a, b: a + b\nprint(add(2, 3))\nprint(sorted([\"bb\", \"a\", \"ccc\"], key=lambda s: len(s)))",
+    "output": "5\n['a', 'bb', 'ccc']",
+    "remarks": [
+     "В lambda нельзя циклы и присваивания.",
+     "Читаемость важнее краткости."
+    ],
+    "stdin": ""
+   },
+   "tasks": [
+    {
+     "id": "l3_05_t1",
+     "difficulty": "easy",
+     "kind": "write",
+     "title": "Lambda-утроение",
+     "prompt": "Создайте переменную `triple`, содержащую lambda-функцию, которая утраивает число.",
+     "starter": "",
+     "hints": [
+      "triple = lambda x: ..."
+     ],
+     "solution": "triple = lambda x: x * 3",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert triple(3) == 9",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert triple(-1) == -3",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert triple.__name__ == '<lambda>', 'Используйте lambda'",
+       "hidden": false
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l3_05_t2",
+     "difficulty": "easy",
+     "kind": "predict",
+     "title": "map",
+     "prompt": "Что выведет этот код? Впишите вывод точно (каждая строка вывода — с новой строки).",
+     "starter": "print(list(map(lambda s: s.upper(), ['a', 'b'])))",
+     "hints": [
+      "map применяет функцию к каждому элементу."
+     ],
+     "solution": "print(list(map(lambda s: s.upper(), ['a', 'b'])))",
+     "explanation": "Каждая строка переводится в верхний регистр.",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": "['A', 'B']",
+       "assert": null,
+       "hidden": false
+      }
+     ],
+     "answer": "['A', 'B']"
+    },
+    {
+     "id": "l3_05_t3",
+     "difficulty": "medium",
+     "kind": "write",
+     "title": "Сортировка по последней букве",
+     "prompt": "Прочитайте слова через пробел и выведите их через пробел, отсортированные по последней букве (используйте sorted с key=lambda). При равенстве сохраните исходный порядок.",
+     "starter": "",
+     "hints": [
+      "w[-1] — последняя буква.",
+      "sorted устойчив: равные остаются в исходном порядке."
+     ],
+     "solution": "words = input().split()\nprint(*sorted(words, key=lambda w: w[-1]))",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "кот рыба слон",
+       "expected": "рыба слон кот",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "ab ba",
+       "expected": "ba ab",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "xc ya zb",
+       "expected": "ya zb xc",
+       "assert": null,
+       "hidden": true
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l3_05_t4",
+     "difficulty": "medium",
+     "kind": "fix",
+     "title": "return в lambda",
+     "prompt": "Исправьте lambda-функцию `is_even`, чтобы она возвращала True для чётных чисел.",
+     "starter": "is_even = lambda n: return n % 2 == 0",
+     "hints": [
+      "В lambda не пишут return."
+     ],
+     "solution": "is_even = lambda n: n % 2 == 0",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert is_even(4) is True and is_even(3) is False",
+       "hidden": false
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l3_05_t5",
+     "difficulty": "hard",
+     "kind": "practical",
+     "title": "Фильтр товаров",
+     "prompt": "Каждая строка — `название цена`, до строки `конец`. Затем строка с максимальной ценой M.\nС помощью filter и lambda оставьте товары с ценой не больше M, отсортируйте их по цене по возрастанию (sorted + lambda) и выведите названия через запятую с пробелом. Если таких нет — `ничего`.",
+     "starter": "",
+     "hints": [
+      "filter(lambda it: it[1] <= m, items)",
+      "sorted(..., key=lambda it: it[1])"
+     ],
+     "solution": "items = []\nwhile True:\n    s = input()\n    if s == \"конец\":\n        break\n    name, price = s.split()\n    items.append((name, int(price)))\nm = int(input())\nok = sorted(filter(lambda it: it[1] <= m, items), key=lambda it: it[1])\nprint(\", \".join(it[0] for it in ok) if ok else \"ничего\")",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "хлеб 50\nсыр 300\nчай 120\nконец\n150",
+       "expected": "хлеб, чай",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "икра 5000\nконец\n100",
+       "expected": "ничего",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "a 1\nb 1\nконец\n1",
+       "expected": "a, b",
+       "assert": null,
+       "hidden": true
+      }
+     ],
+     "answer": null
+    }
+   ],
+   "quiz": [
+    {
+     "type": "choice",
+     "question": "Что вернёт (lambda x: x + 1)(5)?",
+     "code": null,
+     "options": [
+      "5",
+      "6",
+      "Ошибку"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "lambda вызывается сразу с аргументом 5."
+    },
+    {
+     "type": "choice",
+     "question": "Можно ли в lambda использовать цикл for с несколькими строками?",
+     "code": null,
+     "options": [
+      "Да",
+      "Нет"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "lambda — только одно выражение."
+    },
+    {
+     "type": "code",
+     "question": "Что выведет код?",
+     "code": "print(list(filter(lambda x: x > 1, [1, 2, 3])))",
+     "options": [
+      "[1, 2, 3]",
+      "[2, 3]",
+      "[3]"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "filter оставляет числа больше 1."
+    },
+    {
+     "type": "text",
+     "question": "Что выведет код?",
+     "code": "print(max([\"a\", \"ccc\", \"bb\"], key=lambda s: len(s)))",
+     "options": [],
+     "correct": -1,
+     "answer": "ccc",
+     "explanation": "max с key=len выбирает самую длинную строку.",
+     "verify": true
+    }
+   ],
+   "sources": [
+    {
+     "title": "Lambda Expressions",
+     "url": "https://docs.python.org/3/tutorial/controlflow.html#lambda-expressions",
+     "license": "Документация Python © Python Software Foundation, PSF License; примеры кода — Zero-Clause BSD"
+    }
+   ]
+  },
+  {
+   "id": "l3_06",
+   "title": "Рекурсия",
+   "minutes": 25,
+   "summary": "Функции, которые вызывают сами себя.",
+   "isProject": false,
+   "theory": "## Что такое рекурсия\n**Рекурсия** — когда функция вызывает саму себя. Задача решается через ту же задачу, но меньшего размера.\n\nПример: факториал `5! = 5 · 4!`, а `4! = 4 · 3!` … и так до `1! = 1`.\n```\ndef factorial(n):\n    if n <= 1:          # базовый случай\n        return 1\n    return n * factorial(n - 1)   # рекурсивный шаг\n```\n\n## Два обязательных элемента\n1. **Базовый случай** — условие, при котором функция НЕ вызывает себя и сразу возвращает ответ.\n2. **Рекурсивный шаг** — вызов себя с **уменьшенной** задачей, которая приближается к базовому случаю.\n\n## Как это работает\nКаждый вызов ждёт результата следующего. Вызовы складываются в **стек**: factorial(3) → factorial(2) → factorial(1) = 1, затем результаты возвращаются обратно: 2 · 1 = 2, 3 · 2 = 6.\n\n## Где применяется\nОбход папок и деревьев, вложенные структуры (JSON), алгоритмы «разделяй и властвуй» (быстрая сортировка, бинарный поиск), фракталы.\n\n## Ограничение\nPython ограничивает глубину рекурсии (около 1000 вызовов) — при превышении будет `RecursionError`. Для простых повторений лучше цикл.\n\n## Частые ошибки новичков\n! Нет базового случая или он недостижим — бесконечная рекурсия, RecursionError.\n! Забыть return перед рекурсивным вызовом — функция вернёт None.",
+   "examples": [
+    {
+     "title": "Факториал",
+     "code": "def factorial(n):\n    if n <= 1:\n        return 1\n    return n * factorial(n - 1)\n\nprint(factorial(5))",
+     "lines": [
+      "Определяем рекурсивную функцию.",
+      "Базовый случай…",
+      "…возвращаем 1.",
+      "Рекурсивный шаг: n · (n-1)!",
+      "5! = 120."
+     ],
+     "output": "120",
+     "why": "factorial(5) = 5·factorial(4) = 5·4·factorial(3) = … = 5·4·3·2·1 = 120.",
+     "stdin": ""
+    },
+    {
+     "title": "Сумма вложенного списка",
+     "code": "def deep_sum(data):\n    total = 0\n    for x in data:\n        if isinstance(x, list):\n            total += deep_sum(x)\n        else:\n            total += x\n    return total\n\nprint(deep_sum([1, [2, 3], [4, [5, 6]]]))",
+     "lines": [
+      "Функция суммирует числа на любой глубине.",
+      "Копилка.",
+      "Для каждого элемента…",
+      "…если это список…",
+      "…считаем его сумму рекурсивно.",
+      "Иначе…",
+      "…это число, добавляем.",
+      "Возвращаем сумму.",
+      "Вызываем для вложенного списка."
+     ],
+     "output": "21",
+     "why": "Цикл не умеет «заглядывать» на неизвестную глубину, а рекурсия — умеет: для каждого вложенного списка вызывается та же функция.",
+     "stdin": ""
+    }
+   ],
+   "note": {
+    "title": "Рекурсия",
+    "definition": "Рекурсия — вызов функцией самой себя для решения меньшей подзадачи.",
+    "rules": [
+     "Обязателен базовый случай (без вызова себя).",
+     "Каждый шаг уменьшает задачу.",
+     "return перед рекурсивным вызовом.",
+     "Предел глубины ~1000 — RecursionError."
+    ],
+    "syntax": "def f(n):\n    if базовый_случай:\n        return ответ\n    return ... f(меньше) ...",
+    "code": "def countdown(n):\n    if n == 0:\n        return \"Старт\"\n    return str(n) + \" \" + countdown(n - 1)\n\nprint(countdown(3))",
+    "output": "3 2 1 Старт",
+    "remarks": [
+     "Нет базового случая → бесконечная рекурсия.",
+     "Для простых повторов лучше цикл."
+    ],
+    "stdin": ""
+   },
+   "tasks": [
+    {
+     "id": "l3_06_t1",
+     "difficulty": "easy",
+     "kind": "write",
+     "title": "Сумма от 1 до n",
+     "prompt": "Напишите рекурсивную функцию `rsum(n)`, возвращающую 1 + 2 + … + n (для n = 0 — 0). Не используйте циклы и sum().",
+     "starter": "",
+     "hints": [
+      "Базовый случай: n == 0.",
+      "rsum(n) = n + rsum(n - 1)."
+     ],
+     "solution": "def rsum(n):\n    if n == 0:\n        return 0\n    return n + rsum(n - 1)",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert rsum(0) == 0",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert rsum(1) == 1",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert rsum(4) == 10",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert rsum(100) == 5050",
+       "hidden": true
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l3_06_t2",
+     "difficulty": "easy",
+     "kind": "predict",
+     "title": "Трассировка",
+     "prompt": "Что выведет этот код? Впишите вывод точно (каждая строка вывода — с новой строки).",
+     "starter": "def f(n):\n    if n == 0:\n        return ''\n    return f(n - 1) + str(n)\n\nprint(f(4))",
+     "hints": [
+      "Сначала вычисляется f(n-1), потом дописывается n."
+     ],
+     "solution": "def f(n):\n    if n == 0:\n        return ''\n    return f(n - 1) + str(n)\n\nprint(f(4))",
+     "explanation": "f(4) = f(3) + '4' = f(2) + '3' + '4' = … = '1234'.",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": "1234",
+       "assert": null,
+       "hidden": false
+      }
+     ],
+     "answer": "1234"
+    },
+    {
+     "id": "l3_06_t3",
+     "difficulty": "medium",
+     "kind": "write",
+     "title": "Числа Фибоначчи",
+     "prompt": "Напишите рекурсивную функцию `fib(n)`: fib(0) = 0, fib(1) = 1, fib(n) = fib(n-1) + fib(n-2).",
+     "starter": "",
+     "hints": [
+      "Два базовых случая: n == 0 и n == 1.",
+      "if n < 2: return n"
+     ],
+     "solution": "def fib(n):\n    if n < 2:\n        return n\n    return fib(n - 1) + fib(n - 2)",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert fib(0) == 0 and fib(1) == 1",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert fib(2) == 1",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert fib(10) == 55",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert [fib(i) for i in range(8)] == [0, 1, 1, 2, 3, 5, 8, 13]",
+       "hidden": true
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l3_06_t4",
+     "difficulty": "medium",
+     "kind": "fix",
+     "title": "Забытый return",
+     "prompt": "Функция `power(x, n)` должна рекурсивно возводить x в степень n, но возвращает None. Исправьте.",
+     "starter": "def power(x, n):\n    if n == 0:\n        return 1\n    x * power(x, n - 1)",
+     "hints": [
+      "Результат рекурсивного вызова нужно вернуть."
+     ],
+     "solution": "def power(x, n):\n    if n == 0:\n        return 1\n    return x * power(x, n - 1)",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert power(2, 10) == 1024",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert power(5, 0) == 1",
+       "hidden": false
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l3_06_t5",
+     "difficulty": "hard",
+     "kind": "practical",
+     "title": "Разворот строки рекурсией",
+     "prompt": "Напишите рекурсивную функцию `reverse(s)`, возвращающую строку задом наперёд, без срезов с шагом -1 и без reversed().",
+     "starter": "",
+     "hints": [
+      "Разворот строки = разворот хвоста + первая буква.",
+      "Базовый случай — строка из 0 или 1 символа."
+     ],
+     "solution": "def reverse(s):\n    if len(s) <= 1:\n        return s\n    return reverse(s[1:]) + s[0]",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert reverse('abc') == 'cba'",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert reverse('') == ''",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert reverse('a') == 'a'",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert reverse('Python') == 'nohtyP'",
+       "hidden": true
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l3_06_t6",
+     "difficulty": "hard",
+     "kind": "practical",
+     "title": "Глубина вложенности",
+     "prompt": "Напишите функцию `depth(data)`, возвращающую максимальную глубину вложенности списков: depth([]) = 1, depth([1, 2]) = 1, depth([1, [2]]) = 2, depth([[[]]]) = 3. Для не-списка верните 0.",
+     "starter": "",
+     "hints": [
+      "isinstance(x, list) проверяет, список ли это.",
+      "Глубина = 1 + максимальная глубина элементов."
+     ],
+     "solution": "def depth(data):\n    if not isinstance(data, list):\n        return 0\n    inner = [depth(x) for x in data]\n    return 1 + (max(inner) if inner else 0)",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert depth([]) == 1",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert depth([1, 2]) == 1",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert depth([1, [2]]) == 2",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert depth([[[]]]) == 3",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert depth(5) == 0",
+       "hidden": true
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert depth([1, [2, [3, [4]]], [5]]) == 4",
+       "hidden": true
+      }
+     ],
+     "answer": null
+    }
+   ],
+   "quiz": [
+    {
+     "type": "choice",
+     "question": "Что обязательно должно быть в рекурсивной функции?",
+     "code": null,
+     "options": [
+      "Цикл",
+      "Базовый случай",
+      "Глобальная переменная"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "Без базового случая рекурсия бесконечна."
+    },
+    {
+     "type": "choice",
+     "question": "Какая ошибка возникнет при бесконечной рекурсии?",
+     "code": null,
+     "options": [
+      "ZeroDivisionError",
+      "RecursionError",
+      "SyntaxError"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "Python ограничивает глубину рекурсии."
+    },
+    {
+     "type": "code",
+     "question": "Что вернёт f(3)?",
+     "code": "def f(n):\n    if n == 0:\n        return 0\n    return n + f(n - 1)",
+     "options": [
+      "3",
+      "6",
+      "None"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "3 + 2 + 1 + 0 = 6."
+    },
+    {
+     "type": "text",
+     "question": "Что выведет код?",
+     "code": "def p(n):\n    return 1 if n == 0 else 2 * p(n - 1)\n\nprint(p(3))",
+     "options": [],
+     "correct": -1,
+     "answer": "8",
+     "explanation": "2 · 2 · 2 · 1 = 8.",
+     "verify": true
+    }
+   ],
+   "sources": [
+    {
+     "title": "Python Docs: sys.getrecursionlimit()",
+     "url": "https://docs.python.org/3/library/sys.html#sys.getrecursionlimit",
+     "license": "Документация Python © Python Software Foundation, PSF License; примеры кода — Zero-Clause BSD"
+    }
+   ]
+  },
+  {
+   "id": "l3_07",
+   "title": "Встроенные функции",
+   "minutes": 20,
+   "summary": "Обзор самых полезных встроенных функций Python.",
+   "isProject": false,
+   "theory": "## Что это такое\n**Встроенные функции** доступны всегда, без import. Вы уже знаете `print`, `input`, `len`, `type`, `int`. Вот самые полезные остальные.\n\n## Числа\n- `abs(x)` — модуль; `round(x, n)` — округление.\n- `min(...)`, `max(...)`, `sum(...)`.\n- `pow(x, y)`, `divmod(a, b)` → `(a // b, a % b)`.\n\n## Последовательности\n- `range`, `enumerate`, `zip` — перебор.\n- `sorted(x, key=, reverse=)`, `reversed(x)`.\n- `any(x)`, `all(x)`.\n- `map(f, x)`, `filter(f, x)`.\n\n## Типы и преобразования\n`int`, `float`, `str`, `bool`, `list`, `tuple`, `set`, `dict`, `type`, `isinstance(x, тип)`.\n\n## Символы\n`ord(\"A\")` → 65 (код символа), `chr(65)` → \"A\".\n\n## Справка\n`help(функция)` показывает описание, `dir(объект)` — список его методов.\n\n## Почему важно знать встроенные функции\nОни написаны на C, работают быстро и проверены миллионами программистов. Не изобретайте велосипед: `sum(nums)` лучше, чем свой цикл.\n\n## Частые ошибки новичков\n! Называть переменные именами встроенных функций (`sum = 0`, `list = []`, `max = 5`) — функция перестаёт работать до конца программы.\n! Забывать, что `reversed`, `map`, `filter`, `zip` возвращают итераторы — для вывода оборачивайте в `list()`.",
+   "examples": [
+    {
+     "title": "Числовые функции",
+     "code": "print(abs(-7), round(3.14159, 2))\nprint(divmod(17, 5))\nprint(min(4, 9, 1), max([2, 8, 3]))",
+     "lines": [
+      "Модуль и округление.",
+      "Целая часть и остаток вместе.",
+      "min от аргументов, max от списка."
+     ],
+     "output": "7 3.14\n(3, 2)\n1 8",
+     "why": "divmod(17, 5) возвращает кортеж (17 // 5, 17 % 5).",
+     "stdin": ""
+    },
+    {
+     "title": "ord, chr, isinstance",
+     "code": "print(ord(\"a\"), chr(98))\nshift = \"\".join(chr(ord(c) + 1) for c in \"abc\")\nprint(shift)\nprint(isinstance(5, int), isinstance(\"5\", int))",
+     "lines": [
+      "Код буквы a и символ с кодом 98.",
+      "Сдвигаем каждую букву на 1 вперёд.",
+      "Результат сдвига.",
+      "Проверка типа."
+     ],
+     "output": "97 b\nbcd\nTrue False",
+     "why": "ord и chr переводят символ в число и обратно — так работает, например, шифр Цезаря.",
+     "stdin": ""
+    }
+   ],
+   "note": {
+    "title": "Встроенные функции",
+    "definition": "Встроенные функции доступны без импорта и решают частые задачи.",
+    "rules": [
+     "abs, round, min, max, sum, divmod.",
+     "sorted, reversed, enumerate, zip.",
+     "map, filter, any, all.",
+     "isinstance(x, тип).",
+     "ord(символ), chr(код), help(), dir()."
+    ],
+    "syntax": "функция(аргументы)",
+    "code": "print(sum([1, 2, 3]), divmod(7, 2))\nprint(list(reversed([1, 2, 3])))\nprint(ord(\"A\"), chr(66))",
+    "output": "6 (3, 1)\n[3, 2, 1]\n65 B",
+    "remarks": [
+     "Не называйте переменные sum, list, max.",
+     "reversed/map/filter → оберните в list()."
+    ],
+    "stdin": ""
+   },
+   "tasks": [
+    {
+     "id": "l3_07_t1",
+     "difficulty": "easy",
+     "kind": "predict",
+     "title": "divmod и abs",
+     "prompt": "Что выведет этот код? Впишите вывод точно (каждая строка вывода — с новой строки).",
+     "starter": "q, r = divmod(23, 7)\nprint(q, r, abs(q - r * 10))",
+     "hints": [
+      "divmod возвращает (частное, остаток)."
+     ],
+     "solution": "q, r = divmod(23, 7)\nprint(q, r, abs(q - r * 10))",
+     "explanation": "23 = 7·3 + 2; |3 - 20| = 17.",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": "3 2 17",
+       "assert": null,
+       "hidden": false
+      }
+     ],
+     "answer": "3 2 17"
+    },
+    {
+     "id": "l3_07_t2",
+     "difficulty": "easy",
+     "kind": "write",
+     "title": "Статистика",
+     "prompt": "Прочитайте числа через пробел и выведите через пробел: минимум, максимум, сумму и количество — используя встроенные функции.",
+     "starter": "",
+     "hints": [
+      "min, max, sum, len."
+     ],
+     "solution": "a = [int(x) for x in input().split()]\nprint(min(a), max(a), sum(a), len(a))",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "3 1 2",
+       "expected": "1 3 6 3",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "5",
+       "expected": "5 5 5 1",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "-1 -2",
+       "expected": "-2 -1 -3 2",
+       "assert": null,
+       "hidden": true
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l3_07_t3",
+     "difficulty": "medium",
+     "kind": "write",
+     "title": "Шифр Цезаря",
+     "prompt": "Напишите функцию `caesar(text, k)`, сдвигающую каждую строчную латинскую букву a–z на k позиций по кругу (z + 1 = a). Остальные символы не меняйте.",
+     "starter": "",
+     "hints": [
+      "ord(c) - ord('a') — номер буквы от 0 до 25.",
+      "% 26 замыкает алфавит в круг."
+     ],
+     "solution": "def caesar(text, k):\n    res = []\n    for c in text:\n        if 'a' <= c <= 'z':\n            res.append(chr((ord(c) - ord('a') + k) % 26 + ord('a')))\n        else:\n            res.append(c)\n    return ''.join(res)",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert caesar('abc', 1) == 'bcd'",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert caesar('xyz', 2) == 'zab'",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert caesar('hello, world!', 3) == 'khoor, zruog!'",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert caesar('abc', 26) == 'abc'",
+       "hidden": true
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert caesar(caesar('python', 5), -5) == 'python'",
+       "hidden": true
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l3_07_t4",
+     "difficulty": "medium",
+     "kind": "fix",
+     "title": "Сломанный sum",
+     "prompt": "Программа падает с TypeError: 'int' object is not callable. Исправьте имя переменной.",
+     "starter": "sum = 0\nfor x in [1, 2, 3]:\n    sum += x\nprint(sum, sum([10, 20]))",
+     "hints": [
+      "Переменная перекрыла встроенную функцию."
+     ],
+     "solution": "total = 0\nfor x in [1, 2, 3]:\n    total += x\nprint(total, sum([10, 20]))",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": "6 30",
+       "assert": null,
+       "hidden": false
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l3_07_t5",
+     "difficulty": "hard",
+     "kind": "practical",
+     "title": "Анализ оценок",
+     "prompt": "Прочитайте оценки (от 1 до 5) через пробел. Выведите:\n1) `Все положительные: Да/Нет` (все ≥ 3, используйте all);\n2) `Есть пятёрки: Да/Нет` (any);\n3) `Средний балл: X` (round до 2 знаков);\n4) `По убыванию: ...` (sorted, reverse=True, через пробел).",
+     "starter": "",
+     "hints": [
+      "list(map(int, input().split())) — список чисел.",
+      "all(...) и any(...) с генераторным выражением."
+     ],
+     "solution": "g = list(map(int, input().split()))\nyes = lambda b: \"Да\" if b else \"Нет\"\nprint(\"Все положительные:\", yes(all(x >= 3 for x in g)))\nprint(\"Есть пятёрки:\", yes(any(x == 5 for x in g)))\nprint(\"Средний балл:\", round(sum(g) / len(g), 2))\nprint(\"По убыванию:\", *sorted(g, reverse=True))",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "5 4 3",
+       "expected": "Все положительные: Да\nЕсть пятёрки: Да\nСредний балл: 4.0\nПо убыванию: 5 4 3",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "2 4 4",
+       "expected": "Все положительные: Нет\nЕсть пятёрки: Нет\nСредний балл: 3.33\nПо убыванию: 4 4 2",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "3",
+       "expected": "Все положительные: Да\nЕсть пятёрки: Нет\nСредний балл: 3.0\nПо убыванию: 3",
+       "assert": null,
+       "hidden": true
+      }
+     ],
+     "answer": null
+    }
+   ],
+   "quiz": [
+    {
+     "type": "choice",
+     "question": "Что вернёт ord('A')?",
+     "code": null,
+     "options": [
+      "1",
+      "65",
+      "'A'"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "ord возвращает числовой код символа."
+    },
+    {
+     "type": "choice",
+     "question": "Что вернёт divmod(10, 3)?",
+     "code": null,
+     "options": [
+      "(3, 1)",
+      "3.33",
+      "(1, 3)"
+     ],
+     "correct": 0,
+     "answer": null,
+     "explanation": "Частное 3, остаток 1."
+    },
+    {
+     "type": "code",
+     "question": "Что выведет код?",
+     "code": "print(list(reversed([1, 2, 3])))",
+     "options": [
+      "[3, 2, 1]",
+      "<list_reverseiterator ...>",
+      "Ошибка"
+     ],
+     "correct": 0,
+     "answer": null,
+     "explanation": "list() превращает итератор в список."
+    },
+    {
+     "type": "text",
+     "question": "Что выведет код?",
+     "code": "print(chr(67))",
+     "options": [],
+     "correct": -1,
+     "answer": "C",
+     "explanation": "chr(67) — символ с кодом 67.",
+     "verify": true
+    }
+   ],
+   "sources": [
+    {
+     "title": "Built-in Functions",
+     "url": "https://docs.python.org/3/library/functions.html",
+     "license": "Документация Python © Python Software Foundation, PSF License; примеры кода — Zero-Clause BSD"
+    }
+   ]
+  }
+ ]
+}

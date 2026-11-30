@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">Python Academy</string>
+    <string name="widget_main_name">Python Academy: обучение</string>
+    <string name="widget_main_description">Прогресс, текущий урок, задание и вопрос дня</string>
+    <string name="widget_streak_name">Python Academy: серия 🔥</string>
+    <string name="widget_streak_description">Сколько дней подряд вы занимаетесь</string>
+</resources>

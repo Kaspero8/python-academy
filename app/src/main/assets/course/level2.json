@@ -1,0 +1,2611 @@
+{
+ "id": 2,
+ "title": "Структуры данных",
+ "description": "Списки, кортежи, множества и словари: как хранить много значений и работать с ними.",
+ "lessons": [
+  {
+   "id": "l2_01",
+   "title": "Списки",
+   "minutes": 25,
+   "summary": "Упорядоченные изменяемые коллекции: создание, доступ, изменение.",
+   "isProject": false,
+   "theory": "## Что такое список\n**Список** (`list`) — это упорядоченный набор значений в квадратных скобках через запятую:\n```\nfruits = [\"яблоко\", \"банан\", \"вишня\"]\nnumbers = [3, 1, 4, 1, 5]\nempty = []\n```\nСписок может хранить значения любых типов, даже вперемешку.\n\n## Для чего нужен\nКогда данных много: оценки за четверть, список покупок, сообщения в чате. Вместо 30 переменных — один список.\n\n## Как работает\n- Элементы пронумерованы с **нуля**: `fruits[0]` → \"яблоко\".\n- `len(fruits)` — количество элементов.\n- Элемент можно заменить: `fruits[1] = \"груша\"` — списки **изменяемые**.\n- Добавить в конец: `fruits.append(\"киви\")`.\n- Проверить наличие: `\"банан\" in fruits` → True/False.\n- Перебрать: `for f in fruits:`.\n\n## Полезные функции\n`sum(numbers)`, `max(numbers)`, `min(numbers)`, `sorted(numbers)` — новая отсортированная копия.\n\n## Список из ввода\n```\nnums = [int(x) for x in input().split()]\n```\n`split()` разбивает строку по пробелам, а запись в квадратных скобках (списковое включение) превращает каждую часть в число.\n\n## Частые ошибки новичков\n! Индекс равный длине: у списка из 3 элементов нет `a[3]` — IndexError.\n! `a = a.append(5)` — append ничего не возвращает (None), список потеряется.\n! `b = a` не копирует список: обе переменные указывают на один и тот же список. Копия — `a.copy()` или `a[:]`.",
+   "examples": [
+    {
+     "title": "Создание и изменение",
+     "code": "langs = [\"Python\", \"Java\", \"C\"]\nprint(langs[0], len(langs))\nlangs[2] = \"Go\"\nlangs.append(\"Rust\")\nprint(langs)",
+     "lines": [
+      "Список из трёх строк.",
+      "Первый элемент и длина.",
+      "Заменяем третий элемент (индекс 2).",
+      "Добавляем в конец.",
+      "Выводим весь список."
+     ],
+     "output": "Python 3\n['Python', 'Java', 'Go', 'Rust']",
+     "why": "Индексы начинаются с 0, поэтому langs[2] — третий элемент. append добавляет элемент в конец.",
+     "stdin": ""
+    },
+    {
+     "title": "Числа из строки ввода",
+     "code": "nums = [int(x) for x in input().split()]\nprint(sum(nums), max(nums), min(nums))\nprint(sorted(nums))",
+     "lines": [
+      "Разбиваем ввод по пробелам и превращаем части в числа.",
+      "Сумма, максимум и минимум.",
+      "Отсортированная копия."
+     ],
+     "output": "5 2 9 1\n17 9 1\n[1, 2, 5, 9]",
+     "why": "split() даёт ['5', '2', '9', '1'], а int(x) для каждого элемента — числа. Первая строка вывода — эхо ввода.",
+     "stdin": "5 2 9 1"
+    }
+   ],
+   "note": {
+    "title": "Списки (list)",
+    "definition": "Список — упорядоченная изменяемая коллекция элементов в [ ].",
+    "rules": [
+     "Индексы с 0: a[0] — первый, a[-1] — последний.",
+     "len(a) — длина.",
+     "a.append(x) — добавить в конец.",
+     "x in a — проверка наличия.",
+     "sum, max, min, sorted."
+    ],
+    "syntax": "имя = [элемент1, элемент2, ...]",
+    "code": "a = [3, 1, 2]\na.append(5)\na[0] = 10\nprint(a, len(a), sum(a))",
+    "output": "[10, 1, 2, 5] 4 18",
+    "remarks": [
+     "b = a — не копия! Копия: a.copy().",
+     "a = a.append(x) — ошибка: append возвращает None."
+    ],
+    "stdin": ""
+   },
+   "tasks": [
+    {
+     "id": "l2_01_t1",
+     "difficulty": "easy",
+     "kind": "write",
+     "title": "Первый и последний",
+     "prompt": "Прочитайте строку чисел через пробел. Выведите первое и последнее число через пробел.",
+     "starter": "",
+     "hints": [
+      "a[-1] — последний элемент."
+     ],
+     "solution": "a = input().split()\nprint(a[0], a[-1])",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "1 2 3",
+       "expected": "1 3",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "7",
+       "expected": "7 7",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "10 20",
+       "expected": "10 20",
+       "assert": null,
+       "hidden": true
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l2_01_t2",
+     "difficulty": "easy",
+     "kind": "write",
+     "title": "Сумма списка",
+     "prompt": "Прочитайте числа через пробел и выведите их сумму и среднее (среднее округлите до 2 знаков) — две строки.",
+     "starter": "",
+     "hints": [
+      "Среднее = сумма / количество.",
+      "round(x, 2)"
+     ],
+     "solution": "a = [int(x) for x in input().split()]\nprint(sum(a))\nprint(round(sum(a) / len(a), 2))",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "1 2 3",
+       "expected": "6\n2.0",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "5 5 6",
+       "expected": "16\n5.33",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "10",
+       "expected": "10\n10.0",
+       "assert": null,
+       "hidden": true
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l2_01_t3",
+     "difficulty": "medium",
+     "kind": "predict",
+     "title": "Изменение списка",
+     "prompt": "Что выведет этот код? Впишите вывод точно (каждая строка вывода — с новой строки).",
+     "starter": "a = [1, 2, 3]\nb = a\nb.append(4)\nprint(a)",
+     "hints": [
+      "b = a не создаёт копию."
+     ],
+     "solution": "a = [1, 2, 3]\nb = a\nb.append(4)\nprint(a)",
+     "explanation": "a и b указывают на один и тот же список, поэтому изменение через b видно в a.",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": "[1, 2, 3, 4]",
+       "assert": null,
+       "hidden": false
+      }
+     ],
+     "answer": "[1, 2, 3, 4]"
+    },
+    {
+     "id": "l2_01_t4",
+     "difficulty": "medium",
+     "kind": "fix",
+     "title": "Потерянный список",
+     "prompt": "Программа должна добавить в список число 100 и вывести его, но выводит None. Исправьте.",
+     "starter": "a = [1, 2, 3]\na = a.append(100)\nprint(a)",
+     "hints": [
+      "Что возвращает метод append?"
+     ],
+     "solution": "a = [1, 2, 3]\na.append(100)\nprint(a)",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": "[1, 2, 3, 100]",
+       "assert": null,
+       "hidden": false
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l2_01_t5",
+     "difficulty": "medium",
+     "kind": "write",
+     "title": "Больше среднего",
+     "prompt": "Прочитайте числа через пробел. Выведите через пробел те, что строго больше среднего арифметического, в исходном порядке.",
+     "starter": "",
+     "hints": [
+      "Сначала посчитайте среднее.",
+      "print(*res) выводит элементы через пробел."
+     ],
+     "solution": "a = [int(x) for x in input().split()]\navg = sum(a) / len(a)\nres = []\nfor x in a:\n    if x > avg:\n        res.append(x)\nprint(*res)",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "1 2 3 4 5",
+       "expected": "4 5",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "10 0",
+       "expected": "10",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "5 1 9 3",
+       "expected": "5 9",
+       "assert": null,
+       "hidden": true
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l2_01_t6",
+     "difficulty": "hard",
+     "kind": "practical",
+     "title": "Список покупок",
+     "prompt": "Читайте названия товаров по одному, пока не будет введена пустая строка. Если товар уже есть в списке, не добавляйте его повторно.\nВыведите количество уникальных товаров, затем товары в порядке добавления через запятую с пробелом.",
+     "starter": "",
+     "hints": [
+      "not in — проверка отсутствия.",
+      "\", \".join(items) соединяет строки списка."
+     ],
+     "solution": "items = []\nwhile True:\n    s = input()\n    if s == \"\":\n        break\n    if s not in items:\n        items.append(s)\nprint(len(items))\nprint(\", \".join(items))",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "хлеб\nмолоко\nхлеб\nсыр\n\n",
+       "expected": "3\nхлеб, молоко, сыр",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "чай\n\n",
+       "expected": "1\nчай",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "a\nb\na\nb\nc\n\n",
+       "expected": "3\na, b, c",
+       "assert": null,
+       "hidden": true
+      }
+     ],
+     "answer": null
+    }
+   ],
+   "quiz": [
+    {
+     "type": "choice",
+     "question": "Какой индекс у первого элемента списка?",
+     "code": null,
+     "options": [
+      "1",
+      "0",
+      "-1"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "Индексация начинается с нуля."
+    },
+    {
+     "type": "code",
+     "question": "Что выведет код?",
+     "code": "print(len([5, 6, 7]))",
+     "options": [
+      "3",
+      "4",
+      "Ошибка"
+     ],
+     "correct": 0,
+     "answer": null,
+     "explanation": "В списке три элемента."
+    },
+    {
+     "type": "code",
+     "question": "Что выведет код?",
+     "code": "a = [1, 2]\nprint(a.append(3))",
+     "options": [
+      "[1, 2]",
+      "None",
+      "[1, 2, 3]"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "append изменяет список и возвращает None."
+    },
+    {
+     "type": "text",
+     "question": "Что выведет код?",
+     "code": "print([\"a\", \"b\", \"c\"][-1])",
+     "options": [],
+     "correct": -1,
+     "answer": "c",
+     "explanation": "Индекс -1 — последний элемент.",
+     "verify": true
+    }
+   ],
+   "sources": [
+    {
+     "title": "More on Lists",
+     "url": "https://docs.python.org/3/tutorial/datastructures.html#more-on-lists",
+     "license": "Документация Python © Python Software Foundation, PSF License; примеры кода — Zero-Clause BSD"
+    }
+   ]
+  },
+  {
+   "id": "l2_02",
+   "title": "Индексы и срезы",
+   "minutes": 20,
+   "summary": "Доступ к частям строк и списков: [start:stop:step].",
+   "isProject": false,
+   "theory": "## Индексы\nУ строк и списков каждый элемент имеет номер:\n```\ns = \"Python\"\n#    P y t h o n\n#    0 1 2 3 4 5\n#   -6-5-4-3-2-1\n```\nОтрицательные индексы считаются с конца: `s[-1]` → \"n\".\n\n## Срезы\n**Срез** берёт часть последовательности: `s[start:stop:step]`.\n- `start` — откуда (включительно), по умолчанию с начала.\n- `stop` — докуда (**не включительно**), по умолчанию до конца.\n- `step` — шаг, по умолчанию 1.\n\n```\ns[0:3]    # \"Pyt\"\ns[2:]     # \"thon\"\ns[:2]     # \"Py\"\ns[::2]    # \"Pto\"\ns[::-1]   # \"nohtyP\" — разворот\n```\n\n## Где применяется\nВзять первые N элементов (`a[:N]`), последние N (`a[-N:]`), развернуть строку, проверить палиндром, копировать список (`a[:]`).\n\n## Важно\n- Срез **не вызывает ошибку** при выходе за границы: `\"abc\"[1:100]` → \"bc\".\n- Срез создаёт **новый** объект.\n- Строки неизменяемы: `s[0] = \"J\"` — TypeError. Нужно собрать новую строку: `\"J\" + s[1:]`.\n\n## Частые ошибки новичков\n! Забыть, что stop не включается: `s[0:3]` — это 3 символа, индексы 0, 1, 2.\n! Путать `s[-1]` (последний элемент) и `s[:-1]` (всё, кроме последнего).",
+   "examples": [
+    {
+     "title": "Срезы строки",
+     "code": "s = \"программирование\"\nprint(s[:9])\nprint(s[-4:])\nprint(s[::-1][:4])",
+     "lines": [
+      "Строка из 16 букв.",
+      "Первые 9 символов.",
+      "Последние 4.",
+      "Разворачиваем и берём первые 4."
+     ],
+     "output": "программи\nание\nеина",
+     "why": "s[:9] — индексы 0–8. s[-4:] — с четвёртого с конца до конца. Развёрнутая строка начинается с «еина».",
+     "stdin": ""
+    },
+    {
+     "title": "Срезы списка",
+     "code": "a = [10, 20, 30, 40, 50]\nprint(a[1:4])\nprint(a[::2])\nb = a[:]\nb[0] = 0\nprint(a[0], b[0])",
+     "lines": [
+      "Список из пяти чисел.",
+      "Индексы 1, 2, 3.",
+      "Каждый второй.",
+      "Полная копия списка.",
+      "Меняем копию.",
+      "Оригинал не изменился."
+     ],
+     "output": "[20, 30, 40]\n[10, 30, 50]\n10 0",
+     "why": "a[:] создаёт новый список, поэтому изменения b не затрагивают a.",
+     "stdin": ""
+    }
+   ],
+   "note": {
+    "title": "Индексы и срезы",
+    "definition": "Срез — часть последовательности: s[start:stop:step].",
+    "rules": [
+     "Индексы с 0, отрицательные — с конца.",
+     "stop не включается.",
+     "s[::-1] — разворот.",
+     "a[:] — копия списка.",
+     "Строки неизменяемы."
+    ],
+    "syntax": "последовательность[start:stop:step]",
+    "code": "s = \"Python\"\nprint(s[1:4], s[-2:], s[::-1])",
+    "output": "yth on nohtyP",
+    "remarks": [
+     "Выход за границы в срезе — не ошибка.",
+     "s[-1] — элемент, s[:-1] — всё без последнего."
+    ],
+    "stdin": ""
+   },
+   "tasks": [
+    {
+     "id": "l2_02_t1",
+     "difficulty": "easy",
+     "kind": "predict",
+     "title": "Срезы",
+     "prompt": "Что выведет этот код? Впишите вывод точно (каждая строка вывода — с новой строки).",
+     "starter": "s = \"abcdef\"\nprint(s[1:3])\nprint(s[-2:])\nprint(s[::2])",
+     "hints": [
+      "stop не включается.",
+      "Шаг 2 — каждый второй."
+     ],
+     "solution": "s = \"abcdef\"\nprint(s[1:3])\nprint(s[-2:])\nprint(s[::2])",
+     "explanation": "s[1:3] = индексы 1, 2; s[-2:] — два последних; s[::2] — 0, 2, 4.",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": "bc\nef\nace",
+       "assert": null,
+       "hidden": false
+      }
+     ],
+     "answer": "bc\nef\nace"
+    },
+    {
+     "id": "l2_02_t2",
+     "difficulty": "easy",
+     "kind": "write",
+     "title": "Разворот",
+     "prompt": "Прочитайте строку и выведите её задом наперёд.",
+     "starter": "",
+     "hints": [
+      "Срез с шагом -1."
+     ],
+     "solution": "s = input()\nprint(s[::-1])",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "Python",
+       "expected": "nohtyP",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "abc",
+       "expected": "cba",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "а роза упала",
+       "expected": "алапу азор а",
+       "assert": null,
+       "hidden": true
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l2_02_t3",
+     "difficulty": "medium",
+     "kind": "write",
+     "title": "Палиндром",
+     "prompt": "Прочитайте слово и выведите `Да`, если оно читается одинаково в обе стороны (без учёта регистра), иначе `Нет`. Подсказка: `s.lower()` переводит строку в нижний регистр.",
+     "starter": "",
+     "hints": [
+      "Сравните строку с её разворотом.",
+      "Приведите к нижнему регистру."
+     ],
+     "solution": "s = input().lower()\nif s == s[::-1]:\n    print(\"Да\")\nelse:\n    print(\"Нет\")",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "Шалаш",
+       "expected": "Да",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "python",
+       "expected": "Нет",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "Казак",
+       "expected": "Да",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "a",
+       "expected": "Да",
+       "assert": null,
+       "hidden": true
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l2_02_t4",
+     "difficulty": "medium",
+     "kind": "fix",
+     "title": "Изменение строки",
+     "prompt": "Нужно заменить первую букву слова на заглавную `J` (python → Jython), но программа падает с TypeError. Исправьте.",
+     "starter": "s = input()\ns[0] = \"J\"\nprint(s)",
+     "hints": [
+      "Строки нельзя менять по индексу — соберите новую.",
+      "\"J\" + s[1:]"
+     ],
+     "solution": "s = input()\ns = \"J\" + s[1:]\nprint(s)",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "python",
+       "expected": "Jython",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "ava",
+       "expected": "Jva",
+       "assert": null,
+       "hidden": false
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l2_02_t5",
+     "difficulty": "hard",
+     "kind": "practical",
+     "title": "Середина и края",
+     "prompt": "Прочитайте числа через пробел (не меньше 2). Выведите три строки:\n1) первые два элемента через пробел;\n2) последние два через пробел;\n3) все элементы, кроме первого и последнего, через пробел (если таких нет — пустую строку).",
+     "starter": "",
+     "hints": [
+      "a[:2], a[-2:], a[1:-1]",
+      "print(*список) печатает элементы через пробел."
+     ],
+     "solution": "a = input().split()\nprint(*a[:2])\nprint(*a[-2:])\nprint(*a[1:-1])",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "1 2 3 4 5",
+       "expected": "1 2\n4 5\n2 3 4",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "7 8",
+       "expected": "7 8\n7 8",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "1 2 3",
+       "expected": "1 2\n2 3\n2",
+       "assert": null,
+       "hidden": true
+      }
+     ],
+     "answer": null
+    }
+   ],
+   "quiz": [
+    {
+     "type": "code",
+     "question": "Что выведет код?",
+     "code": "print(\"Python\"[0:3])",
+     "options": [
+      "Pyt",
+      "Pyth",
+      "yth"
+     ],
+     "correct": 0,
+     "answer": null,
+     "explanation": "Индексы 0, 1, 2."
+    },
+    {
+     "type": "choice",
+     "question": "Как развернуть строку s?",
+     "code": null,
+     "options": [
+      "s.reverse()",
+      "s[::-1]",
+      "s[-1]"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "У строк нет reverse(), разворот — срез с шагом -1."
+    },
+    {
+     "type": "code",
+     "question": "Что произойдёт?",
+     "code": "print(\"abc\"[1:100])",
+     "options": [
+      "Выведется ''",
+      "IndexError",
+      "Выведется 'bc'"
+     ],
+     "correct": 2,
+     "answer": null,
+     "explanation": "Срез не выходит за границы с ошибкой."
+    },
+    {
+     "type": "text",
+     "question": "Что выведет код?",
+     "code": "print([1, 2, 3, 4][1:3])",
+     "options": [],
+     "correct": -1,
+     "answer": "[2, 3]",
+     "explanation": "Срез с индекса 1 по 3 (не включая).",
+     "verify": true
+    }
+   ],
+   "sources": [
+    {
+     "title": "Strings: indexing and slicing",
+     "url": "https://docs.python.org/3/tutorial/introduction.html#text",
+     "license": "Документация Python © Python Software Foundation, PSF License; примеры кода — Zero-Clause BSD"
+    }
+   ]
+  },
+  {
+   "id": "l2_03",
+   "title": "Методы списков",
+   "minutes": 20,
+   "summary": "append, insert, remove, pop, sort, reverse, index, count.",
+   "isProject": false,
+   "theory": "## Что такое метод\n**Метод** — функция, которая «принадлежит» объекту. Вызывается через точку: `список.метод()`.\n\n## Основные методы списков\n- `append(x)` — добавить в конец.\n- `insert(i, x)` — вставить x на позицию i.\n- `extend(other)` — добавить все элементы другого списка.\n- `remove(x)` — удалить **первое** вхождение x (ValueError, если нет).\n- `pop()` — удалить и вернуть последний; `pop(i)` — элемент с индексом i.\n- `index(x)` — индекс первого вхождения.\n- `count(x)` — сколько раз встречается x.\n- `sort()` — отсортировать на месте; `sort(reverse=True)` — по убыванию.\n- `reverse()` — развернуть на месте.\n- `clear()` — очистить.\n- Удаление по индексу: `del a[i]`.\n\n## sort() или sorted()?\n- `a.sort()` меняет сам список и возвращает **None**.\n- `sorted(a)` возвращает **новый** список, a не меняется.\n\n## Частые ошибки новичков\n! `a = a.sort()` — теперь a равно None.\n! Удалять элементы из списка во время перебора `for x in a` — элементы будут пропускаться. Перебирайте копию `a[:]` или создайте новый список.\n! `remove` удаляет по значению, `pop` — по индексу.",
+   "examples": [
+    {
+     "title": "Методы в действии",
+     "code": "a = [3, 1, 2]\na.append(5)\na.insert(0, 9)\na.remove(1)\nlast = a.pop()\nprint(a, last)",
+     "lines": [
+      "Исходный список.",
+      "[3, 1, 2, 5]",
+      "[9, 3, 1, 2, 5]",
+      "Удаляем значение 1: [9, 3, 2, 5]",
+      "Забираем последний — 5.",
+      "Выводим."
+     ],
+     "output": "[9, 3, 2] 5",
+     "why": "Каждый метод меняет список на месте; pop ещё и возвращает удалённый элемент.",
+     "stdin": ""
+    },
+    {
+     "title": "sort и sorted",
+     "code": "a = [4, 2, 8]\nb = sorted(a)\nprint(a, b)\na.sort(reverse=True)\nprint(a)",
+     "lines": [
+      "Исходный список.",
+      "sorted возвращает новый отсортированный.",
+      "a не изменился.",
+      "Сортируем a по убыванию на месте.",
+      "Выводим a."
+     ],
+     "output": "[4, 2, 8] [2, 4, 8]\n[8, 4, 2]",
+     "why": "sorted() не трогает оригинал, sort() изменяет список.",
+     "stdin": ""
+    }
+   ],
+   "note": {
+    "title": "Методы списков",
+    "definition": "Методы списка — функции, вызываемые через точку и изменяющие или анализирующие список.",
+    "rules": [
+     "append(x), insert(i, x), extend(lst).",
+     "remove(x) — по значению, pop(i) — по индексу.",
+     "index(x), count(x).",
+     "sort(), reverse() — на месте, возвращают None.",
+     "sorted(a) — новая копия."
+    ],
+    "syntax": "список.метод(аргументы)",
+    "code": "a = [5, 3, 5, 1]\nprint(a.count(5), a.index(3))\na.sort()\nprint(a)",
+    "output": "2 1\n[1, 3, 5, 5]",
+    "remarks": [
+     "a = a.sort() → None!",
+     "Не удаляйте из списка, который перебираете."
+    ],
+    "stdin": ""
+   },
+   "tasks": [
+    {
+     "id": "l2_03_t1",
+     "difficulty": "easy",
+     "kind": "predict",
+     "title": "Цепочка методов",
+     "prompt": "Что выведет этот код? Впишите вывод точно (каждая строка вывода — с новой строки).",
+     "starter": "a = [1, 2, 3]\na.insert(1, 7)\na.pop(0)\nprint(a)",
+     "hints": [
+      "insert(1, 7) ставит 7 на позицию 1.",
+      "pop(0) удаляет первый."
+     ],
+     "solution": "a = [1, 2, 3]\na.insert(1, 7)\na.pop(0)\nprint(a)",
+     "explanation": "[1, 7, 2, 3] → [7, 2, 3].",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": "[7, 2, 3]",
+       "assert": null,
+       "hidden": false
+      }
+     ],
+     "answer": "[7, 2, 3]"
+    },
+    {
+     "id": "l2_03_t2",
+     "difficulty": "easy",
+     "kind": "write",
+     "title": "Сортировка по убыванию",
+     "prompt": "Прочитайте числа через пробел и выведите их по убыванию через пробел.",
+     "starter": "",
+     "hints": [
+      "sort(reverse=True)"
+     ],
+     "solution": "a = [int(x) for x in input().split()]\na.sort(reverse=True)\nprint(*a)",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "3 1 2",
+       "expected": "3 2 1",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "5",
+       "expected": "5",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "10 -1 7 7",
+       "expected": "10 7 7 -1",
+       "assert": null,
+       "hidden": true
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l2_03_t3",
+     "difficulty": "medium",
+     "kind": "write",
+     "title": "Сколько раз",
+     "prompt": "Первая строка — слова через пробел, вторая — искомое слово. Выведите, сколько раз оно встречается, и индекс первого вхождения (или -1, если его нет) — через пробел.",
+     "starter": "",
+     "hints": [
+      "count и index.",
+      "index вызывает ошибку, если элемента нет — проверьте через in."
+     ],
+     "solution": "words = input().split()\nw = input()\nif w in words:\n    print(words.count(w), words.index(w))\nelse:\n    print(0, -1)",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "a b a c\na",
+       "expected": "2 0",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "кот пёс кот\nпёс",
+       "expected": "1 1",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "x y\nz",
+       "expected": "0 -1",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "a a a\na",
+       "expected": "3 0",
+       "assert": null,
+       "hidden": true
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l2_03_t4",
+     "difficulty": "medium",
+     "kind": "fix",
+     "title": "Сортировка потеряла список",
+     "prompt": "Программа должна выводить отсортированный список, но выводит None. Исправьте.",
+     "starter": "a = [int(x) for x in input().split()]\na = a.sort()\nprint(a)",
+     "hints": [
+      "sort() возвращает None."
+     ],
+     "solution": "a = [int(x) for x in input().split()]\na.sort()\nprint(a)",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "3 1 2",
+       "expected": "[1, 2, 3]",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "9 8",
+       "expected": "[8, 9]",
+       "assert": null,
+       "hidden": false
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l2_03_t5",
+     "difficulty": "hard",
+     "kind": "practical",
+     "title": "Удалить все отрицательные",
+     "prompt": "Прочитайте числа через пробел и выведите список без отрицательных чисел (в виде списка Python, например `[1, 2]`). Порядок сохраните.",
+     "starter": "",
+     "hints": [
+      "Создайте новый список из подходящих элементов.",
+      "Удаление во время перебора даёт ошибки."
+     ],
+     "solution": "a = [int(x) for x in input().split()]\nres = [x for x in a if x >= 0]\nprint(res)",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "1 -2 -3 4",
+       "expected": "[1, 4]",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "-1 -1",
+       "expected": "[]",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "0 5 -5",
+       "expected": "[0, 5]",
+       "assert": null,
+       "hidden": true
+      },
+      {
+       "stdin": "-1 -2 3 -4 -5",
+       "expected": "[3]",
+       "assert": null,
+       "hidden": true
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l2_03_t6",
+     "difficulty": "hard",
+     "kind": "practical",
+     "title": "Очередь в магазине",
+     "prompt": "Обрабатывайте команды по одной строке до команды `конец`:\n`+ имя` — человек встаёт в конец очереди;\n`-` — первый в очереди уходит (выведите его имя; если очередь пуста — `пусто`).\nПосле `конец` выведите оставшуюся очередь через пробел (или `пусто`).",
+     "starter": "",
+     "hints": [
+      "Имя — это cmd[2:].",
+      "pop(0) забирает первого.",
+      "Пустой список ложен: if queue:"
+     ],
+     "solution": "queue = []\nwhile True:\n    cmd = input()\n    if cmd == \"конец\":\n        break\n    if cmd.startswith(\"+\"):\n        queue.append(cmd[2:])\n    elif cmd == \"-\":\n        if queue:\n            print(queue.pop(0))\n        else:\n            print(\"пусто\")\nprint(\" \".join(queue) if queue else \"пусто\")",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "+ Аня\n+ Олег\n-\n+ Ян\nконец",
+       "expected": "Аня\nОлег Ян",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "-\nконец",
+       "expected": "пусто\nпусто",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "+ a\n-\n-\n+ b\nконец",
+       "expected": "a\nпусто\nb",
+       "assert": null,
+       "hidden": true
+      }
+     ],
+     "answer": null
+    }
+   ],
+   "quiz": [
+    {
+     "type": "choice",
+     "question": "Какой метод удаляет элемент по значению?",
+     "code": null,
+     "options": [
+      "pop",
+      "remove",
+      "del"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "remove(x) удаляет первое вхождение значения x."
+    },
+    {
+     "type": "code",
+     "question": "Что выведет код?",
+     "code": "a = [3, 2, 1]\nprint(a.sort())",
+     "options": [
+      "[1, 2, 3]",
+      "None",
+      "[3, 2, 1]"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "sort() возвращает None."
+    },
+    {
+     "type": "choice",
+     "question": "Что вернёт [1, 2, 2, 3].count(2)?",
+     "code": null,
+     "options": [
+      "1",
+      "2",
+      "3"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "Число 2 встречается дважды."
+    },
+    {
+     "type": "text",
+     "question": "Что выведет код?",
+     "code": "a = [1, 2, 3]\nprint(a.pop())",
+     "options": [],
+     "correct": -1,
+     "answer": "3",
+     "explanation": "pop() удаляет и возвращает последний элемент.",
+     "verify": true
+    }
+   ],
+   "sources": [
+    {
+     "title": "More on Lists",
+     "url": "https://docs.python.org/3/tutorial/datastructures.html#more-on-lists",
+     "license": "Документация Python © Python Software Foundation, PSF License; примеры кода — Zero-Clause BSD"
+    }
+   ]
+  },
+  {
+   "id": "l2_04",
+   "title": "Методы строк",
+   "minutes": 25,
+   "summary": "upper, lower, strip, split, join, replace, find, startswith, isdigit.",
+   "isProject": false,
+   "theory": "## Строки и методы\nСтроки неизменяемы: каждый метод **возвращает новую строку**, оригинал не меняется.\n\n## Регистр\n`upper()` — ВСЕ ЗАГЛАВНЫЕ, `lower()` — все строчные, `capitalize()` — первая заглавная, `title()` — Каждое Слово С Заглавной.\n\n## Очистка\n`strip()` — убрать пробелы по краям (`lstrip`, `rstrip` — слева/справа).\n\n## Разбиение и склейка\n- `split()` — разбить по пробелам в список; `split(\",\")` — по запятой.\n- `\"-\".join(список)` — склеить элементы списка строк через разделитель.\n\n## Поиск и замена\n- `find(sub)` — индекс первого вхождения или -1.\n- `count(sub)` — сколько раз встречается.\n- `replace(old, new)` — заменить все вхождения.\n- `startswith(x)`, `endswith(x)` — начинается/заканчивается ли.\n- `sub in s` — проверка наличия подстроки.\n\n## Проверки\n`isdigit()` — только цифры, `isalpha()` — только буквы, `isspace()`, `isupper()`, `islower()`.\n\n## Частые ошибки новичков\n! Вызывать метод и не сохранять результат: `s.upper()` сам по себе s не изменит. Нужно `s = s.upper()`.\n! `join` вызывается у разделителя, а не у списка: `\", \".join(words)`, а не `words.join(\", \")`.\n! join работает только со списком строк: числа сначала превратите в str.",
+   "examples": [
+    {
+     "title": "Очистка и регистр",
+     "code": "raw = \"   пРиВеТ, Мир   \"\nclean = raw.strip().lower()\nprint(clean)\nprint(clean.capitalize())\nprint(raw)",
+     "lines": [
+      "Строка с лишними пробелами и странным регистром.",
+      "Убираем пробелы и переводим в нижний регистр.",
+      "Выводим результат.",
+      "Первая буква заглавная.",
+      "Оригинал не изменился."
+     ],
+     "output": "привет, мир\nПривет, мир\n   пРиВеТ, Мир",
+     "why": "Методы строк возвращают новые строки. raw остаётся прежней (пробелы в конце вывода не видны).",
+     "stdin": ""
+    },
+    {
+     "title": "split, join, replace",
+     "code": "date = \"2026-11-30\"\nparts = date.split(\"-\")\nprint(parts)\nprint(\".\".join(parts[::-1]))\nprint(date.replace(\"-\", \"/\"))",
+     "lines": [
+      "Дата в формате ГГГГ-ММ-ДД.",
+      "Разбиваем по дефису.",
+      "Список из трёх строк.",
+      "Разворачиваем и склеиваем через точку.",
+      "Заменяем все дефисы."
+     ],
+     "output": "['2026', '11', '30']\n30.11.2026\n2026/11/30",
+     "why": "split превращает строку в список, join — список в строку.",
+     "stdin": ""
+    }
+   ],
+   "note": {
+    "title": "Методы строк",
+    "definition": "Методы строк возвращают новую строку или информацию о строке; сама строка не меняется.",
+    "rules": [
+     "upper(), lower(), capitalize(), title().",
+     "strip() — убрать пробелы по краям.",
+     "split(разделитель) → список.",
+     "\"разд\".join(список) → строка.",
+     "replace, find, count, startswith, endswith.",
+     "isdigit(), isalpha()."
+    ],
+    "syntax": "новая = строка.метод(аргументы)",
+    "code": "s = \" a,b,c \"\nparts = s.strip().split(\",\")\nprint(parts, \"+\".join(parts))\nprint(\"Python\".find(\"th\"), \"abc\".isalpha())",
+    "output": "['a', 'b', 'c'] a+b+c\n2 True",
+    "remarks": [
+     "s.upper() без присваивания ничего не меняет.",
+     "join — у разделителя: \", \".join(...)."
+    ],
+    "stdin": ""
+   },
+   "tasks": [
+    {
+     "id": "l2_04_t1",
+     "difficulty": "easy",
+     "kind": "write",
+     "title": "Крик",
+     "prompt": "Прочитайте строку, уберите пробелы по краям и выведите её заглавными буквами с `!` в конце.",
+     "starter": "",
+     "hints": [
+      "strip(), upper()."
+     ],
+     "solution": "print(input().strip().upper() + \"!\")",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "привет ",
+       "expected": "ПРИВЕТ!",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "python",
+       "expected": "PYTHON!",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "ok",
+       "expected": "OK!",
+       "assert": null,
+       "hidden": true
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l2_04_t2",
+     "difficulty": "easy",
+     "kind": "write",
+     "title": "Количество слов",
+     "prompt": "Прочитайте предложение и выведите количество слов в нём (слова разделены пробелами, могут быть лишние пробелы).",
+     "starter": "",
+     "hints": [
+      "split() без аргументов игнорирует лишние пробелы."
+     ],
+     "solution": "print(len(input().split()))",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "я учу python",
+       "expected": "3",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "много   пробелов  ",
+       "expected": "2",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "одно",
+       "expected": "1",
+       "assert": null,
+       "hidden": true
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l2_04_t3",
+     "difficulty": "medium",
+     "kind": "write",
+     "title": "Инициалы",
+     "prompt": "Прочитайте ФИО через пробел (например, `иванов пётр сергеевич`) и выведите `Иванов П. С.`.",
+     "starter": "",
+     "hints": [
+      "Распакуйте три слова: f, i, o = ...split().",
+      "capitalize() делает первую заглавную, остальные строчные."
+     ],
+     "solution": "f, i, o = input().split()\nprint(f\"{f.capitalize()} {i[0].upper()}. {o[0].upper()}.\")",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "иванов пётр сергеевич",
+       "expected": "Иванов П. С.",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "ПЕТРОВА АННА ИВАНОВНА",
+       "expected": "Петрова А. И.",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "ли ян ко",
+       "expected": "Ли Я. К.",
+       "assert": null,
+       "hidden": true
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l2_04_t4",
+     "difficulty": "medium",
+     "kind": "fix",
+     "title": "join не работает",
+     "prompt": "Программа должна выводить числа от 1 до N через `-` (для 3: `1-2-3`), но падает. Исправьте.",
+     "starter": "n = int(input())\nnums = [i for i in range(1, n + 1)]\nprint(\"-\".join(nums))",
+     "hints": [
+      "join работает только со строками.",
+      "Превратите числа в str."
+     ],
+     "solution": "n = int(input())\nnums = [str(i) for i in range(1, n + 1)]\nprint(\"-\".join(nums))",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "3",
+       "expected": "1-2-3",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "1",
+       "expected": "1",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "5",
+       "expected": "1-2-3-4-5",
+       "assert": null,
+       "hidden": false
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l2_04_t5",
+     "difficulty": "medium",
+     "kind": "write",
+     "title": "Цензура",
+     "prompt": "Прочитайте текст и замените каждое слово `плохо` на `***`. Выведите результат и количество замен (вторая строка).",
+     "starter": "",
+     "hints": [
+      "replace и count."
+     ],
+     "solution": "t = input()\nprint(t.replace(\"плохо\", \"***\"))\nprint(t.count(\"плохо\"))",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "это плохо и плохо",
+       "expected": "это *** и ***\n2",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "всё хорошо",
+       "expected": "всё хорошо\n0",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "плохо",
+       "expected": "***\n1",
+       "assert": null,
+       "hidden": true
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l2_04_t6",
+     "difficulty": "hard",
+     "kind": "practical",
+     "title": "Проверка пароля",
+     "prompt": "Прочитайте пароль. Он надёжный, если: длина не меньше 8, есть хотя бы одна цифра, хотя бы одна заглавная и хотя бы одна строчная буква.\nВыведите `Надёжный` или `Слабый`.",
+     "starter": "",
+     "hints": [
+      "Переберите символы в цикле и заведите флаги.",
+      "any(условие for c in p) — есть ли хотя бы один подходящий символ."
+     ],
+     "solution": "p = input()\nhas_digit = any(c.isdigit() for c in p)\nhas_up = any(c.isupper() for c in p)\nhas_low = any(c.islower() for c in p)\nif len(p) >= 8 and has_digit and has_up and has_low:\n    print(\"Надёжный\")\nelse:\n    print(\"Слабый\")",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "Python2026",
+       "expected": "Надёжный",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "python2026",
+       "expected": "Слабый",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "Py1",
+       "expected": "Слабый",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "PYTHON2026",
+       "expected": "Слабый",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "AbcdefgH",
+       "expected": "Слабый",
+       "assert": null,
+       "hidden": true
+      },
+      {
+       "stdin": "aB3aaaaa",
+       "expected": "Надёжный",
+       "assert": null,
+       "hidden": true
+      }
+     ],
+     "answer": null
+    }
+   ],
+   "quiz": [
+    {
+     "type": "code",
+     "question": "Что выведет код?",
+     "code": "print(\"a b\".split())",
+     "options": [
+      "['a', 'b']",
+      "a b",
+      "ab"
+     ],
+     "correct": 0,
+     "answer": null,
+     "explanation": "split возвращает список."
+    },
+    {
+     "type": "choice",
+     "question": "Как правильно склеить список words через запятую?",
+     "code": null,
+     "options": [
+      "words.join(\",\")",
+      "\",\".join(words)",
+      "join(words, \",\")"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "join вызывается у строки-разделителя."
+    },
+    {
+     "type": "choice",
+     "question": "Что вернёт \"Python\".find(\"z\")?",
+     "code": null,
+     "options": [
+      "0",
+      "-1",
+      "Ошибку"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "find возвращает -1, если подстрока не найдена."
+    },
+    {
+     "type": "text",
+     "question": "Что выведет код?",
+     "code": "s = \"python\"\nt = s.upper()\nprint(t, s)",
+     "options": [],
+     "correct": -1,
+     "answer": "PYTHON python",
+     "explanation": "s.upper() вернул новую строку, но s не изменилась.",
+     "verify": true
+    }
+   ],
+   "sources": [
+    {
+     "title": "String Methods",
+     "url": "https://docs.python.org/3/library/stdtypes.html#string-methods",
+     "license": "Документация Python © Python Software Foundation, PSF License; примеры кода — Zero-Clause BSD"
+    }
+   ]
+  },
+  {
+   "id": "l2_05",
+   "title": "Кортежи",
+   "minutes": 15,
+   "summary": "Неизменяемые последовательности и распаковка.",
+   "isProject": false,
+   "theory": "## Что такое кортеж\n**Кортеж** (`tuple`) — как список, но **неизменяемый**. Пишется в круглых скобках:\n```\npoint = (3, 4)\nrgb = (255, 128, 0)\nsingle = (5,)   # кортеж из одного элемента — нужна запятая!\n```\n\n## Для чего нужен\n- Данные, которые не должны меняться: координаты, дата, цвет.\n- Возврат нескольких значений из функции.\n- Ключи словаря (списки ключами быть не могут).\n- Кортежи чуть быстрее и экономнее списков.\n\n## Что можно делать\nИндексы и срезы, `len`, `in`, перебор в for, `count`, `index`. Нельзя: `append`, `remove`, присваивание по индексу.\n\n## Распаковка\n```\nx, y = point\nname, age = (\"Аня\", 20)\nfirst, *rest = (1, 2, 3, 4)   # first = 1, rest = [2, 3, 4]\n```\nОбмен `a, b = b, a` — тоже работа с кортежами.\n\n## Частые ошибки новичков\n! `(5)` — это просто число 5 в скобках. Кортеж из одного элемента: `(5,)`.\n! Пытаться изменить: `point[0] = 1` — TypeError.\n! При распаковке количество переменных должно совпадать с количеством элементов — иначе ValueError.",
+   "examples": [
+    {
+     "title": "Кортеж и распаковка",
+     "code": "student = (\"Аня\", 20, \"Python\")\nname, age, course = student\nprint(name, age)\nprint(len(student), \"Python\" in student)",
+     "lines": [
+      "Кортеж из трёх значений.",
+      "Распаковываем в три переменные.",
+      "Используем.",
+      "Длина и проверка наличия."
+     ],
+     "output": "Аня 20\n3 True",
+     "why": "Количество переменных слева равно количеству элементов кортежа.",
+     "stdin": ""
+    },
+    {
+     "title": "Звёздочка при распаковке",
+     "code": "first, *middle, last = (1, 2, 3, 4, 5)\nprint(first, middle, last)\nprint(type((5)), type((5,)))",
+     "lines": [
+      "*middle забирает всё, что между первым и последним.",
+      "middle — список.",
+      "Скобки без запятой — не кортеж."
+     ],
+     "output": "1 [2, 3, 4] 5\n<class 'int'> <class 'tuple'>",
+     "why": "Кортеж создаёт запятая, а не скобки.",
+     "stdin": ""
+    }
+   ],
+   "note": {
+    "title": "Кортежи (tuple)",
+    "definition": "Кортеж — неизменяемая упорядоченная последовательность в ( ).",
+    "rules": [
+     "Нельзя изменять после создания.",
+     "(5,) — кортеж из одного элемента.",
+     "Индексы, срезы, len, in работают.",
+     "Распаковка: a, b = (1, 2).",
+     "Может быть ключом словаря."
+    ],
+    "syntax": "t = (элемент1, элемент2)\na, b = t",
+    "code": "p = (3, 4)\nx, y = p\nprint(x + y, p[0])",
+    "output": "7 3",
+    "remarks": [
+     "t[0] = 1 → TypeError.",
+     "Кортеж создаёт запятая."
+    ],
+    "stdin": ""
+   },
+   "tasks": [
+    {
+     "id": "l2_05_t1",
+     "difficulty": "easy",
+     "kind": "predict",
+     "title": "Распаковка",
+     "prompt": "Что выведет этот код? Впишите вывод точно (каждая строка вывода — с новой строки).",
+     "starter": "a, b, c = (10, 20, 30)\nprint(c, a)",
+     "hints": [
+      "Переменные получают значения по порядку."
+     ],
+     "solution": "a, b, c = (10, 20, 30)\nprint(c, a)",
+     "explanation": "a = 10, b = 20, c = 30.",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": "30 10",
+       "assert": null,
+       "hidden": false
+      }
+     ],
+     "answer": "30 10"
+    },
+    {
+     "id": "l2_05_t2",
+     "difficulty": "easy",
+     "kind": "write",
+     "title": "Расстояние до начала координат",
+     "prompt": "Прочитайте два целых числа x и y, сохраните их в кортеж `point` и выведите расстояние до (0, 0), округлённое до 2 знаков: (x² + y²) ** 0.5.",
+     "starter": "",
+     "hints": [
+      "Корень — степень 0.5."
+     ],
+     "solution": "point = (int(input()), int(input()))\nx, y = point\nprint(round((x ** 2 + y ** 2) ** 0.5, 2))",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "3\n4",
+       "expected": "5.0",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "1\n1",
+       "expected": "1.41",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "0\n0",
+       "expected": "0.0",
+       "assert": null,
+       "hidden": true
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l2_05_t3",
+     "difficulty": "medium",
+     "kind": "fix",
+     "title": "Изменение кортежа",
+     "prompt": "Программа должна заменить первый элемент на 100 и вывести `(100, 2, 3)`. Кортеж менять нельзя — исправьте, создав новый кортеж.",
+     "starter": "t = (1, 2, 3)\nt[0] = 100\nprint(t)",
+     "hints": [
+      "Кортежи можно складывать.",
+      "(100,) + t[1:]"
+     ],
+     "solution": "t = (1, 2, 3)\nt = (100,) + t[1:]\nprint(t)",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": "(100, 2, 3)",
+       "assert": null,
+       "hidden": false
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l2_05_t4",
+     "difficulty": "medium",
+     "kind": "write",
+     "title": "Минимум и максимум",
+     "prompt": "Прочитайте числа через пробел. Сохраните в кортеж `res` пару (минимум, максимум) и выведите кортеж.",
+     "starter": "",
+     "hints": [
+      "min, max."
+     ],
+     "solution": "a = [int(x) for x in input().split()]\nres = (min(a), max(a))\nprint(res)",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "3 1 2",
+       "expected": "(1, 3)",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "5",
+       "expected": "(5, 5)",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "-1 10 0",
+       "expected": "(-1, 10)",
+       "assert": null,
+       "hidden": true
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l2_05_t5",
+     "difficulty": "hard",
+     "kind": "practical",
+     "title": "Самый старший",
+     "prompt": "В каждой строке — имя и возраст через пробел. Ввод заканчивается строкой `0`. Сохраните людей как кортежи (имя, возраст) в списке. Выведите имя самого старшего (если несколько — первого).",
+     "starter": "",
+     "hints": [
+      "Список кортежей: [(\"Аня\", 20), ...].",
+      "Ищите максимум вручную по p[1]."
+     ],
+     "solution": "people = []\nwhile True:\n    s = input()\n    if s == \"0\":\n        break\n    name, age = s.split()\n    people.append((name, int(age)))\nbest = people[0]\nfor p in people:\n    if p[1] > best[1]:\n        best = p\nprint(best[0])",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "Аня 20\nОлег 35\nЯн 30\n0",
+       "expected": "Олег",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "Ли 5\n0",
+       "expected": "Ли",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "a 1\nb 2\nc 2\n0",
+       "expected": "b",
+       "assert": null,
+       "hidden": true
+      }
+     ],
+     "answer": null
+    }
+   ],
+   "quiz": [
+    {
+     "type": "choice",
+     "question": "Что из этого кортеж из одного элемента?",
+     "code": null,
+     "options": [
+      "(5)",
+      "(5,)",
+      "[5]"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "Кортеж создаёт запятая."
+    },
+    {
+     "type": "code",
+     "question": "Что произойдёт?",
+     "code": "t = (1, 2)\nt[0] = 9",
+     "options": [
+      "t станет (9, 2)",
+      "TypeError",
+      "IndexError"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "Кортеж неизменяем."
+    },
+    {
+     "type": "choice",
+     "question": "Чем кортеж отличается от списка?",
+     "code": null,
+     "options": [
+      "Он неизменяемый",
+      "Он не упорядочен",
+      "Он хранит только числа"
+     ],
+     "correct": 0,
+     "answer": null,
+     "explanation": "Главное отличие — неизменяемость."
+    },
+    {
+     "type": "text",
+     "question": "Что выведет код?",
+     "code": "a, *b = (1, 2, 3)\nprint(b)",
+     "options": [],
+     "correct": -1,
+     "answer": "[2, 3]",
+     "explanation": "*b собирает оставшиеся элементы в список.",
+     "verify": true
+    }
+   ],
+   "sources": [
+    {
+     "title": "Tuples and Sequences",
+     "url": "https://docs.python.org/3/tutorial/datastructures.html#tuples-and-sequences",
+     "license": "Документация Python © Python Software Foundation, PSF License; примеры кода — Zero-Clause BSD"
+    }
+   ]
+  },
+  {
+   "id": "l2_06",
+   "title": "Множества",
+   "minutes": 20,
+   "summary": "Уникальные элементы и операции над множествами.",
+   "isProject": false,
+   "theory": "## Что такое множество\n**Множество** (`set`) — неупорядоченная коллекция **уникальных** элементов:\n```\ns = {1, 2, 3}\ns2 = set([1, 1, 2])   # {1, 2} — дубликаты убраны\nempty = set()          # {} — это пустой СЛОВАРЬ, не множество!\n```\n\n## Для чего нужно\n- Убрать повторы: `set(список)`.\n- Быстро проверить наличие: `x in s` работает очень быстро даже для миллиона элементов.\n- Сравнить наборы: общие друзья, уникальные теги.\n\n## Операции\n- `a | b` — объединение (все элементы).\n- `a & b` — пересечение (общие).\n- `a - b` — разность (есть в a, нет в b).\n- `a ^ b` — симметричная разность (есть только в одном).\n\n## Методы\n`add(x)`, `remove(x)` (ошибка, если нет), `discard(x)` (без ошибки), `len(s)`.\n\n## Особенности\n- Нет индексов: `s[0]` — ошибка. Порядок элементов не гарантирован.\n- Элементы должны быть неизменяемыми: числа, строки, кортежи. Список в множество положить нельзя.\n- Для стабильного вывода используйте `sorted(s)`.\n\n## Частые ошибки новичков\n! `{}` вместо `set()` для пустого множества.\n! Рассчитывать на порядок элементов.",
+   "examples": [
+    {
+     "title": "Убираем повторы",
+     "code": "visits = [\"Аня\", \"Ян\", \"Аня\", \"Олег\", \"Ян\"]\nunique = set(visits)\nprint(len(visits), len(unique))\nprint(sorted(unique))",
+     "lines": [
+      "Список посещений с повторами.",
+      "Множество оставляет уникальные имена.",
+      "Всего и уникальных.",
+      "Сортируем для стабильного вывода."
+     ],
+     "output": "5 3\n['Аня', 'Олег', 'Ян']",
+     "why": "Из пяти посещений уникальных имён три. sorted() возвращает отсортированный список — порядок в самом множестве не гарантирован.",
+     "stdin": ""
+    },
+    {
+     "title": "Операции",
+     "code": "a = {1, 2, 3, 4}\nb = {3, 4, 5}\nprint(sorted(a & b), sorted(a | b))\nprint(sorted(a - b), sorted(a ^ b))",
+     "lines": [
+      "Первое множество.",
+      "Второе.",
+      "Пересечение и объединение.",
+      "Разность и симметричная разность."
+     ],
+     "output": "[3, 4] [1, 2, 3, 4, 5]\n[1, 2] [1, 2, 5]",
+     "why": "& — общие элементы, | — все, - — только в a, ^ — ровно в одном из множеств.",
+     "stdin": ""
+    }
+   ],
+   "note": {
+    "title": "Множества (set)",
+    "definition": "Множество — неупорядоченная коллекция уникальных элементов.",
+    "rules": [
+     "set() — пустое множество ({} — словарь!).",
+     "set(список) убирает повторы.",
+     "a | b, a & b, a - b, a ^ b.",
+     "add, remove, discard.",
+     "Нет индексов и порядка."
+    ],
+    "syntax": "s = {элемент1, элемент2}",
+    "code": "a = {1, 2, 3}\nb = {2, 3, 4}\nprint(sorted(a & b), len(a | b))",
+    "output": "[2, 3] 4",
+    "remarks": [
+     "Для вывода по порядку — sorted(s).",
+     "Элементы — только неизменяемые."
+    ],
+    "stdin": ""
+   },
+   "tasks": [
+    {
+     "id": "l2_06_t1",
+     "difficulty": "easy",
+     "kind": "write",
+     "title": "Уникальные числа",
+     "prompt": "Прочитайте числа через пробел и выведите количество различных чисел.",
+     "starter": "",
+     "hints": [
+      "set убирает повторы, len считает."
+     ],
+     "solution": "print(len(set(input().split())))",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "1 2 2 3 3 3",
+       "expected": "3",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "5 5 5",
+       "expected": "1",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "1 2 3",
+       "expected": "3",
+       "assert": null,
+       "hidden": true
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l2_06_t2",
+     "difficulty": "medium",
+     "kind": "write",
+     "title": "Общие слова",
+     "prompt": "Прочитайте две строки со словами. Выведите общие слова в алфавитном порядке через пробел (или `нет`, если общих нет).",
+     "starter": "",
+     "hints": [
+      "Пересечение — &.",
+      "sorted для алфавитного порядка."
+     ],
+     "solution": "a = set(input().split())\nb = set(input().split())\ncommon = sorted(a & b)\nprint(\" \".join(common) if common else \"нет\")",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "кот пёс рыба\nпёс птица кот",
+       "expected": "кот пёс",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "a b\nc d",
+       "expected": "нет",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "x y z\nz y x",
+       "expected": "x y z",
+       "assert": null,
+       "hidden": true
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l2_06_t3",
+     "difficulty": "medium",
+     "kind": "predict",
+     "title": "Размер множества",
+     "prompt": "Что выведет этот код? Впишите вывод точно (каждая строка вывода — с новой строки).",
+     "starter": "s = {1, 2, 3}\ns.add(2)\ns.add(4)\ns.discard(10)\nprint(len(s))",
+     "hints": [
+      "Повторное add ничего не меняет.",
+      "discard не вызывает ошибку."
+     ],
+     "solution": "s = {1, 2, 3}\ns.add(2)\ns.add(4)\ns.discard(10)\nprint(len(s))",
+     "explanation": "{1, 2, 3, 4} — 4 элемента.",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": "4",
+       "assert": null,
+       "hidden": false
+      }
+     ],
+     "answer": "4"
+    },
+    {
+     "id": "l2_06_t4",
+     "difficulty": "medium",
+     "kind": "fix",
+     "title": "Пустое множество",
+     "prompt": "Программа должна собрать уникальные буквы слова и вывести их количество, но падает с AttributeError. Исправьте.",
+     "starter": "letters = {}\nfor ch in input():\n    letters.add(ch)\nprint(len(letters))",
+     "hints": [
+      "{} — это словарь."
+     ],
+     "solution": "letters = set()\nfor ch in input():\n    letters.add(ch)\nprint(len(letters))",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "hello",
+       "expected": "4",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "aaa",
+       "expected": "1",
+       "assert": null,
+       "hidden": false
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l2_06_t5",
+     "difficulty": "hard",
+     "kind": "practical",
+     "title": "Первый повтор",
+     "prompt": "Прочитайте числа через пробел. Выведите первое число, которое встретилось повторно (при чтении слева направо). Если повторов нет — `нет`. Используйте множество «уже видели».",
+     "starter": "",
+     "hints": [
+      "Множество seen хранит уже встреченные числа.",
+      "for ... else для случая «не нашли»."
+     ],
+     "solution": "seen = set()\nfor x in input().split():\n    if x in seen:\n        print(x)\n        break\n    seen.add(x)\nelse:\n    print(\"нет\")",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "3 1 4 1 5 3",
+       "expected": "1",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "1 2 3",
+       "expected": "нет",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "7 7",
+       "expected": "7",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "2 5 5 2",
+       "expected": "5",
+       "assert": null,
+       "hidden": true
+      }
+     ],
+     "answer": null
+    }
+   ],
+   "quiz": [
+    {
+     "type": "choice",
+     "question": "Как создать пустое множество?",
+     "code": null,
+     "options": [
+      "{}",
+      "set()",
+      "[]"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "{} создаёт пустой словарь."
+    },
+    {
+     "type": "code",
+     "question": "Что выведет код?",
+     "code": "print(len({1, 2, 2, 3, 3}))",
+     "options": [
+      "4",
+      "3",
+      "5"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "Уникальные: 1, 2, 3."
+    },
+    {
+     "type": "choice",
+     "question": "Какая операция находит общие элементы?",
+     "code": null,
+     "options": [
+      "a | b",
+      "a & b",
+      "a - b"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "& — пересечение."
+    },
+    {
+     "type": "text",
+     "question": "Что выведет код?",
+     "code": "print(sorted({1, 2, 3} - {2, 3, 4}))",
+     "options": [],
+     "correct": -1,
+     "answer": "[1]",
+     "explanation": "Разность: элементы a, которых нет в b.",
+     "verify": true
+    }
+   ],
+   "sources": [
+    {
+     "title": "Sets",
+     "url": "https://docs.python.org/3/tutorial/datastructures.html#sets",
+     "license": "Документация Python © Python Software Foundation, PSF License; примеры кода — Zero-Clause BSD"
+    }
+   ]
+  },
+  {
+   "id": "l2_07",
+   "title": "Словари",
+   "minutes": 25,
+   "summary": "Пары ключ–значение: создание, доступ, изменение, перебор.",
+   "isProject": false,
+   "theory": "## Что такое словарь\n**Словарь** (`dict`) хранит пары **ключ: значение**. Как настоящий словарь: по слову (ключу) находим перевод (значение).\n```\nages = {\"Аня\": 20, \"Олег\": 35}\nprint(ages[\"Аня\"])    # 20\n```\n\n## Для чего нужен\nТелефонная книга, настройки, данные пользователя, подсчёт частот слов, ответ API в формате JSON.\n\n## Основные операции\n- Получить: `d[key]` (KeyError, если ключа нет) или `d.get(key, по_умолчанию)`.\n- Добавить/изменить: `d[key] = value`.\n- Удалить: `del d[key]` или `d.pop(key)`.\n- Проверить ключ: `key in d`.\n- Длина: `len(d)`.\n\n## Перебор\n```\nfor key in d:                 # ключи\nfor value in d.values():      # значения\nfor key, value in d.items():  # пары\n```\n\n## Подсчёт частот — классический приём\n```\ncounts = {}\nfor w in words:\n    counts[w] = counts.get(w, 0) + 1\n```\n\n## Особенности\n- Ключи уникальны; ключом может быть неизменяемое значение (str, int, tuple).\n- С Python 3.7 словарь сохраняет порядок добавления.\n\n## Частые ошибки новичков\n! Обращаться к несуществующему ключу через `[]` — KeyError. Используйте `get`.\n! Думать, что `in` проверяет значения. Он проверяет **ключи**.",
+   "examples": [
+    {
+     "title": "Телефонная книга",
+     "code": "phones = {\"Аня\": \"111\", \"Ян\": \"222\"}\nphones[\"Олег\"] = \"333\"\nphones[\"Аня\"] = \"999\"\nprint(phones.get(\"Ян\"), phones.get(\"Ли\", \"нет\"))\nfor name, num in phones.items():\n    print(name, num)",
+     "lines": [
+      "Словарь из двух записей.",
+      "Добавляем новую.",
+      "Меняем существующую.",
+      "get с запасным значением.",
+      "Перебираем пары…",
+      "…и выводим."
+     ],
+     "output": "222 нет\nАня 999\nЯн 222\nОлег 333",
+     "why": "Присваивание по ключу добавляет или заменяет значение. Порядок перебора — порядок добавления.",
+     "stdin": ""
+    },
+    {
+     "title": "Частота слов",
+     "code": "text = \"кот пёс кот кот рыба\"\ncounts = {}\nfor w in text.split():\n    counts[w] = counts.get(w, 0) + 1\nprint(counts)",
+     "lines": [
+      "Текст.",
+      "Пустой словарь-счётчик.",
+      "Для каждого слова…",
+      "…берём текущее значение (или 0) и прибавляем 1.",
+      "Выводим."
+     ],
+     "output": "{'кот': 3, 'пёс': 1, 'рыба': 1}",
+     "why": "get(w, 0) возвращает 0 для новых слов, поэтому KeyError не возникает.",
+     "stdin": ""
+    }
+   ],
+   "note": {
+    "title": "Словари (dict)",
+    "definition": "Словарь — коллекция пар ключ: значение с быстрым доступом по ключу.",
+    "rules": [
+     "d[key] — значение (KeyError, если нет).",
+     "d.get(key, default) — без ошибки.",
+     "d[key] = value — добавить/изменить.",
+     "key in d — проверка КЛЮЧА.",
+     "keys(), values(), items()."
+    ],
+    "syntax": "d = {ключ: значение, ...}",
+    "code": "d = {\"a\": 1}\nd[\"b\"] = 2\nprint(d.get(\"c\", 0), len(d))\nfor k, v in d.items():\n    print(k, v)",
+    "output": "0 2\na 1\nb 2",
+    "remarks": [
+     "Ключи уникальны и неизменяемы.",
+     "counts[w] = counts.get(w, 0) + 1 — подсчёт."
+    ],
+    "stdin": ""
+   },
+   "tasks": [
+    {
+     "id": "l2_07_t1",
+     "difficulty": "easy",
+     "kind": "write",
+     "title": "Перевод",
+     "prompt": "Дан словарь `d = {\"cat\": \"кот\", \"dog\": \"собака\", \"fish\": \"рыба\"}`. Прочитайте английское слово и выведите перевод или `не знаю`.",
+     "starter": "d = {\"cat\": \"кот\", \"dog\": \"собака\", \"fish\": \"рыба\"}",
+     "hints": [
+      "d.get(слово, \"не знаю\")"
+     ],
+     "solution": "d = {\"cat\": \"кот\", \"dog\": \"собака\", \"fish\": \"рыба\"}\nprint(d.get(input(), \"не знаю\"))",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "cat",
+       "expected": "кот",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "fish",
+       "expected": "рыба",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "bird",
+       "expected": "не знаю",
+       "assert": null,
+       "hidden": false
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l2_07_t2",
+     "difficulty": "medium",
+     "kind": "write",
+     "title": "Частота букв",
+     "prompt": "Прочитайте слово и выведите каждую букву и сколько раз она встречается, в порядке первого появления, в формате `буква: число`.",
+     "starter": "",
+     "hints": [
+      "Подсчёт через get.",
+      "Перебор items()."
+     ],
+     "solution": "counts = {}\nfor ch in input():\n    counts[ch] = counts.get(ch, 0) + 1\nfor ch, n in counts.items():\n    print(f\"{ch}: {n}\")",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "мама",
+       "expected": "м: 2\nа: 2",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "abc",
+       "expected": "a: 1\nb: 1\nc: 1",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "ооо",
+       "expected": "о: 3",
+       "assert": null,
+       "hidden": true
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l2_07_t3",
+     "difficulty": "medium",
+     "kind": "predict",
+     "title": "Изменение словаря",
+     "prompt": "Что выведет этот код? Впишите вывод точно (каждая строка вывода — с новой строки).",
+     "starter": "d = {\"a\": 1, \"b\": 2}\nd[\"a\"] += 10\nd[\"c\"] = d[\"b\"] * 2\nprint(d)",
+     "hints": [
+      "d[\"a\"] += 10 меняет существующее значение."
+     ],
+     "solution": "d = {\"a\": 1, \"b\": 2}\nd[\"a\"] += 10\nd[\"c\"] = d[\"b\"] * 2\nprint(d)",
+     "explanation": "a: 1 + 10 = 11, c: 2 * 2 = 4.",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": "{'a': 11, 'b': 2, 'c': 4}",
+       "assert": null,
+       "hidden": false
+      }
+     ],
+     "answer": "{'a': 11, 'b': 2, 'c': 4}"
+    },
+    {
+     "id": "l2_07_t4",
+     "difficulty": "medium",
+     "kind": "fix",
+     "title": "KeyError",
+     "prompt": "Программа подсчитывает голоса, но падает с KeyError. Исправьте. Ввод — имена через пробел, вывод — словарь.",
+     "starter": "votes = {}\nfor name in input().split():\n    votes[name] = votes[name] + 1\nprint(votes)",
+     "hints": [
+      "Ключа ещё нет при первом голосе.",
+      "get(name, 0)"
+     ],
+     "solution": "votes = {}\nfor name in input().split():\n    votes[name] = votes.get(name, 0) + 1\nprint(votes)",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "Аня Ян Аня",
+       "expected": "{'Аня': 2, 'Ян': 1}",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "a",
+       "expected": "{'a': 1}",
+       "assert": null,
+       "hidden": false
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l2_07_t5",
+     "difficulty": "hard",
+     "kind": "practical",
+     "title": "Лучший ученик",
+     "prompt": "Строки вида `имя оценка` до строки `конец`. У одного ученика может быть несколько оценок. Выведите имя ученика с наибольшим средним баллом и сам балл с 2 знаками (`{:.2f}`). При равенстве — того, кто встретился раньше.",
+     "starter": "",
+     "hints": [
+      "Словарь имя → список оценок.",
+      "setdefault(name, []) создаёт список, если имени ещё нет."
+     ],
+     "solution": "grades = {}\nwhile True:\n    s = input()\n    if s == \"конец\":\n        break\n    name, g = s.split()\n    grades.setdefault(name, []).append(int(g))\nbest = None\nfor name, gs in grades.items():\n    avg = sum(gs) / len(gs)\n    if best is None or avg > best[1]:\n        best = (name, avg)\nprint(best[0], f\"{best[1]:.2f}\")",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "Аня 5\nЯн 4\nАня 3\nЯн 5\nконец",
+       "expected": "Ян 4.50",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "Ли 5\nконец",
+       "expected": "Ли 5.00",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "a 4\nb 4\nконец",
+       "expected": "a 4.00",
+       "assert": null,
+       "hidden": true
+      }
+     ],
+     "answer": null
+    }
+   ],
+   "quiz": [
+    {
+     "type": "choice",
+     "question": "Что проверяет 'x' in d для словаря d?",
+     "code": null,
+     "options": [
+      "Есть ли значение 'x'",
+      "Есть ли ключ 'x'",
+      "И то, и другое"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "in проверяет ключи."
+    },
+    {
+     "type": "code",
+     "question": "Что выведет код?",
+     "code": "d = {\"a\": 1}\nprint(d.get(\"b\", 0))",
+     "options": [
+      "0",
+      "None",
+      "KeyError"
+     ],
+     "correct": 0,
+     "answer": null,
+     "explanation": "get возвращает значение по умолчанию."
+    },
+    {
+     "type": "choice",
+     "question": "Какой метод возвращает пары ключ-значение?",
+     "code": null,
+     "options": [
+      "keys()",
+      "values()",
+      "items()"
+     ],
+     "correct": 2,
+     "answer": null,
+     "explanation": "items() даёт пары (ключ, значение)."
+    },
+    {
+     "type": "text",
+     "question": "Что выведет код?",
+     "code": "d = {\"a\": 1, \"b\": 2, \"a\": 3}\nprint(len(d))",
+     "options": [],
+     "correct": -1,
+     "answer": "2",
+     "explanation": "Ключ 'a' перезаписан, в словаре два ключа: a и b.",
+     "verify": true
+    }
+   ],
+   "sources": [
+    {
+     "title": "Dictionaries",
+     "url": "https://docs.python.org/3/tutorial/datastructures.html#dictionaries",
+     "license": "Документация Python © Python Software Foundation, PSF License; примеры кода — Zero-Clause BSD"
+    }
+   ]
+  },
+  {
+   "id": "l2_08",
+   "title": "Работа с коллекциями",
+   "minutes": 25,
+   "summary": "Списковые включения, enumerate, zip, sorted с key, any/all.",
+   "isProject": false,
+   "theory": "## Списковые включения (list comprehension)\nКороткая запись создания списка:\n```\nsquares = [x * x for x in range(5)]          # [0, 1, 4, 9, 16]\nevens = [x for x in nums if x % 2 == 0]      # только чётные\n```\nЧитается так: «x * x для каждого x из range(5)».\nАналогично для словарей и множеств: `{w: len(w) for w in words}`, `{x % 3 for x in nums}`.\n\n## enumerate — индекс и элемент\n```\nfor i, name in enumerate(names, start=1):\n    print(i, name)\n```\n\n## zip — параллельный перебор\n```\nfor name, score in zip(names, scores):\n    print(name, score)\ndict(zip(keys, values))   # словарь из двух списков\n```\n\n## Сортировка с ключом\n`sorted(words, key=len)` — по длине; `sorted(people, key=lambda p: p[1])` — по второму элементу; `reverse=True` — по убыванию.\n\n## any и all\n`any(...)` — хотя бы один True; `all(...)` — все True.\n\n## Частые ошибки новичков\n! Слишком сложные включения в одну строку. Если читать трудно — используйте обычный цикл.\n! zip останавливается на самой короткой последовательности — лишние элементы теряются молча.",
+   "examples": [
+    {
+     "title": "Включения",
+     "code": "nums = [1, 2, 3, 4, 5, 6]\nprint([n * 10 for n in nums if n % 2 == 0])\nwords = [\"кот\", \"собака\", \"ёж\"]\nprint({w: len(w) for w in words})",
+     "lines": [
+      "Список чисел.",
+      "Чётные, умноженные на 10.",
+      "Список слов.",
+      "Словарь слово → длина."
+     ],
+     "output": "[20, 40, 60]\n{'кот': 3, 'собака': 6, 'ёж': 2}",
+     "why": "Условие if фильтрует элементы, выражение перед for определяет, что положить в результат.",
+     "stdin": ""
+    },
+    {
+     "title": "enumerate, zip, sorted",
+     "code": "names = [\"Ян\", \"Аня\", \"Олег\"]\nscores = [70, 95, 80]\nfor i, (n, s) in enumerate(zip(names, scores), start=1):\n    print(i, n, s)\nprint(sorted(zip(names, scores), key=lambda p: p[1], reverse=True)[0])",
+     "lines": [
+      "Имена.",
+      "Баллы.",
+      "Нумеруем пары (имя, балл) с единицы.",
+      "Выводим.",
+      "Сортируем по баллу по убыванию и берём первую пару."
+     ],
+     "output": "1 Ян 70\n2 Аня 95\n3 Олег 80\n('Аня', 95)",
+     "why": "zip соединяет списки попарно, enumerate добавляет номер, key указывает, по чему сортировать.",
+     "stdin": ""
+    }
+   ],
+   "note": {
+    "title": "Работа с коллекциями",
+    "definition": "Инструменты для удобной обработки коллекций: включения, enumerate, zip, sorted(key=...).",
+    "rules": [
+     "[выражение for x in посл if условие].",
+     "enumerate(посл, start=1) → (номер, элемент).",
+     "zip(a, b) → пары.",
+     "sorted(посл, key=функция, reverse=True).",
+     "any() / all()."
+    ],
+    "syntax": "[f(x) for x in data if cond(x)]",
+    "code": "a = [3, 8, 1]\nprint([x * 2 for x in a if x > 2])\nprint(sorted([\"ccc\", \"a\", \"bb\"], key=len))\nprint(all(x > 0 for x in a))",
+    "output": "[6, 16]\n['a', 'bb', 'ccc']\nTrue",
+    "remarks": [
+     "zip обрезает по короткой.",
+     "Сложное включение лучше заменить циклом."
+    ],
+    "stdin": ""
+   },
+   "tasks": [
+    {
+     "id": "l2_08_t1",
+     "difficulty": "easy",
+     "kind": "write",
+     "title": "Квадраты",
+     "prompt": "Прочитайте N и выведите список квадратов чисел от 1 до N, созданный списковым включением.",
+     "starter": "",
+     "hints": [
+      "[i * i for i in range(1, n + 1)]"
+     ],
+     "solution": "n = int(input())\nprint([i * i for i in range(1, n + 1)])",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "3",
+       "expected": "[1, 4, 9]",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "1",
+       "expected": "[1]",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "5",
+       "expected": "[1, 4, 9, 16, 25]",
+       "assert": null,
+       "hidden": true
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l2_08_t2",
+     "difficulty": "easy",
+     "kind": "write",
+     "title": "Нумерованный список",
+     "prompt": "Прочитайте слова через пробел и выведите их с номерами от 1 в формате `1. слово`.",
+     "starter": "",
+     "hints": [
+      "enumerate(..., start=1)"
+     ],
+     "solution": "for i, w in enumerate(input().split(), start=1):\n    print(f\"{i}. {w}\")",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "чай кофе",
+       "expected": "1. чай\n2. кофе",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "один",
+       "expected": "1. один",
+       "assert": null,
+       "hidden": true
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l2_08_t3",
+     "difficulty": "medium",
+     "kind": "write",
+     "title": "Словарь из двух строк",
+     "prompt": "Первая строка — имена через пробел, вторая — возрасты через пробел. Создайте словарь имя → возраст (число) через zip и выведите его.",
+     "starter": "",
+     "hints": [
+      "dict(zip(a, b))"
+     ],
+     "solution": "names = input().split()\nages = [int(x) for x in input().split()]\nprint(dict(zip(names, ages)))",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "Аня Ян\n20 30",
+       "expected": "{'Аня': 20, 'Ян': 30}",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "a\n1",
+       "expected": "{'a': 1}",
+       "assert": null,
+       "hidden": true
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l2_08_t4",
+     "difficulty": "medium",
+     "kind": "write",
+     "title": "Сортировка по длине",
+     "prompt": "Прочитайте слова через пробел и выведите их через пробел, отсортированные по длине (при равной длине — в алфавитном порядке).",
+     "starter": "",
+     "hints": [
+      "Ключ может быть кортежем: (len(w), w)."
+     ],
+     "solution": "words = input().split()\nprint(*sorted(words, key=lambda w: (len(w), w)))",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "ccc a bb aa",
+       "expected": "a aa bb ccc",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "кот ёж собака",
+       "expected": "ёж кот собака",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "b a",
+       "expected": "a b",
+       "assert": null,
+       "hidden": true
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l2_08_t5",
+     "difficulty": "medium",
+     "kind": "predict",
+     "title": "Включение с условием",
+     "prompt": "Что выведет этот код? Впишите вывод точно (каждая строка вывода — с новой строки).",
+     "starter": "print([x % 3 for x in range(7) if x % 2])",
+     "hints": [
+      "x % 2 истинно для нечётных: 1, 3, 5."
+     ],
+     "solution": "print([x % 3 for x in range(7) if x % 2])",
+     "explanation": "Нечётные 1, 3, 5 → остатки от деления на 3: 1, 0, 2.",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": "[1, 0, 2]",
+       "assert": null,
+       "hidden": false
+      }
+     ],
+     "answer": "[1, 0, 2]"
+    },
+    {
+     "id": "l2_08_t6",
+     "difficulty": "hard",
+     "kind": "practical",
+     "title": "Таблица результатов",
+     "prompt": "Первая строка — имена через пробел, вторая — баллы через пробел (столько же).\nВыведите таблицу, отсортированную по баллам по убыванию (при равенстве — по имени), в формате `место. имя — баллы`.\nЗатем строку `Все сдали: Да/Нет` (сдал — балл не меньше 50).",
+     "starter": "",
+     "hints": [
+      "key=lambda p: (-p[1], p[0]) — по убыванию балла, затем по имени.",
+      "all(...) проверяет все баллы."
+     ],
+     "solution": "names = input().split()\nscores = [int(x) for x in input().split()]\nrows = sorted(zip(names, scores), key=lambda p: (-p[1], p[0]))\nfor i, (n, s) in enumerate(rows, start=1):\n    print(f\"{i}. {n} — {s}\")\nprint(\"Все сдали:\", \"Да\" if all(s >= 50 for s in scores) else \"Нет\")",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "Ян Аня Ли\n70 95 70",
+       "expected": "1. Аня — 95\n2. Ли — 70\n3. Ян — 70\nВсе сдали: Да",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "a b\n10 60",
+       "expected": "1. b — 60\n2. a — 10\nВсе сдали: Нет",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "x\n50",
+       "expected": "1. x — 50\nВсе сдали: Да",
+       "assert": null,
+       "hidden": true
+      }
+     ],
+     "answer": null
+    }
+   ],
+   "quiz": [
+    {
+     "type": "choice",
+     "question": "Что создаст [x for x in range(4)]?",
+     "code": null,
+     "options": [
+      "[1, 2, 3, 4]",
+      "[0, 1, 2, 3]",
+      "(0, 1, 2, 3)"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "range(4) — 0…3."
+    },
+    {
+     "type": "code",
+     "question": "Что выведет код?",
+     "code": "print(list(zip(\"ab\", [1, 2])))",
+     "options": [
+      "[('a', 1), ('b', 2)]",
+      "{'a': 1, 'b': 2}",
+      "['a', 1, 'b', 2]"
+     ],
+     "correct": 0,
+     "answer": null,
+     "explanation": "zip создаёт пары."
+    },
+    {
+     "type": "choice",
+     "question": "Что вернёт all([True, False])?",
+     "code": null,
+     "options": [
+      "True",
+      "False"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "all — все должны быть истинны."
+    },
+    {
+     "type": "text",
+     "question": "Что выведет код?",
+     "code": "print([x for x in range(6) if x % 2 == 0])",
+     "options": [],
+     "correct": -1,
+     "answer": "[0, 2, 4]",
+     "explanation": "Чётные числа от 0 до 5.",
+     "verify": true
+    }
+   ],
+   "sources": [
+    {
+     "title": "List Comprehensions",
+     "url": "https://docs.python.org/3/tutorial/datastructures.html#list-comprehensions",
+     "license": "Документация Python © Python Software Foundation, PSF License; примеры кода — Zero-Clause BSD"
+    },
+    {
+     "title": "Looping Techniques",
+     "url": "https://docs.python.org/3/tutorial/datastructures.html#looping-techniques",
+     "license": "Документация Python © Python Software Foundation, PSF License; примеры кода — Zero-Clause BSD"
+    }
+   ]
+  },
+  {
+   "id": "l2_09",
+   "title": "Вложенные структуры данных",
+   "minutes": 25,
+   "summary": "Списки списков, словари со списками, матрицы.",
+   "isProject": false,
+   "theory": "## Что это такое\nКоллекции могут содержать другие коллекции. Так описывают реальные данные:\n```\nmatrix = [[1, 2, 3],\n          [4, 5, 6]]\nuser = {\"name\": \"Аня\", \"skills\": [\"Python\", \"SQL\"], \"address\": {\"city\": \"Москва\"}}\n```\n\n## Доступ\nИндексы и ключи пишутся цепочкой:\n```\nmatrix[1][2]           # 6: строка 1, столбец 2\nuser[\"skills\"][0]      # \"Python\"\nuser[\"address\"][\"city\"]\n```\n\n## Перебор\n```\nfor row in matrix:\n    for x in row:\n        print(x, end=\" \")\n    print()\n```\n\n## Где применяется\nТаблицы и матрицы, игровые поля, ответы веб-API (JSON — это вложенные словари и списки), каталоги товаров, расписания.\n\n## Создание матрицы\n```\ngrid = [[0] * 3 for _ in range(2)]   # правильно\n```\n! `[[0] * 3] * 2` создаёт **две ссылки на одну строку** — изменение одной меняет обе.\n\n## Частые ошибки новичков\n! Путать порядок индексов: сначала строка, потом столбец.\n! Копировать вложенный список через `copy()` — внутренние списки остаются общими. Для полной копии — `copy.deepcopy()`.",
+   "examples": [
+    {
+     "title": "Матрица",
+     "code": "m = [[1, 2, 3], [4, 5, 6]]\nprint(m[1][0], len(m), len(m[0]))\nfor row in m:\n    print(sum(row))",
+     "lines": [
+      "Две строки по три числа.",
+      "Элемент строки 1 столбца 0; число строк и столбцов.",
+      "Для каждой строки…",
+      "…сумма её элементов."
+     ],
+     "output": "4 2 3\n6\n15",
+     "why": "m[1] — вторая строка [4, 5, 6], а m[1][0] — её первый элемент.",
+     "stdin": ""
+    },
+    {
+     "title": "Словарь со списками",
+     "code": "school = {\"7А\": [\"Аня\", \"Ян\"], \"7Б\": [\"Олег\"]}\nschool[\"7Б\"].append(\"Ли\")\nfor cls, kids in school.items():\n    print(cls, len(kids), \", \".join(kids))",
+     "lines": [
+      "Класс → список учеников.",
+      "Добавляем ученика в список класса 7Б.",
+      "Перебираем классы…",
+      "…выводим класс, количество и имена."
+     ],
+     "output": "7А 2 Аня, Ян\n7Б 2 Олег, Ли",
+     "why": "school[\"7Б\"] — это список, поэтому у него можно вызвать append.",
+     "stdin": ""
+    }
+   ],
+   "note": {
+    "title": "Вложенные структуры",
+    "definition": "Вложенные структуры — коллекции внутри коллекций: список списков, словарь со списками и т.д.",
+    "rules": [
+     "Доступ цепочкой: m[i][j], d[\"a\"][\"b\"].",
+     "Матрица: сначала строка, потом столбец.",
+     "Перебор — вложенные циклы.",
+     "Создание: [[0] * w for _ in range(h)]."
+    ],
+    "syntax": "data[ключ1][ключ2]",
+    "code": "m = [[1, 2], [3, 4]]\nm[0][1] = 9\nprint(m, m[1][1])",
+    "output": "[[1, 9], [3, 4]] 4",
+    "remarks": [
+     "[[0] * 3] * 2 — ловушка общих ссылок!",
+     "Полная копия — copy.deepcopy()."
+    ],
+    "stdin": ""
+   },
+   "tasks": [
+    {
+     "id": "l2_09_t1",
+     "difficulty": "easy",
+     "kind": "predict",
+     "title": "Доступ по индексам",
+     "prompt": "Что выведет этот код? Впишите вывод точно (каждая строка вывода — с новой строки).",
+     "starter": "data = {\"a\": [10, 20], \"b\": {\"c\": 5}}\nprint(data[\"a\"][1] + data[\"b\"][\"c\"])",
+     "hints": [
+      "Разберите цепочку по шагам."
+     ],
+     "solution": "data = {\"a\": [10, 20], \"b\": {\"c\": 5}}\nprint(data[\"a\"][1] + data[\"b\"][\"c\"])",
+     "explanation": "data['a'][1] = 20, data['b']['c'] = 5, сумма 25.",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": "25",
+       "assert": null,
+       "hidden": false
+      }
+     ],
+     "answer": "25"
+    },
+    {
+     "id": "l2_09_t2",
+     "difficulty": "medium",
+     "kind": "write",
+     "title": "Сумма матрицы",
+     "prompt": "Первая строка — N (число строк), далее N строк чисел через пробел. Выведите сумму каждой строки (по одной на строку), затем общую сумму.",
+     "starter": "",
+     "hints": [
+      "Сначала прочитайте матрицу списковым включением.",
+      "Общая сумма — сумма сумм строк."
+     ],
+     "solution": "n = int(input())\nm = [[int(x) for x in input().split()] for _ in range(n)]\nfor row in m:\n    print(sum(row))\nprint(sum(sum(row) for row in m))",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "2\n1 2 3\n4 5 6",
+       "expected": "6\n15\n21",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "1\n7",
+       "expected": "7\n7",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "3\n1\n2\n3",
+       "expected": "1\n2\n3\n6",
+       "assert": null,
+       "hidden": true
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l2_09_t3",
+     "difficulty": "medium",
+     "kind": "fix",
+     "title": "Ловушка общих строк",
+     "prompt": "Программа должна создать поле 3×3 из точек, поставить `X` в центр и вывести поле. Но X появляется во всех строках. Исправьте.",
+     "starter": "grid = [[\".\"] * 3] * 3\ngrid[1][1] = \"X\"\nfor row in grid:\n    print(\"\".join(row))",
+     "hints": [
+      "[[\".\"] * 3] * 3 повторяет ОДНУ и ту же строку."
+     ],
+     "solution": "grid = [[\".\"] * 3 for _ in range(3)]\ngrid[1][1] = \"X\"\nfor row in grid:\n    print(\"\".join(row))",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": "...\n.X.\n...",
+       "assert": null,
+       "hidden": false
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l2_09_t4",
+     "difficulty": "medium",
+     "kind": "write",
+     "title": "Транспонирование",
+     "prompt": "Прочитайте матрицу 2×3 (две строки по три числа) и выведите транспонированную матрицу 3×2 (строки становятся столбцами), числа через пробел.",
+     "starter": "",
+     "hints": [
+      "Столбец j исходной матрицы — это m[0][j], m[1][j].",
+      "Можно использовать zip(*m)."
+     ],
+     "solution": "m = [input().split() for _ in range(2)]\nfor j in range(3):\n    print(m[0][j], m[1][j])",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "1 2 3\n4 5 6",
+       "expected": "1 4\n2 5\n3 6",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "0 0 1\n1 0 0",
+       "expected": "0 1\n0 0\n1 0",
+       "assert": null,
+       "hidden": true
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l2_09_t5",
+     "difficulty": "hard",
+     "kind": "practical",
+     "title": "Каталог товаров",
+     "prompt": "Строки вида `категория товар цена` до строки `конец`. Соберите словарь категория → список (товар, цена).\nВыведите категории в алфавитном порядке в формате `категория: N товаров, сумма S`, а последней строкой — самый дорогой товар целиком: `товар (цена)`.",
+     "starter": "",
+     "hints": [
+      "setdefault(c, []).append(...)",
+      "Для максимума переберите все товары всех категорий."
+     ],
+     "solution": "cat = {}\nwhile True:\n    s = input()\n    if s == \"конец\":\n        break\n    c, name, price = s.split()\n    cat.setdefault(c, []).append((name, int(price)))\nfor c in sorted(cat):\n    items = cat[c]\n    print(f\"{c}: {len(items)} товаров, сумма {sum(p for _, p in items)}\")\nbest = max((it for items in cat.values() for it in items), key=lambda it: it[1])\nprint(f\"{best[0]} ({best[1]})\")",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "фрукты яблоко 100\nовощи морковь 50\nфрукты манго 300\nконец",
+       "expected": "овощи: 1 товаров, сумма 50\nфрукты: 2 товаров, сумма 400\nманго (300)",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "a x 1\nконец",
+       "expected": "a: 1 товаров, сумма 1\nx (1)",
+       "assert": null,
+       "hidden": true
+      }
+     ],
+     "answer": null
+    }
+   ],
+   "quiz": [
+    {
+     "type": "choice",
+     "question": "Как получить число 6 из m = [[1, 2, 3], [4, 5, 6]]?",
+     "code": null,
+     "options": [
+      "m[2][1]",
+      "m[1][2]",
+      "m[6]"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "Строка 1, столбец 2."
+    },
+    {
+     "type": "code",
+     "question": "Что выведет код?",
+     "code": "g = [[0] * 2] * 2\ng[0][0] = 1\nprint(g)",
+     "options": [
+      "[[1, 0], [0, 0]]",
+      "[[1, 0], [1, 0]]",
+      "Ошибка"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "Обе строки — один и тот же список."
+    },
+    {
+     "type": "choice",
+     "question": "Какая структура лучше всего описывает данные пользователя с именем и списком навыков?",
+     "code": null,
+     "options": [
+      "Список",
+      "Словарь со списком внутри",
+      "Множество"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "Словарь хранит поля по именам, навыки — список."
+    },
+    {
+     "type": "text",
+     "question": "Что выведет код?",
+     "code": "u = {\"skills\": [\"Python\", \"SQL\"]}\nprint(u[\"skills\"][0])",
+     "options": [],
+     "correct": -1,
+     "answer": "Python",
+     "explanation": "Сначала ключ skills, затем индекс 0.",
+     "verify": true
+    }
+   ],
+   "sources": [
+    {
+     "title": "Nested List Comprehensions",
+     "url": "https://docs.python.org/3/tutorial/datastructures.html#nested-list-comprehensions",
+     "license": "Документация Python © Python Software Foundation, PSF License; примеры кода — Zero-Clause BSD"
+    }
+   ]
+  }
+ ]
+}

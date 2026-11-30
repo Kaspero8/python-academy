@@ -1,0 +1,41 @@
+{
+ "version": 1,
+ "levels": [
+  {
+   "id": 1,
+   "title": "Основы программирования",
+   "file": "level1.json",
+   "lessons": 15
+  },
+  {
+   "id": 2,
+   "title": "Структуры данных",
+   "file": "level2.json",
+   "lessons": 9
+  },
+  {
+   "id": 3,
+   "title": "Функции",
+   "file": "level3.json",
+   "lessons": 7
+  },
+  {
+   "id": 4,
+   "title": "Продвинутый Python",
+   "file": "level4.json",
+   "lessons": 14
+  },
+  {
+   "id": 5,
+   "title": "Практический Python",
+   "file": "level5.json",
+   "lessons": 10
+  },
+  {
+   "id": 6,
+   "title": "Реальные проекты",
+   "file": "level6.json",
+   "lessons": 10
+  }
+ ]
+}

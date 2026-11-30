@@ -1,0 +1,3813 @@
+{
+ "id": 4,
+ "title": "Продвинутый Python",
+ "description": "Исключения, файлы, модули, объектно-ориентированное программирование, декораторы, итераторы, генераторы и контекстные менеджеры.",
+ "lessons": [
+  {
+   "id": "l4_01",
+   "title": "Исключения",
+   "minutes": 20,
+   "summary": "Что такое ошибки времени выполнения и как читать traceback.",
+   "isProject": false,
+   "theory": "## Что такое исключение\n**Исключение** — это сигнал об ошибке, возникшей **во время выполнения** программы. Например, деление на ноль или обращение к несуществующему ключу. Если исключение не обработать, программа остановится и покажет **traceback** — отчёт об ошибке.\n\n## Как читать traceback\n```\nTraceback (most recent call last):\n  File \"main.py\", line 3, in <module>\n    print(10 / x)\nZeroDivisionError: division by zero\n```\n- Читайте **снизу вверх**: последняя строка — тип и описание ошибки.\n- Выше — номер строки и сам код, где она произошла.\n\n## Частые типы исключений\n- `ValueError` — неподходящее значение: `int(\"abc\")`.\n- `TypeError` — неподходящий тип: `\"a\" + 1`.\n- `ZeroDivisionError` — деление на ноль.\n- `IndexError` — индекс вне списка.\n- `KeyError` — нет ключа в словаре.\n- `NameError` — неизвестное имя.\n- `FileNotFoundError` — нет файла.\n- `AttributeError` — нет метода/атрибута.\n\n## Синтаксические ошибки — не исключения времени выполнения\n`SyntaxError` возникает **до** запуска: Python не может прочитать код. Такую ошибку нельзя «поймать» в той же программе — её нужно исправить.\n\n## Вызов исключения: raise\nСвою ошибку можно вызвать командой `raise`:\n```\nif age < 0:\n    raise ValueError(\"Возраст не может быть отрицательным\")\n```\n\n## Частые ошибки новичков\n! Читать traceback сверху и пугаться длины. Главное — последняя строка.\n! Игнорировать текст ошибки. В нём почти всегда написано, что не так.",
+   "examples": [
+    {
+     "title": "Исключение останавливает программу",
+     "code": "print(\"Начало\")\nnums = [1, 2, 3]\nprint(nums[5])\nprint(\"Эта строка не выполнится\")",
+     "lines": [
+      "Выполняется.",
+      "Список из трёх элементов.",
+      "Индекса 5 нет — IndexError.",
+      "Не выполняется: программа остановилась."
+     ],
+     "output": "Начало",
+     "why": "После необработанного исключения выполнение прекращается. В редакторе приложения вы увидите traceback и объяснение ошибки.",
+     "stdin": "",
+     "allowError": true
+    },
+    {
+     "title": "raise — своя ошибка",
+     "code": "def set_age(age):\n    if age < 0:\n        raise ValueError(\"Возраст не может быть отрицательным\")\n    return age\n\nprint(set_age(20))",
+     "lines": [
+      "Функция проверяет данные.",
+      "Если значение неверное…",
+      "…вызываем исключение с понятным сообщением.",
+      "Иначе возвращаем значение.",
+      "Корректный вызов работает."
+     ],
+     "output": "20",
+     "why": "raise прерывает функцию и сообщает вызывающему коду об ошибке. При set_age(-1) программа остановилась бы с ValueError.",
+     "stdin": ""
+    }
+   ],
+   "note": {
+    "title": "Исключения",
+    "definition": "Исключение — ошибка, возникающая во время выполнения программы.",
+    "rules": [
+     "Traceback читают снизу вверх.",
+     "Последняя строка — тип и описание.",
+     "ValueError, TypeError, ZeroDivisionError, IndexError, KeyError, NameError.",
+     "SyntaxError — до запуска.",
+     "raise ТипОшибки(\"текст\") — вызвать свою."
+    ],
+    "syntax": "raise ValueError(\"сообщение\")",
+    "code": "try:\n    int(\"abc\")\nexcept ValueError as e:\n    print(\"Ошибка:\", type(e).__name__)",
+    "output": "Ошибка: ValueError",
+    "remarks": [
+     "Необработанное исключение останавливает программу.",
+     "Сообщение об ошибке — подсказка."
+    ],
+    "stdin": ""
+   },
+   "tasks": [
+    {
+     "id": "l4_01_t1",
+     "difficulty": "easy",
+     "kind": "fix",
+     "title": "Найди ошибку по traceback",
+     "prompt": "Программа падает с ZeroDivisionError, когда список пуст. Исправьте функцию `avg(nums)`: для пустого списка она должна возвращать 0.",
+     "starter": "def avg(nums):\n    return sum(nums) / len(nums)",
+     "hints": [
+      "Проверьте список перед делением."
+     ],
+     "solution": "def avg(nums):\n    if not nums:\n        return 0\n    return sum(nums) / len(nums)",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert avg([]) == 0",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert avg([2, 4]) == 3",
+       "hidden": false
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l4_01_t2",
+     "difficulty": "easy",
+     "kind": "predict",
+     "title": "Где остановится",
+     "prompt": "Что выведет этот код? Впишите вывод точно (каждая строка вывода — с новой строки).",
+     "starter": "print('a')\nx = int('5')\nprint('b')\ny = int('пять')\nprint('c')",
+     "hints": [
+      "int('пять') вызывает ValueError."
+     ],
+     "solution": "print('a')\nx = int('5')\nprint('b')\ny = int('пять')\nprint('c')",
+     "explanation": "После исключения на 4-й строке программа останавливается, поэтому 'c' не выводится. (При проверке сравнивается только вывод до ошибки.)",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": "a\nb",
+       "assert": null,
+       "hidden": false,
+       "allowError": true
+      }
+     ],
+     "answer": "a\nb"
+    },
+    {
+     "id": "l4_01_t3",
+     "difficulty": "medium",
+     "kind": "write",
+     "title": "Проверка с raise",
+     "prompt": "Напишите функцию `withdraw(balance, amount)`, которая возвращает новый баланс. Если amount <= 0 — вызывайте ValueError, если amount > balance — ValueError с сообщением `Недостаточно средств`.",
+     "starter": "",
+     "hints": [
+      "raise ValueError(\"Недостаточно средств\")"
+     ],
+     "solution": "def withdraw(balance, amount):\n    if amount <= 0:\n        raise ValueError(\"Сумма должна быть положительной\")\n    if amount > balance:\n        raise ValueError(\"Недостаточно средств\")\n    return balance - amount",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert withdraw(100, 30) == 70",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "try:\n    withdraw(100, 200)\n    assert False, 'Ожидался ValueError'\nexcept ValueError as e:\n    assert str(e) == 'Недостаточно средств', str(e)",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "try:\n    withdraw(100, -5)\n    assert False, 'Ожидался ValueError для отрицательной суммы'\nexcept ValueError:\n    pass",
+       "hidden": true
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l4_01_t4",
+     "difficulty": "medium",
+     "kind": "write",
+     "title": "Тип ошибки",
+     "prompt": "Напишите функцию `error_name(code)`, которая выполняет строку кода через `exec(code)` и возвращает имя возникшего исключения (например, `'ZeroDivisionError'`) или `'OK'`, если ошибки нет.",
+     "starter": "",
+     "hints": [
+      "try/except Exception as e.",
+      "type(e).__name__ — имя класса исключения."
+     ],
+     "solution": "def error_name(code):\n    try:\n        exec(code)\n    except Exception as e:\n        return type(e).__name__\n    return 'OK'",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert error_name('1/0') == 'ZeroDivisionError'",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert error_name('[1][5]') == 'IndexError'",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert error_name('x = 1') == 'OK'",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert error_name(\"{'a': 1}['b']\") == 'KeyError'",
+       "hidden": true
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert error_name(\"'a' + 1\") == 'TypeError'",
+       "hidden": true
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l4_01_t5",
+     "difficulty": "hard",
+     "kind": "practical",
+     "title": "Валидатор анкеты",
+     "prompt": "Напишите функцию `validate(user)`, которая проверяет словарь с ключами `name` и `age` и вызывает:\n- `KeyError`, если какого-то ключа нет;\n- `TypeError`, если age не int;\n- `ValueError`, если name пустое или age не от 0 до 150.\nЕсли всё верно — возвращает True.",
+     "starter": "",
+     "hints": [
+      "Проверяйте по порядку: ключи, тип, значения.",
+      "isinstance(x, int)."
+     ],
+     "solution": "def validate(user):\n    for key in (\"name\", \"age\"):\n        if key not in user:\n            raise KeyError(key)\n    if not isinstance(user[\"age\"], int):\n        raise TypeError(\"age должен быть int\")\n    if not user[\"name\"] or not 0 <= user[\"age\"] <= 150:\n        raise ValueError(\"неверные данные\")\n    return True",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert validate({'name': 'Аня', 'age': 20}) is True",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "def err(u):\n    try:\n        validate(u)\n    except Exception as e:\n        return type(e).__name__\n    return 'OK'\nassert err({'name': 'a'}) == 'KeyError'\nassert err({'name': 'a', 'age': '5'}) == 'TypeError'\nassert err({'name': '', 'age': 5}) == 'ValueError'\nassert err({'name': 'a', 'age': 200}) == 'ValueError'",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert validate({'name': 'Ян', 'age': 0}) and validate({'name': 'Ли', 'age': 150})",
+       "hidden": true
+      }
+     ],
+     "answer": null
+    }
+   ],
+   "quiz": [
+    {
+     "type": "choice",
+     "question": "Как читать traceback?",
+     "code": null,
+     "options": [
+      "Сверху вниз",
+      "Снизу вверх: последняя строка — главная",
+      "Только первую строку"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "Последняя строка содержит тип и описание ошибки."
+    },
+    {
+     "type": "choice",
+     "question": "Какое исключение вызовет int('abc')?",
+     "code": null,
+     "options": [
+      "TypeError",
+      "ValueError",
+      "NameError"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "Тип правильный (строка), но значение не подходит."
+    },
+    {
+     "type": "choice",
+     "question": "Какое исключение вызовет {'a': 1}['b']?",
+     "code": null,
+     "options": [
+      "IndexError",
+      "KeyError",
+      "ValueError"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "Нет такого ключа в словаре."
+    },
+    {
+     "type": "choice",
+     "question": "Что делает raise?",
+     "code": null,
+     "options": [
+      "Ловит исключение",
+      "Вызывает исключение",
+      "Игнорирует ошибку"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "raise создаёт и выбрасывает исключение."
+    }
+   ],
+   "sources": [
+    {
+     "title": "Errors and Exceptions",
+     "url": "https://docs.python.org/3/tutorial/errors.html",
+     "license": "Документация Python © Python Software Foundation, PSF License; примеры кода — Zero-Clause BSD"
+    },
+    {
+     "title": "Built-in Exceptions",
+     "url": "https://docs.python.org/3/library/exceptions.html",
+     "license": "Документация Python © Python Software Foundation, PSF License; примеры кода — Zero-Clause BSD"
+    }
+   ]
+  },
+  {
+   "id": "l4_02",
+   "title": "try, except, else, finally",
+   "minutes": 25,
+   "summary": "Обработка исключений, чтобы программа не падала.",
+   "isProject": false,
+   "theory": "## Зачем обрабатывать исключения\nПользователь может ввести букву вместо числа, файл может отсутствовать, сеть может пропасть. Программа не должна из-за этого «падать» — она должна сообщить о проблеме и продолжить работу.\n\n## Конструкция\n```\ntry:\n    опасный код\nexcept ТипОшибки:\n    что делать при ошибке\nelse:\n    выполняется, если ошибки НЕ было\nfinally:\n    выполняется ВСЕГДА\n```\n\n## Как работает\n1. Выполняется блок `try`.\n2. Если возникло исключение — остаток try пропускается, ищется подходящий `except`.\n3. Если ошибки не было — выполняется `else`.\n4. `finally` выполняется в любом случае — даже после return. Там закрывают файлы и соединения.\n\n## Несколько except\n```\ntry:\n    x = int(input())\n    print(10 / x)\nexcept ValueError:\n    print(\"Нужно число\")\nexcept ZeroDivisionError:\n    print(\"На ноль делить нельзя\")\n```\n`except (ValueError, TypeError):` — несколько типов в одном блоке. `except ValueError as e:` — доступ к самому исключению.\n\n## Повтор ввода до корректного значения\n```\nwhile True:\n    try:\n        n = int(input())\n        break\n    except ValueError:\n        print(\"Попробуйте ещё раз\")\n```\n\n## Частые ошибки новичков\n! Пустой `except:` или `except Exception: pass` — скрывает все ошибки, включая ваши опечатки. Ловите конкретные типы.\n! Слишком большой блок try. Помещайте в него только код, который может упасть.",
+   "examples": [
+    {
+     "title": "Безопасное деление",
+     "code": "def safe_div(a, b):\n    try:\n        result = a / b\n    except ZeroDivisionError:\n        return \"деление на ноль\"\n    else:\n        return round(result, 2)\n    finally:\n        print(\"проверка завершена\")\n\nprint(safe_div(10, 3))\nprint(safe_div(1, 0))",
+     "lines": [
+      "Функция с обработкой ошибки.",
+      "Пробуем…",
+      "…поделить.",
+      "Если делитель 0…",
+      "…возвращаем сообщение.",
+      "Если ошибки не было…",
+      "…возвращаем результат.",
+      "В любом случае…",
+      "…печатаем сообщение.",
+      "Первый вызов.",
+      "Второй вызов."
+     ],
+     "output": "проверка завершена\n3.33\nпроверка завершена\nделение на ноль",
+     "why": "finally выполняется перед выходом из функции, поэтому «проверка завершена» печатается до вывода результата.",
+     "stdin": ""
+    },
+    {
+     "title": "Повтор ввода",
+     "code": "while True:\n    try:\n        age = int(input(\"Возраст: \"))\n        break\n    except ValueError:\n        print(\"Нужно целое число\")\nprint(\"Принято:\", age)",
+     "lines": [
+      "Повторяем, пока не получим число.",
+      "Пробуем…",
+      "…преобразовать ввод.",
+      "Успех — выходим из цикла.",
+      "Если не число…",
+      "…сообщаем и повторяем.",
+      "Результат."
+     ],
+     "output": "Возраст: abc\nНужно целое число\nВозраст: 25\nПринято: 25",
+     "why": "Первый ввод «abc» вызвал ValueError, цикл повторился; второй ввод «25» корректен.",
+     "stdin": "abc\n25"
+    }
+   ],
+   "note": {
+    "title": "try / except / else / finally",
+    "definition": "Конструкция try/except перехватывает исключения и позволяет программе продолжить работу.",
+    "rules": [
+     "try — опасный код.",
+     "except Тип — обработка конкретной ошибки.",
+     "except Тип as e — доступ к ошибке.",
+     "else — если ошибки не было.",
+     "finally — всегда (освобождение ресурсов)."
+    ],
+    "syntax": "try:\n    ...\nexcept ValueError as e:\n    ...\nelse:\n    ...\nfinally:\n    ...",
+    "code": "try:\n    n = int(\"x\")\nexcept ValueError:\n    n = 0\nfinally:\n    print(\"готово\")\nprint(n)",
+    "output": "готово\n0",
+    "remarks": [
+     "Не используйте пустой except: pass.",
+     "В try — только опасный код."
+    ],
+    "stdin": ""
+   },
+   "tasks": [
+    {
+     "id": "l4_02_t1",
+     "difficulty": "easy",
+     "kind": "write",
+     "title": "Безопасное число",
+     "prompt": "Прочитайте строку. Если это целое число, выведите его удвоенным, иначе — `Это не число`.",
+     "starter": "",
+     "hints": [
+      "try: int(input()) except ValueError:"
+     ],
+     "solution": "try:\n    n = int(input())\n    print(n * 2)\nexcept ValueError:\n    print(\"Это не число\")",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "5",
+       "expected": "10",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "abc",
+       "expected": "Это не число",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "-3",
+       "expected": "-6",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "2.5",
+       "expected": "Это не число",
+       "assert": null,
+       "hidden": true
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l4_02_t2",
+     "difficulty": "medium",
+     "kind": "predict",
+     "title": "Порядок блоков",
+     "prompt": "Что выведет этот код? Впишите вывод точно (каждая строка вывода — с новой строки).",
+     "starter": "try:\n    print('1')\n    x = 1 / 0\n    print('2')\nexcept ZeroDivisionError:\n    print('3')\nelse:\n    print('4')\nfinally:\n    print('5')",
+     "hints": [
+      "После ошибки остаток try пропускается.",
+      "else выполняется только без ошибки."
+     ],
+     "solution": "try:\n    print('1')\n    x = 1 / 0\n    print('2')\nexcept ZeroDivisionError:\n    print('3')\nelse:\n    print('4')\nfinally:\n    print('5')",
+     "explanation": "1 → ошибка → except (3) → finally (5).",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": "1\n3\n5",
+       "assert": null,
+       "hidden": false
+      }
+     ],
+     "answer": "1\n3\n5"
+    },
+    {
+     "id": "l4_02_t3",
+     "difficulty": "medium",
+     "kind": "write",
+     "title": "Калькулятор с проверками",
+     "prompt": "Прочитайте два числа (каждое на строке). Выведите их частное, округлённое до 2 знаков. Если ввод не число — `Ошибка ввода`, если делитель 0 — `Деление на ноль`.",
+     "starter": "",
+     "hints": [
+      "Два блока except для разных ошибок."
+     ],
+     "solution": "try:\n    a = float(input())\n    b = float(input())\n    print(round(a / b, 2))\nexcept ValueError:\n    print(\"Ошибка ввода\")\nexcept ZeroDivisionError:\n    print(\"Деление на ноль\")",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "10\n4",
+       "expected": "2.5",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "1\n0",
+       "expected": "Деление на ноль",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "x\n1",
+       "expected": "Ошибка ввода",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "7\n3",
+       "expected": "2.33",
+       "assert": null,
+       "hidden": true
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l4_02_t4",
+     "difficulty": "medium",
+     "kind": "fix",
+     "title": "Слишком широкий except",
+     "prompt": "Функция `parse(s)` должна возвращать int(s), а для нечисловой строки — None. Сейчас она скрывает опечатку в коде и всегда возвращает None. Исправьте опечатку и ловите только ValueError.",
+     "starter": "def parse(s):\n    try:\n        return itn(s)\n    except:\n        return None",
+     "hints": [
+      "Посмотрите на имя функции внутри try.",
+      "except ValueError вместо голого except."
+     ],
+     "solution": "def parse(s):\n    try:\n        return int(s)\n    except ValueError:\n        return None",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert parse('42') == 42",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert parse('abc') is None",
+       "hidden": false
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l4_02_t5",
+     "difficulty": "hard",
+     "kind": "practical",
+     "title": "Сумма корректных чисел",
+     "prompt": "Читайте строки до `конец`. Складывайте строки, которые являются числами (int или float). Остальные пропускайте, считая их. Выведите `Сумма: S` (S округлите до 2 знаков) и `Пропущено: K`.",
+     "starter": "",
+     "hints": [
+      "float() понимает и целые, и дробные.",
+      "try/except внутри цикла."
+     ],
+     "solution": "s = 0\nbad = 0\nwhile True:\n    line = input()\n    if line == \"конец\":\n        break\n    try:\n        s += float(line)\n    except ValueError:\n        bad += 1\nprint(\"Сумма:\", round(s, 2))\nprint(\"Пропущено:\", bad)",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "1\n2.5\nabc\n3\nконец",
+       "expected": "Сумма: 6.5\nПропущено: 1",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "конец",
+       "expected": "Сумма: 0\nПропущено: 0",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "x\ny\n-1\nконец",
+       "expected": "Сумма: -1.0\nПропущено: 2",
+       "assert": null,
+       "hidden": true
+      }
+     ],
+     "answer": null
+    }
+   ],
+   "quiz": [
+    {
+     "type": "choice",
+     "question": "Когда выполняется блок finally?",
+     "code": null,
+     "options": [
+      "Только при ошибке",
+      "Только без ошибки",
+      "Всегда"
+     ],
+     "correct": 2,
+     "answer": null,
+     "explanation": "finally выполняется в любом случае."
+    },
+    {
+     "type": "choice",
+     "question": "Когда выполняется else в try?",
+     "code": null,
+     "options": [
+      "Если была ошибка",
+      "Если ошибки не было",
+      "Всегда"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "else — для кода, который должен выполниться только при успехе try."
+    },
+    {
+     "type": "code",
+     "question": "Что выведет код?",
+     "code": "try:\n    print(int('x'))\nexcept ValueError:\n    print('ошибка')",
+     "options": [
+      "ошибка",
+      "0",
+      "ошибка и 0"
+     ],
+     "correct": 0,
+     "answer": null,
+     "explanation": "int('x') вызывает ValueError."
+    },
+    {
+     "type": "choice",
+     "question": "Почему плохо писать except: pass?",
+     "code": null,
+     "options": [
+      "Это медленно",
+      "Скрываются все ошибки, включая опечатки",
+      "Это SyntaxError"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "Ловите только ожидаемые исключения."
+    }
+   ],
+   "sources": [
+    {
+     "title": "Handling Exceptions",
+     "url": "https://docs.python.org/3/tutorial/errors.html#handling-exceptions",
+     "license": "Документация Python © Python Software Foundation, PSF License; примеры кода — Zero-Clause BSD"
+    }
+   ]
+  },
+  {
+   "id": "l4_03",
+   "title": "Работа с файлами",
+   "minutes": 25,
+   "summary": "open(), режимы r/w/a, with, чтение и запись текста.",
+   "isProject": false,
+   "theory": "## Зачем нужны файлы\nПеременные исчезают после завершения программы. Чтобы сохранить данные надолго — заметки, настройки, результаты — их записывают в **файлы**.\n\n## Открытие файла\n```\nwith open(\"notes.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\"Первая строка\\n\")\n```\n- `open(имя, режим, encoding)` открывает файл.\n- `with` автоматически **закрывает** файл, даже если произошла ошибка.\n- `encoding=\"utf-8\"` — чтобы русские буквы читались правильно.\n\n## Режимы\n- `\"r\"` — чтение (по умолчанию). Ошибка, если файла нет.\n- `\"w\"` — запись. **Стирает** старое содержимое или создаёт файл.\n- `\"a\"` — дозапись в конец.\n- `\"x\"` — создать новый, ошибка, если уже есть.\n- `\"b\"` добавляют для двоичных файлов: `\"rb\"`, `\"wb\"`.\n\n## Чтение\n- `f.read()` — весь файл одной строкой.\n- `f.readline()` — одна строка.\n- `f.readlines()` — список строк.\n- `for line in f:` — построчно (экономит память для больших файлов).\n\n## Запись\n`f.write(строка)` — не добавляет перевод строки сам, пишите `\\n`. `print(..., file=f)` — тоже работает.\n\n## Песочница приложения\nВ редакторе Python Academy файлы создаются в отдельной рабочей папке приложения — с ними можно свободно экспериментировать.\n\n## Частые ошибки новичков\n! Открыть в режиме `\"w\"` файл, который нужно было дополнить, — всё содержимое стёрто.\n! Забыть `\\n` при записи — всё сольётся в одну строку.\n! Строки, прочитанные из файла, заканчиваются `\\n` — используйте `strip()`.",
+   "examples": [
+    {
+     "title": "Запись и чтение",
+     "code": "with open(\"todo.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\"Купить хлеб\\n\")\n    f.write(\"Выучить Python\\n\")\nwith open(\"todo.txt\", encoding=\"utf-8\") as f:\n    print(f.read())",
+     "lines": [
+      "Открываем файл на запись.",
+      "Пишем первую строку.",
+      "Пишем вторую строку.",
+      "Открываем на чтение.",
+      "Читаем и выводим всё."
+     ],
+     "output": "Купить хлеб\nВыучить Python",
+     "why": "Режим w создал файл, а with закрыл его. Затем мы открыли тот же файл на чтение.",
+     "stdin": ""
+    },
+    {
+     "title": "Дозапись и построчное чтение",
+     "code": "with open(\"todo.txt\", \"a\", encoding=\"utf-8\") as f:\n    f.write(\"Позвонить маме\\n\")\nwith open(\"todo.txt\", encoding=\"utf-8\") as f:\n    for i, line in enumerate(f, start=1):\n        print(i, line.strip())",
+     "lines": [
+      "Режим a — дописываем в конец.",
+      "Новая строка.",
+      "Читаем снова.",
+      "Нумеруем строки…",
+      "…и убираем \\n с конца."
+     ],
+     "output": "1 Купить хлеб\n2 Выучить Python\n3 Позвонить маме",
+     "why": "Режим a не стирает файл. strip() убирает перевод строки, иначе print добавил бы лишнюю пустую строку.",
+     "stdin": ""
+    }
+   ],
+   "note": {
+    "title": "Работа с файлами",
+    "definition": "Файлы позволяют сохранять данные между запусками программы.",
+    "rules": [
+     "with open(имя, режим, encoding=\"utf-8\") as f:",
+     "r — чтение, w — перезапись, a — дозапись.",
+     "f.read(), f.readlines(), for line in f.",
+     "f.write(\"текст\\n\") — \\n вручную.",
+     "with сам закрывает файл."
+    ],
+    "syntax": "with open(\"file.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\"текст\\n\")",
+    "code": "with open(\"a.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\"1\\n2\\n\")\nwith open(\"a.txt\", encoding=\"utf-8\") as f:\n    print(len(f.readlines()))",
+    "output": "2",
+    "remarks": [
+     "Режим w стирает файл!",
+     "line.strip() убирает \\n."
+    ],
+    "stdin": ""
+   },
+   "tasks": [
+    {
+     "id": "l4_03_t1",
+     "difficulty": "easy",
+     "kind": "write",
+     "title": "Записать и прочитать",
+     "prompt": "Запишите в файл `hello.txt` строку `Привет, файл!`, затем прочитайте файл и выведите его содержимое.",
+     "starter": "",
+     "hints": [
+      "Два блока with: на запись и на чтение."
+     ],
+     "solution": "with open(\"hello.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\"Привет, файл!\")\nwith open(\"hello.txt\", encoding=\"utf-8\") as f:\n    print(f.read())",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": "Привет, файл!",
+       "assert": null,
+       "hidden": false
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l4_03_t2",
+     "difficulty": "medium",
+     "kind": "write",
+     "title": "Список в файл",
+     "prompt": "Прочитайте слова через пробел, запишите каждое слово в файл `words.txt` на отдельной строке. Затем прочитайте файл и выведите количество строк в нём.",
+     "starter": "",
+     "hints": [
+      "Добавляйте \\n к каждому слову.",
+      "readlines() возвращает список строк."
+     ],
+     "solution": "words = input().split()\nwith open(\"words.txt\", \"w\", encoding=\"utf-8\") as f:\n    for w in words:\n        f.write(w + \"\\n\")\nwith open(\"words.txt\", encoding=\"utf-8\") as f:\n    print(len(f.readlines()))",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "a b c",
+       "expected": "3",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "один",
+       "expected": "1",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "x y z w",
+       "expected": "4",
+       "assert": null,
+       "hidden": true
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l4_03_t3",
+     "difficulty": "medium",
+     "kind": "predict",
+     "title": "w или a",
+     "prompt": "Что выведет этот код? Впишите вывод точно (каждая строка вывода — с новой строки).",
+     "starter": "with open(\"t.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\"A\")\nwith open(\"t.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\"B\")\nwith open(\"t.txt\", \"a\", encoding=\"utf-8\") as f:\n    f.write(\"C\")\nprint(open(\"t.txt\", encoding=\"utf-8\").read())",
+     "hints": [
+      "Режим w стирает содержимое."
+     ],
+     "solution": "with open(\"t.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\"A\")\nwith open(\"t.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\"B\")\nwith open(\"t.txt\", \"a\", encoding=\"utf-8\") as f:\n    f.write(\"C\")\nprint(open(\"t.txt\", encoding=\"utf-8\").read())",
+     "explanation": "Второе открытие в w стёрло A, затем a дописало C.",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": "BC",
+       "assert": null,
+       "hidden": false
+      }
+     ],
+     "answer": "BC"
+    },
+    {
+     "id": "l4_03_t4",
+     "difficulty": "medium",
+     "kind": "fix",
+     "title": "Лишние пустые строки",
+     "prompt": "Программа выводит строки файла с пустыми строками между ними. Исправьте, чтобы вывод был `1\\n2\\n3`.",
+     "starter": "with open(\"n.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\"1\\n2\\n3\\n\")\nwith open(\"n.txt\", encoding=\"utf-8\") as f:\n    for line in f:\n        print(line)",
+     "hints": [
+      "Каждая прочитанная строка уже содержит \\n.",
+      "strip()"
+     ],
+     "solution": "with open(\"n.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\"1\\n2\\n3\\n\")\nwith open(\"n.txt\", encoding=\"utf-8\") as f:\n    for line in f:\n        print(line.strip())",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": "1\n2\n3",
+       "assert": null,
+       "hidden": false
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l4_03_t5",
+     "difficulty": "hard",
+     "kind": "practical",
+     "title": "Дневник",
+     "prompt": "Напишите функции `add_entry(text)` — дописывает строку в файл `diary.txt`, и `read_entries()` — возвращает список записей (без \\n). Если файла нет, read_entries() возвращает пустой список (обработайте FileNotFoundError).",
+     "starter": "",
+     "hints": [
+      "Режим a для дозаписи.",
+      "try/except FileNotFoundError в read_entries."
+     ],
+     "solution": "def add_entry(text):\n    with open(\"diary.txt\", \"a\", encoding=\"utf-8\") as f:\n        f.write(text + \"\\n\")\n\ndef read_entries():\n    try:\n        with open(\"diary.txt\", encoding=\"utf-8\") as f:\n            return [line.rstrip(\"\\n\") for line in f]\n    except FileNotFoundError:\n        return []",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "import os\nif os.path.exists('diary.txt'):\n    os.remove('diary.txt')\nassert read_entries() == []\nadd_entry('Начал учить файлы')\nadd_entry('Решил задачу')\nassert read_entries() == ['Начал учить файлы', 'Решил задачу'], read_entries()",
+       "hidden": false
+      }
+     ],
+     "answer": null
+    }
+   ],
+   "quiz": [
+    {
+     "type": "choice",
+     "question": "Что делает режим 'w'?",
+     "code": null,
+     "options": [
+      "Дописывает в конец",
+      "Стирает файл и записывает заново",
+      "Только читает"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "w перезаписывает содержимое."
+    },
+    {
+     "type": "choice",
+     "question": "Зачем использовать with при работе с файлами?",
+     "code": null,
+     "options": [
+      "Быстрее читать",
+      "Файл закроется автоматически",
+      "Без with нельзя открыть файл"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "with гарантирует закрытие файла."
+    },
+    {
+     "type": "choice",
+     "question": "Какой режим для дозаписи?",
+     "code": null,
+     "options": [
+      "r",
+      "a",
+      "x"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "a — append."
+    },
+    {
+     "type": "choice",
+     "question": "Что вернёт f.readlines()?",
+     "code": null,
+     "options": [
+      "Строку",
+      "Список строк",
+      "Число строк"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "readlines возвращает список строк с \\n."
+    }
+   ],
+   "sources": [
+    {
+     "title": "Reading and Writing Files",
+     "url": "https://docs.python.org/3/tutorial/inputoutput.html#reading-and-writing-files",
+     "license": "Документация Python © Python Software Foundation, PSF License; примеры кода — Zero-Clause BSD"
+    }
+   ]
+  },
+  {
+   "id": "l4_04",
+   "title": "Чтение и запись данных: CSV",
+   "minutes": 20,
+   "summary": "Табличные данные в формате CSV и модуль csv.",
+   "isProject": false,
+   "theory": "## Что такое CSV\n**CSV** (Comma-Separated Values) — простой формат таблиц: каждая строка — запись, значения разделены запятыми. Его открывают Excel, Google Таблицы, базы данных.\n```\nname,age,city\nАня,20,Москва\nЯн,31,Казань\n```\n\n## Модуль csv\nМожно разбирать строки вручную через `split(\",\")`, но если в значениях есть запятые или кавычки — это ломается. Модуль `csv` делает это правильно.\n\n### Запись\n```\nimport csv\nwith open(\"people.csv\", \"w\", newline=\"\", encoding=\"utf-8\") as f:\n    writer = csv.writer(f)\n    writer.writerow([\"name\", \"age\"])\n    writer.writerow([\"Аня\", 20])\n```\n\n### Чтение\n```\nwith open(\"people.csv\", newline=\"\", encoding=\"utf-8\") as f:\n    for row in csv.reader(f):\n        print(row)        # ['name', 'age'] ...\n```\n\n### Словари: DictReader и DictWriter\n`csv.DictReader` читает каждую строку как словарь с ключами из заголовка — удобно обращаться по имени столбца: `row[\"age\"]`.\n\n## Важно\n- Все значения читаются как **строки** — числа преобразуйте через int()/float().\n- `newline=\"\"` при открытии — рекомендация документации модуля csv.\n\n## Частые ошибки новичков\n! Забыть пропустить строку заголовка при подсчётах (или используйте DictReader).\n! Складывать строки вместо чисел: \"20\" + \"31\".",
+   "examples": [
+    {
+     "title": "Запись и чтение CSV",
+     "code": "import csv\nrows = [[\"name\", \"score\"], [\"Аня\", 90], [\"Ян\", 75]]\nwith open(\"scores.csv\", \"w\", newline=\"\", encoding=\"utf-8\") as f:\n    csv.writer(f).writerows(rows)\nwith open(\"scores.csv\", newline=\"\", encoding=\"utf-8\") as f:\n    for row in csv.reader(f):\n        print(row)",
+     "lines": [
+      "Подключаем модуль csv.",
+      "Данные: заголовок и две строки.",
+      "Открываем файл на запись.",
+      "Записываем все строки сразу.",
+      "Открываем на чтение.",
+      "Каждая строка CSV — список…",
+      "…выводим."
+     ],
+     "output": "['name', 'score']\n['Аня', '90']\n['Ян', '75']",
+     "why": "Числа записались как текст и прочитались как строки '90' и '75'.",
+     "stdin": ""
+    },
+    {
+     "title": "DictReader и подсчёт",
+     "code": "import csv\nwith open(\"scores.csv\", newline=\"\", encoding=\"utf-8\") as f:\n    data = list(csv.DictReader(f))\ntotal = sum(int(r[\"score\"]) for r in data)\nprint(data[0][\"name\"], total / len(data))",
+     "lines": [
+      "Модуль csv.",
+      "Открываем файл из прошлого примера.",
+      "Каждая строка — словарь по заголовку.",
+      "Суммируем баллы, преобразовав в int.",
+      "Имя первого и средний балл."
+     ],
+     "output": "Аня 82.5",
+     "why": "DictReader использует первую строку как ключи, поэтому заголовок не попадает в данные.",
+     "stdin": ""
+    }
+   ],
+   "note": {
+    "title": "CSV",
+    "definition": "CSV — текстовый формат таблиц со значениями через запятую.",
+    "rules": [
+     "import csv.",
+     "csv.writer(f).writerow([...]).",
+     "csv.reader(f) — строки как списки.",
+     "csv.DictReader(f) — строки как словари.",
+     "Значения читаются как строки.",
+     "open(..., newline=\"\", encoding=\"utf-8\")."
+    ],
+    "syntax": "import csv\nwith open(\"f.csv\", newline=\"\", encoding=\"utf-8\") as f:\n    for row in csv.DictReader(f):\n        ...",
+    "code": "import csv, io\ntext = \"a,b\\n1,2\\n\"\nfor row in csv.DictReader(io.StringIO(text)):\n    print(row[\"a\"], row[\"b\"])",
+    "output": "1 2",
+    "remarks": [
+     "Числа → int()/float().",
+     "Значения с запятыми csv берёт в кавычки сам."
+    ],
+    "stdin": ""
+   },
+   "tasks": [
+    {
+     "id": "l4_04_t1",
+     "difficulty": "easy",
+     "kind": "write",
+     "title": "Разбор строки CSV",
+     "prompt": "Прочитайте строку вида `Аня,20,Москва` и выведите каждое значение на отдельной строке.",
+     "starter": "",
+     "hints": [
+      "split(\",\")"
+     ],
+     "solution": "for part in input().split(\",\"):\n    print(part)",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "Аня,20,Москва",
+       "expected": "Аня\n20\nМосква",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "a,b",
+       "expected": "a\nb",
+       "assert": null,
+       "hidden": true
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l4_04_t2",
+     "difficulty": "medium",
+     "kind": "write",
+     "title": "Записать таблицу",
+     "prompt": "Напишите функцию `save(rows, filename)`, которая записывает список списков в CSV-файл модулем csv. Проверка прочитает файл.",
+     "starter": "",
+     "hints": [
+      "csv.writer(f).writerows(rows)",
+      "newline=\"\" при открытии."
+     ],
+     "solution": "import csv\n\ndef save(rows, filename):\n    with open(filename, \"w\", newline=\"\", encoding=\"utf-8\") as f:\n        csv.writer(f).writerows(rows)",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "save([['a', 'b'], [1, 2]], 't.csv')\nassert open('t.csv', encoding='utf-8').read().splitlines() == ['a,b', '1,2']",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "save([['Москва, Россия', 1]], 'q.csv')\nassert open('q.csv', encoding='utf-8').read().strip() == '\"Москва, Россия\",1'",
+       "hidden": true
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l4_04_t3",
+     "difficulty": "medium",
+     "kind": "write",
+     "title": "Средний возраст из CSV",
+     "prompt": "Функция `avg_age(filename)` читает CSV с заголовком `name,age` и возвращает средний возраст (float). Используйте DictReader.",
+     "starter": "",
+     "hints": [
+      "int(r[\"age\"]) — значения строки.",
+      "DictReader пропускает заголовок сам."
+     ],
+     "solution": "import csv\n\ndef avg_age(filename):\n    with open(filename, newline=\"\", encoding=\"utf-8\") as f:\n        ages = [int(r[\"age\"]) for r in csv.DictReader(f)]\n    return sum(ages) / len(ages)",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "open('p.csv', 'w', encoding='utf-8').write('name,age\\nА,20\\nБ,30\\n')\nassert avg_age('p.csv') == 25.0",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "open('p2.csv', 'w', encoding='utf-8').write('name,age\\nА,1\\n')\nassert avg_age('p2.csv') == 1.0",
+       "hidden": true
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l4_04_t4",
+     "difficulty": "medium",
+     "kind": "fix",
+     "title": "Строки вместо чисел",
+     "prompt": "Функция должна вернуть сумму цен из CSV `item,price`, но возвращает склеенную строку. Исправьте.",
+     "starter": "import csv\n\ndef total(filename):\n    with open(filename, newline=\"\", encoding=\"utf-8\") as f:\n        s = \"\"\n        for r in csv.DictReader(f):\n            s += r[\"price\"]\n        return s",
+     "hints": [
+      "Значения из CSV — строки."
+     ],
+     "solution": "import csv\n\ndef total(filename):\n    with open(filename, newline=\"\", encoding=\"utf-8\") as f:\n        return sum(float(r[\"price\"]) for r in csv.DictReader(f))",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "open('c.csv', 'w', encoding='utf-8').write('item,price\\nхлеб,50\\nсыр,250.5\\n')\nassert total('c.csv') == 300.5, total('c.csv')",
+       "hidden": false
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l4_04_t5",
+     "difficulty": "hard",
+     "kind": "practical",
+     "title": "Отчёт по продажам",
+     "prompt": "Функция `report(filename)` читает CSV `date,product,qty,price` и возвращает словарь продукт → выручка (qty * price, float), отсортированный по убыванию выручки (обычный dict, порядок ключей важен).",
+     "starter": "",
+     "hints": [
+      "Накопите выручку в словаре через get.",
+      "dict(sorted(items, key=..., reverse=True))."
+     ],
+     "solution": "import csv\n\ndef report(filename):\n    res = {}\n    with open(filename, newline=\"\", encoding=\"utf-8\") as f:\n        for r in csv.DictReader(f):\n            res[r[\"product\"]] = res.get(r[\"product\"], 0) + int(r[\"qty\"]) * float(r[\"price\"])\n    return dict(sorted(res.items(), key=lambda kv: kv[1], reverse=True))",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "open('s.csv', 'w', encoding='utf-8').write('date,product,qty,price\\n1,чай,2,100\\n1,кофе,1,300\\n2,чай,3,100\\n')\nr = report('s.csv')\nassert r == {'чай': 500.0, 'кофе': 300.0}, r\nassert list(r) == ['чай', 'кофе']",
+       "hidden": false
+      }
+     ],
+     "answer": null
+    }
+   ],
+   "quiz": [
+    {
+     "type": "choice",
+     "question": "Что означает CSV?",
+     "code": null,
+     "options": [
+      "Comma-Separated Values",
+      "Code Source Version",
+      "Compressed Simple Vector"
+     ],
+     "correct": 0,
+     "answer": null,
+     "explanation": "Значения, разделённые запятыми."
+    },
+    {
+     "type": "choice",
+     "question": "Какой тип у значений, прочитанных csv.reader?",
+     "code": null,
+     "options": [
+      "int",
+      "str",
+      "зависит от данных"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "csv всегда возвращает строки."
+    },
+    {
+     "type": "choice",
+     "question": "Чем удобен DictReader?",
+     "code": null,
+     "options": [
+      "Быстрее",
+      "Обращение к столбцам по имени заголовка",
+      "Не требует файла"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "Каждая строка — словарь."
+    },
+    {
+     "type": "text",
+     "question": "Сколько элементов в списке?",
+     "code": "print(len(\"a,b,c\".split(\",\")))",
+     "options": [],
+     "correct": -1,
+     "answer": "3",
+     "explanation": "split(',') делит строку на три части.",
+     "verify": true
+    }
+   ],
+   "sources": [
+    {
+     "title": "csv — CSV File Reading and Writing",
+     "url": "https://docs.python.org/3/library/csv.html",
+     "license": "Документация Python © Python Software Foundation, PSF License; примеры кода — Zero-Clause BSD"
+    }
+   ]
+  },
+  {
+   "id": "l4_05",
+   "title": "Модули, библиотеки и import",
+   "minutes": 20,
+   "summary": "Стандартная библиотека, import, from ... import, свои модули.",
+   "isProject": false,
+   "theory": "## Что такое модуль\n**Модуль** — файл с кодом Python (функции, классы, переменные), который можно подключить в другую программу. **Библиотека (пакет)** — набор модулей.\n\n## Способы импорта\n```\nimport math                 # весь модуль: math.sqrt(16)\nfrom math import sqrt, pi   # конкретные имена: sqrt(16)\nimport datetime as dt       # псевдоним: dt.date.today()\n```\nИзбегайте `from module import *` — непонятно, откуда взялись имена, и они могут перекрыть ваши.\n\n## Стандартная библиотека — «батарейки в комплекте»\n- `math` — математика: sqrt, ceil, floor, pi.\n- `random` — случайные числа: randint, choice, shuffle.\n- `datetime` — даты и время.\n- `os`, `pathlib` — файлы и папки.\n- `json`, `csv` — форматы данных.\n- `collections` — Counter, defaultdict, deque.\n- `statistics` — mean, median.\n\n## Свой модуль\nФайл `utils.py` с функцией `greet()` подключается так: `import utils` → `utils.greet()`.\n\n## Блок if __name__ == \"__main__\"\n```\nif __name__ == \"__main__\":\n    main()\n```\nКод внутри выполняется, только если файл запущен напрямую, а не импортирован.\n\n## Внешние библиотеки\nУстанавливаются через `pip` (тема уровня 5): requests, pandas, flask.\n\n## Частые ошибки новичков\n! Назвать свой файл как модуль стандартной библиотеки: `random.py`, `math.py` — Python импортирует ваш файл вместо настоящего модуля.\n! Забыть префикс: после `import math` нужно писать `math.sqrt`, а не `sqrt`.",
+   "examples": [
+    {
+     "title": "math и random",
+     "code": "import math\nimport random\nprint(math.sqrt(81), math.ceil(2.1), math.floor(2.9))\nrandom.seed(1)\nprint(random.randint(1, 100))",
+     "lines": [
+      "Модуль математики.",
+      "Модуль случайных чисел.",
+      "Корень, округление вверх и вниз.",
+      "Фиксируем «зерно», чтобы результат был повторяемым.",
+      "Случайное число от 1 до 100."
+     ],
+     "output": "9.0 3 2\n18",
+     "why": "random.seed(1) делает последовательность случайных чисел одинаковой при каждом запуске — удобно для проверки.",
+     "stdin": ""
+    },
+    {
+     "title": "Counter и datetime",
+     "code": "from collections import Counter\nfrom datetime import date\nc = Counter(\"абракадабра\")\nprint(c.most_common(2))\nd = date(2026, 12, 31) - date(2026, 11, 30)\nprint(d.days)",
+     "lines": [
+      "Импортируем Counter.",
+      "Импортируем date.",
+      "Считаем буквы.",
+      "Две самые частые.",
+      "Разница дат.",
+      "Количество дней."
+     ],
+     "output": "[('а', 5), ('б', 2)]\n31",
+     "why": "Counter — словарь-счётчик из стандартной библиотеки; вычитание дат даёт timedelta.",
+     "stdin": ""
+    }
+   ],
+   "note": {
+    "title": "Модули и import",
+    "definition": "Модуль — файл с кодом Python, подключаемый через import.",
+    "rules": [
+     "import модуль → модуль.имя.",
+     "from модуль import имя → имя.",
+     "import модуль as псевдоним.",
+     "Стандартная библиотека: math, random, datetime, json, os, collections.",
+     "if __name__ == \"__main__\": — код только при прямом запуске."
+    ],
+    "syntax": "import math\nfrom random import randint",
+    "code": "import math\nfrom statistics import mean\nprint(math.pi > 3, mean([1, 2, 3]))",
+    "output": "True 2",
+    "remarks": [
+     "Не называйте файлы random.py, math.py.",
+     "from x import * — плохая практика."
+    ],
+    "stdin": ""
+   },
+   "tasks": [
+    {
+     "id": "l4_05_t1",
+     "difficulty": "easy",
+     "kind": "write",
+     "title": "Гипотенуза",
+     "prompt": "Прочитайте катеты a и b (целые) и выведите гипотенузу, используя `math.sqrt` (или `math.hypot`), округлив до 2 знаков.",
+     "starter": "",
+     "hints": [
+      "import math",
+      "math.sqrt(a*a + b*b)"
+     ],
+     "solution": "import math\na = int(input())\nb = int(input())\nprint(round(math.sqrt(a * a + b * b), 2))",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "3\n4",
+       "expected": "5.0",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "1\n1",
+       "expected": "1.41",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "5\n12",
+       "expected": "13.0",
+       "assert": null,
+       "hidden": true
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l4_05_t2",
+     "difficulty": "easy",
+     "kind": "write",
+     "title": "Самое частое слово",
+     "prompt": "Прочитайте слова через пробел и с помощью `collections.Counter` выведите самое частое слово и сколько раз оно встретилось (через пробел). При равенстве — то, что встретилось раньше.",
+     "starter": "",
+     "hints": [
+      "most_common(1) возвращает список из одной пары."
+     ],
+     "solution": "from collections import Counter\nword, n = Counter(input().split()).most_common(1)[0]\nprint(word, n)",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "a b a c a b",
+       "expected": "a 3",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "кот пёс пёс",
+       "expected": "пёс 2",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "x y",
+       "expected": "x 1",
+       "assert": null,
+       "hidden": true
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l4_05_t3",
+     "difficulty": "medium",
+     "kind": "write",
+     "title": "Дней до даты",
+     "prompt": "Напишите функцию `days_between(d1, d2)`, принимающую строки дат `ГГГГ-ММ-ДД` и возвращающую количество дней от d1 до d2. Используйте `datetime.date.fromisoformat`.",
+     "starter": "",
+     "hints": [
+      "date.fromisoformat('2026-01-01')",
+      "Разность дат имеет атрибут .days."
+     ],
+     "solution": "from datetime import date\n\ndef days_between(d1, d2):\n    return (date.fromisoformat(d2) - date.fromisoformat(d1)).days",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert days_between('2026-01-01', '2026-12-31') == 364",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert days_between('2024-02-28', '2024-03-01') == 2",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert days_between('2026-05-05', '2026-05-01') == -4",
+       "hidden": true
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l4_05_t4",
+     "difficulty": "medium",
+     "kind": "fix",
+     "title": "Забытый префикс",
+     "prompt": "Программа падает с NameError. Исправьте импорт или вызов, чтобы она вывела `4.0`.",
+     "starter": "import math\nprint(sqrt(16))",
+     "hints": [
+      "После import math нужно писать math.sqrt."
+     ],
+     "solution": "import math\nprint(math.sqrt(16))",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": "4.0",
+       "assert": null,
+       "hidden": false
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l4_05_t5",
+     "difficulty": "hard",
+     "kind": "practical",
+     "title": "Генератор случайного пароля",
+     "prompt": "Напишите функцию `make_password(length, seed)`, которая создаёт пароль заданной длины из букв (a–z, A–Z) и цифр, используя `random.Random(seed)` и `string.ascii_letters + string.digits`.\nПароль должен быть одинаковым при одинаковом seed. Требования: правильная длина, только допустимые символы.",
+     "starter": "",
+     "hints": [
+      "random.Random(seed) — собственный генератор.",
+      "rnd.choice(chars) — случайный символ."
+     ],
+     "solution": "import random\nimport string\n\ndef make_password(length, seed):\n    rnd = random.Random(seed)\n    chars = string.ascii_letters + string.digits\n    return ''.join(rnd.choice(chars) for _ in range(length))",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "import string\np = make_password(12, 1)\nassert len(p) == 12\nassert all(c in string.ascii_letters + string.digits for c in p)",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert make_password(8, 42) == make_password(8, 42), 'Одинаковый seed — одинаковый пароль'",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert make_password(8, 1) != make_password(8, 2)",
+       "hidden": true
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert make_password(0, 5) == ''",
+       "hidden": true
+      }
+     ],
+     "answer": null
+    }
+   ],
+   "quiz": [
+    {
+     "type": "choice",
+     "question": "Как вызвать sqrt после import math?",
+     "code": null,
+     "options": [
+      "sqrt(4)",
+      "math.sqrt(4)",
+      "math->sqrt(4)"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "Имена модуля доступны через точку."
+    },
+    {
+     "type": "choice",
+     "question": "Зачем нужен if __name__ == '__main__'?",
+     "code": null,
+     "options": [
+      "Ускоряет код",
+      "Код выполняется только при прямом запуске файла",
+      "Это обязательная строка"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "При импорте модуля этот блок не выполняется."
+    },
+    {
+     "type": "choice",
+     "question": "Почему нельзя назвать свой файл random.py?",
+     "code": null,
+     "options": [
+      "Это запрещено",
+      "Он перекроет модуль стандартной библиотеки",
+      "Python не запускает такие файлы"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "import random подключит ваш файл."
+    },
+    {
+     "type": "text",
+     "question": "Что выведет код?",
+     "code": "import math\nprint(math.ceil(2.01))",
+     "options": [],
+     "correct": -1,
+     "answer": "3",
+     "explanation": "ceil округляет вверх.",
+     "verify": true
+    }
+   ],
+   "sources": [
+    {
+     "title": "Modules",
+     "url": "https://docs.python.org/3/tutorial/modules.html",
+     "license": "Документация Python © Python Software Foundation, PSF License; примеры кода — Zero-Clause BSD"
+    },
+    {
+     "title": "Brief Tour of the Standard Library",
+     "url": "https://docs.python.org/3/tutorial/stdlib.html",
+     "license": "Документация Python © Python Software Foundation, PSF License; примеры кода — Zero-Clause BSD"
+    }
+   ]
+  },
+  {
+   "id": "l4_06",
+   "title": "ООП: классы и объекты",
+   "minutes": 25,
+   "summary": "Класс как чертёж, объект как экземпляр, атрибуты и методы.",
+   "isProject": false,
+   "theory": "## Что такое ООП\n**Объектно-ориентированное программирование** — способ описывать программу как набор объектов, у которых есть **данные** (атрибуты) и **поведение** (методы).\n\n## Класс и объект\n- **Класс** — чертёж, шаблон: «Собака: есть имя, умеет лаять».\n- **Объект (экземпляр)** — конкретная вещь по чертежу: «собака Рекс».\n\n```\nclass Dog:\n    def bark(self):\n        print(\"Гав!\")\n\nrex = Dog()      # создаём объект\nrex.bark()       # вызываем метод\n```\n\n## self\n`self` — ссылка на сам объект. Через неё метод получает доступ к данным именно этого объекта. Python передаёт self автоматически: `rex.bark()` — это `Dog.bark(rex)`.\n\n## Атрибуты\n```\nrex.name = \"Рекс\"\nprint(rex.name)\n```\nОбычно атрибуты задают в конструкторе (следующий урок).\n\n## Атрибуты класса\nПеременная, объявленная в теле класса, общая для всех объектов: `species = \"собака\"`.\n\n## Вы уже пользовались объектами\nСтроки, списки, словари — объекты! `\"abc\".upper()` — вызов метода объекта-строки. `type([])` → `<class 'list'>`.\n\n## Частые ошибки новичков\n! Забыть `self` первым параметром метода — TypeError: takes 0 positional arguments but 1 was given.\n! Вызывать метод у класса, а не у объекта: `Dog.bark()` без объекта.\n! Забыть скобки при создании объекта: `rex = Dog` — это сам класс, а не объект.",
+   "examples": [
+    {
+     "title": "Класс с методами",
+     "code": "class Counter:\n    def start(self):\n        self.value = 0\n    def tick(self):\n        self.value += 1\n\nc = Counter()\nc.start()\nc.tick()\nc.tick()\nprint(c.value)",
+     "lines": [
+      "Объявляем класс.",
+      "Метод start…",
+      "…создаёт атрибут value у объекта.",
+      "Метод tick…",
+      "…увеличивает value этого объекта.",
+      "Создаём объект.",
+      "Вызываем start.",
+      "Увеличиваем.",
+      "Ещё раз.",
+      "Читаем атрибут."
+     ],
+     "output": "2",
+     "why": "self.value — атрибут конкретного объекта c. Каждый вызов tick() меняет именно его.",
+     "stdin": ""
+    },
+    {
+     "title": "Два независимых объекта",
+     "code": "class Box:\n    kind = \"коробка\"\n    def put(self, item):\n        self.item = item\n\na = Box()\nb = Box()\na.put(\"книга\")\nb.put(\"мяч\")\nprint(a.item, b.item, a.kind)",
+     "lines": [
+      "Класс Box.",
+      "Атрибут класса — общий для всех.",
+      "Метод с параметром.",
+      "Сохраняем в атрибут объекта.",
+      "Первый объект.",
+      "Второй объект.",
+      "Кладём в a.",
+      "Кладём в b.",
+      "У каждого своё содержимое, kind — общий."
+     ],
+     "output": "книга мяч коробка",
+     "why": "Атрибуты объекта (item) у каждого свои, атрибут класса (kind) общий.",
+     "stdin": ""
+    }
+   ],
+   "note": {
+    "title": "Классы и объекты",
+    "definition": "Класс — шаблон для создания объектов; объект — экземпляр класса со своими данными.",
+    "rules": [
+     "class ИмяКласса: — имя с заглавной (CamelCase).",
+     "Метод — функция внутри класса, первый параметр self.",
+     "obj = ИмяКласса() — создать объект.",
+     "obj.метод(), obj.атрибут.",
+     "self — ссылка на текущий объект."
+    ],
+    "syntax": "class Имя:\n    def метод(self):\n        ...\nobj = Имя()",
+    "code": "class Cat:\n    def say(self):\n        return \"Мяу\"\n\nc = Cat()\nprint(c.say())",
+    "output": "Мяу",
+    "remarks": [
+     "Без self в методе — TypeError.",
+     "obj = Класс — без скобок объект не создаётся."
+    ],
+    "stdin": ""
+   },
+   "tasks": [
+    {
+     "id": "l4_06_t1",
+     "difficulty": "easy",
+     "kind": "write",
+     "title": "Первый класс",
+     "prompt": "Создайте класс `Robot` с методом `hello(self)`, который возвращает строку `Я робот`.",
+     "starter": "",
+     "hints": [
+      "class Robot:",
+      "def hello(self): return ..."
+     ],
+     "solution": "class Robot:\n    def hello(self):\n        return \"Я робот\"",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "r = Robot()\nassert r.hello() == 'Я робот'",
+       "hidden": false
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l4_06_t2",
+     "difficulty": "medium",
+     "kind": "fix",
+     "title": "Забытый self",
+     "prompt": "Метод `area` класса `Square` должен возвращать площадь квадрата со стороной self.side, но падает с TypeError. Исправьте.",
+     "starter": "class Square:\n    def set_side(self, side):\n        self.side = side\n    def area():\n        return self.side ** 2",
+     "hints": [
+      "Первым параметром метода всегда идёт self."
+     ],
+     "solution": "class Square:\n    def set_side(self, side):\n        self.side = side\n    def area(self):\n        return self.side ** 2",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "s = Square()\ns.set_side(3)\nassert s.area() == 9",
+       "hidden": false
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l4_06_t3",
+     "difficulty": "medium",
+     "kind": "predict",
+     "title": "Общий и личный атрибут",
+     "prompt": "Что выведет этот код? Впишите вывод точно (каждая строка вывода — с новой строки).",
+     "starter": "class A:\n    x = 1\n\na = A()\nb = A()\na.x = 5\nprint(a.x, b.x, A.x)",
+     "hints": [
+      "a.x = 5 создаёт атрибут у объекта a."
+     ],
+     "solution": "class A:\n    x = 1\n\na = A()\nb = A()\na.x = 5\nprint(a.x, b.x, A.x)",
+     "explanation": "У a появился свой x = 5, b и класс по-прежнему видят атрибут класса x = 1.",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": "5 1 1",
+       "assert": null,
+       "hidden": false
+      }
+     ],
+     "answer": "5 1 1"
+    },
+    {
+     "id": "l4_06_t4",
+     "difficulty": "medium",
+     "kind": "write",
+     "title": "Копилка",
+     "prompt": "Создайте класс `PiggyBank` с методами `setup(self)` (задаёт self.total = 0), `add(self, amount)` (прибавляет) и `get_total(self)` (возвращает сумму).",
+     "starter": "",
+     "hints": [
+      "Каждый метод принимает self.",
+      "self.total += amount"
+     ],
+     "solution": "class PiggyBank:\n    def setup(self):\n        self.total = 0\n    def add(self, amount):\n        self.total += amount\n    def get_total(self):\n        return self.total",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "p = PiggyBank()\np.setup()\np.add(10)\np.add(5)\nassert p.get_total() == 15",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "a = PiggyBank(); a.setup(); b = PiggyBank(); b.setup(); a.add(1)\nassert b.get_total() == 0",
+       "hidden": true
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l4_06_t5",
+     "difficulty": "hard",
+     "kind": "practical",
+     "title": "Список задач",
+     "prompt": "Создайте класс `TodoList` с методами:\n- `setup(self)` — создаёт пустой список `self.tasks`;\n- `add(self, title)` — добавляет задачу (словарь `{\"title\": title, \"done\": False}`);\n- `complete(self, title)` — отмечает задачу выполненной, возвращает True, если нашлась, иначе False;\n- `pending(self)` — возвращает список названий невыполненных задач.",
+     "starter": "",
+     "hints": [
+      "Храните задачи как список словарей.",
+      "В complete ищите задачу циклом."
+     ],
+     "solution": "class TodoList:\n    def setup(self):\n        self.tasks = []\n    def add(self, title):\n        self.tasks.append({\"title\": title, \"done\": False})\n    def complete(self, title):\n        for t in self.tasks:\n            if t[\"title\"] == title:\n                t[\"done\"] = True\n                return True\n        return False\n    def pending(self):\n        return [t[\"title\"] for t in self.tasks if not t[\"done\"]]",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "t = TodoList(); t.setup()\nt.add('Урок'); t.add('Конспект'); t.add('Тест')\nassert t.complete('Конспект') is True\nassert t.complete('Нет такой') is False\nassert t.pending() == ['Урок', 'Тест']",
+       "hidden": false
+      }
+     ],
+     "answer": null
+    }
+   ],
+   "quiz": [
+    {
+     "type": "choice",
+     "question": "Что такое объект?",
+     "code": null,
+     "options": [
+      "Шаблон",
+      "Экземпляр класса",
+      "Модуль"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "Класс — шаблон, объект — конкретный экземпляр."
+    },
+    {
+     "type": "choice",
+     "question": "Что такое self?",
+     "code": null,
+     "options": [
+      "Имя класса",
+      "Ссылка на текущий объект",
+      "Ключевое слово для импорта"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "Через self метод работает с данными своего объекта."
+    },
+    {
+     "type": "choice",
+     "question": "Как создать объект класса Car?",
+     "code": null,
+     "options": [
+      "Car",
+      "Car()",
+      "new Car"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "Вызов класса со скобками создаёт объект."
+    },
+    {
+     "type": "choice",
+     "question": "Как принято называть классы?",
+     "code": null,
+     "options": [
+      "snake_case",
+      "CamelCase",
+      "UPPERCASE"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "Классы — с заглавной: MyClass."
+    }
+   ],
+   "sources": [
+    {
+     "title": "Classes",
+     "url": "https://docs.python.org/3/tutorial/classes.html",
+     "license": "Документация Python © Python Software Foundation, PSF License; примеры кода — Zero-Clause BSD"
+    }
+   ]
+  },
+  {
+   "id": "l4_07",
+   "title": "Конструкторы и магические методы",
+   "minutes": 20,
+   "summary": "__init__, __str__, __repr__, __eq__.",
+   "isProject": false,
+   "theory": "## Конструктор __init__\n`__init__` вызывается **автоматически** при создании объекта и задаёт начальные значения атрибутов:\n```\nclass User:\n    def __init__(self, name, age):\n        self.name = name\n        self.age = age\n\nu = User(\"Аня\", 20)\nprint(u.name)\n```\nАргументы при создании объекта `User(\"Аня\", 20)` передаются в __init__ (self — автоматически).\n\n## Значения по умолчанию\n`def __init__(self, name, age=18):` — как у обычных функций.\n\n## Магические (dunder) методы\nМетоды с двумя подчёркиваниями задают поведение объекта во встроенных операциях:\n- `__str__(self)` — строка для `print(obj)` и `str(obj)`: понятная человеку.\n- `__repr__(self)` — «техническое» представление (в списках, в отладке).\n- `__eq__(self, other)` — сравнение `==`.\n- `__len__(self)` — `len(obj)`.\n- `__add__(self, other)` — оператор `+`.\n\n## Частые ошибки новичков\n! Писать `_init_` с одним подчёркиванием или `__int__` — конструктор не вызовется.\n! Забыть `self.` перед атрибутом: `name = name` создаёт локальную переменную, а не атрибут.\n! `__str__` должен **возвращать** строку, а не печатать её.",
+   "examples": [
+    {
+     "title": "Конструктор и __str__",
+     "code": "class Book:\n    def __init__(self, title, pages=100):\n        self.title = title\n        self.pages = pages\n    def __str__(self):\n        return f\"«{self.title}», {self.pages} стр.\"\n\nb = Book(\"Python для всех\", 320)\nprint(b)\nprint(Book(\"Заметки\"))",
+     "lines": [
+      "Класс книги.",
+      "Конструктор с параметром по умолчанию.",
+      "Сохраняем название.",
+      "Сохраняем страницы.",
+      "Строковое представление…",
+      "…возвращаем строку.",
+      "Создаём объект — вызывается __init__.",
+      "print вызывает __str__.",
+      "pages по умолчанию."
+     ],
+     "output": "«Python для всех», 320 стр.\n«Заметки», 100 стр.",
+     "why": "__init__ заполнил атрибуты, __str__ определил, как объект выглядит при выводе.",
+     "stdin": ""
+    },
+    {
+     "title": "Сравнение и сложение",
+     "code": "class Money:\n    def __init__(self, rub):\n        self.rub = rub\n    def __add__(self, other):\n        return Money(self.rub + other.rub)\n    def __eq__(self, other):\n        return self.rub == other.rub\n    def __repr__(self):\n        return f\"Money({self.rub})\"\n\nprint(Money(100) + Money(50), Money(5) == Money(5))",
+     "lines": [
+      "Класс денег.",
+      "Конструктор.",
+      "Сохраняем сумму.",
+      "Оператор +…",
+      "…возвращает новый объект.",
+      "Оператор ==…",
+      "…сравнивает суммы.",
+      "Представление для вывода…",
+      "…строка.",
+      "Используем + и ==."
+     ],
+     "output": "Money(150) True",
+     "why": "Python превращает a + b в a.__add__(b), а a == b — в a.__eq__(b). Без __eq__ объекты сравнивались бы по «адресу» и были бы не равны.",
+     "stdin": ""
+    }
+   ],
+   "note": {
+    "title": "Конструктор __init__",
+    "definition": "__init__ — метод, автоматически вызываемый при создании объекта для задания его атрибутов.",
+    "rules": [
+     "def __init__(self, параметры): self.x = x.",
+     "Объект: Класс(аргументы).",
+     "__str__ — вывод для человека (return строки).",
+     "__repr__ — техническое представление.",
+     "__eq__, __add__, __len__ — операторы."
+    ],
+    "syntax": "class Имя:\n    def __init__(self, a):\n        self.a = a\n    def __str__(self):\n        return f\"Имя({self.a})\"",
+    "code": "class P:\n    def __init__(self, x, y):\n        self.x, self.y = x, y\n    def __str__(self):\n        return f\"({self.x}, {self.y})\"\n\nprint(P(1, 2))",
+    "output": "(1, 2)",
+    "remarks": [
+     "Два подчёркивания с каждой стороны.",
+     "self.name = name, а не name = name."
+    ],
+    "stdin": ""
+   },
+   "tasks": [
+    {
+     "id": "l4_07_t1",
+     "difficulty": "easy",
+     "kind": "write",
+     "title": "Класс Point",
+     "prompt": "Создайте класс `Point` с конструктором `(self, x, y)` и методом `__str__`, возвращающим `(x, y)`.",
+     "starter": "",
+     "hints": [
+      "self.x = x в __init__.",
+      "__str__ возвращает f-строку."
+     ],
+     "solution": "class Point:\n    def __init__(self, x, y):\n        self.x = x\n        self.y = y\n    def __str__(self):\n        return f\"({self.x}, {self.y})\"",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "p = Point(3, 4)\nassert p.x == 3 and p.y == 4\nassert str(p) == '(3, 4)'",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert str(Point(-1, 0)) == '(-1, 0)'",
+       "hidden": true
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l4_07_t2",
+     "difficulty": "medium",
+     "kind": "fix",
+     "title": "Атрибут не сохранился",
+     "prompt": "Объект `Student('Аня')` должен иметь атрибут name, но возникает AttributeError. Исправьте конструктор.",
+     "starter": "class Student:\n    def __init__(self, name):\n        name = name",
+     "hints": [
+      "Нужно сохранить значение в self."
+     ],
+     "solution": "class Student:\n    def __init__(self, name):\n        self.name = name",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert Student('Аня').name == 'Аня'",
+       "hidden": false
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l4_07_t3",
+     "difficulty": "medium",
+     "kind": "write",
+     "title": "Прямоугольник",
+     "prompt": "Создайте класс `Rect(width, height)` с методами `area()`, `perimeter()` и `__eq__`, считающим прямоугольники равными, если равны площади.",
+     "starter": "",
+     "hints": [
+      "__eq__(self, other) возвращает True/False."
+     ],
+     "solution": "class Rect:\n    def __init__(self, width, height):\n        self.width = width\n        self.height = height\n    def area(self):\n        return self.width * self.height\n    def perimeter(self):\n        return 2 * (self.width + self.height)\n    def __eq__(self, other):\n        return self.area() == other.area()",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "r = Rect(3, 4)\nassert r.area() == 12 and r.perimeter() == 14",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert Rect(2, 6) == Rect(3, 4)\nassert not (Rect(1, 1) == Rect(1, 2))",
+       "hidden": false
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l4_07_t4",
+     "difficulty": "medium",
+     "kind": "predict",
+     "title": "__str__ и __repr__",
+     "prompt": "Что выведет этот код? Впишите вывод точно (каждая строка вывода — с новой строки).",
+     "starter": "class T:\n    def __str__(self):\n        return 'str'\n    def __repr__(self):\n        return 'repr'\n\nt = T()\nprint(t)\nprint([t])",
+     "hints": [
+      "Внутри списка используется __repr__."
+     ],
+     "solution": "class T:\n    def __str__(self):\n        return 'str'\n    def __repr__(self):\n        return 'repr'\n\nt = T()\nprint(t)\nprint([t])",
+     "explanation": "print(t) вызывает __str__, а при выводе списка элементы показываются через __repr__.",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": "str\n[repr]",
+       "assert": null,
+       "hidden": false
+      }
+     ],
+     "answer": "str\n[repr]"
+    },
+    {
+     "id": "l4_07_t5",
+     "difficulty": "hard",
+     "kind": "practical",
+     "title": "Вектор",
+     "prompt": "Создайте класс `Vector(x, y)` с операторами `+` (сумма векторов), `*` с числом (`__mul__`, умножение на скаляр), `__eq__`, `__abs__` (длина вектора) и `__repr__` в формате `Vector(x, y)`.",
+     "starter": "",
+     "hints": [
+      "Каждый оператор возвращает НОВЫЙ Vector.",
+      "__abs__ — длина: (x² + y²) ** 0.5."
+     ],
+     "solution": "class Vector:\n    def __init__(self, x, y):\n        self.x = x\n        self.y = y\n    def __add__(self, other):\n        return Vector(self.x + other.x, self.y + other.y)\n    def __mul__(self, k):\n        return Vector(self.x * k, self.y * k)\n    def __eq__(self, other):\n        return self.x == other.x and self.y == other.y\n    def __abs__(self):\n        return (self.x ** 2 + self.y ** 2) ** 0.5\n    def __repr__(self):\n        return f\"Vector({self.x}, {self.y})\"",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert Vector(1, 2) + Vector(3, 4) == Vector(4, 6)",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert Vector(1, 2) * 3 == Vector(3, 6)",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert abs(Vector(3, 4)) == 5",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert repr(Vector(1, -1)) == 'Vector(1, -1)'",
+       "hidden": false
+      }
+     ],
+     "answer": null
+    }
+   ],
+   "quiz": [
+    {
+     "type": "choice",
+     "question": "Когда вызывается __init__?",
+     "code": null,
+     "options": [
+      "При удалении объекта",
+      "При создании объекта",
+      "При вызове print"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "Конструктор вызывается автоматически при создании."
+    },
+    {
+     "type": "choice",
+     "question": "Какой метод определяет вывод print(obj)?",
+     "code": null,
+     "options": [
+      "__repr__",
+      "__str__",
+      "__print__"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "print использует __str__ (если его нет — __repr__)."
+    },
+    {
+     "type": "choice",
+     "question": "Что должен делать __str__?",
+     "code": null,
+     "options": [
+      "Печатать строку",
+      "Возвращать строку",
+      "Ничего не возвращать"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "__str__ возвращает строку."
+    },
+    {
+     "type": "choice",
+     "question": "Какой метод отвечает за оператор +?",
+     "code": null,
+     "options": [
+      "__plus__",
+      "__add__",
+      "__sum__"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "a + b → a.__add__(b)."
+    }
+   ],
+   "sources": [
+    {
+     "title": "Class Objects and __init__",
+     "url": "https://docs.python.org/3/tutorial/classes.html#class-objects",
+     "license": "Документация Python © Python Software Foundation, PSF License; примеры кода — Zero-Clause BSD"
+    },
+    {
+     "title": "Data model: special method names",
+     "url": "https://docs.python.org/3/reference/datamodel.html#special-method-names",
+     "license": "Документация Python © Python Software Foundation, PSF License; примеры кода — Zero-Clause BSD"
+    }
+   ]
+  },
+  {
+   "id": "l4_08",
+   "title": "Наследование",
+   "minutes": 25,
+   "summary": "Создание классов на основе других, super(), переопределение методов.",
+   "isProject": false,
+   "theory": "## Что такое наследование\n**Наследование** позволяет создать новый класс на основе существующего. Дочерний класс получает все атрибуты и методы родителя и может добавлять свои или менять поведение.\n```\nclass Animal:\n    def __init__(self, name):\n        self.name = name\n    def speak(self):\n        return \"...\"\n\nclass Dog(Animal):          # Dog наследует Animal\n    def speak(self):        # переопределяем метод\n        return \"Гав\"\n```\n\n## Зачем нужно\n- Не дублировать общий код: у всех животных есть имя.\n- Строить иерархии: Пользователь → Администратор, Транспорт → Автомобиль.\n\n## super()\n`super()` вызывает метод родителя — чаще всего в конструкторе:\n```\nclass Student(Person):\n    def __init__(self, name, school):\n        super().__init__(name)   # родительский конструктор\n        self.school = school\n```\n\n## Проверки\n- `isinstance(obj, Animal)` — True и для объектов Dog.\n- `issubclass(Dog, Animal)` — True.\n\n## Отношение «является»\nНаследуйте, когда дочерний класс **является** разновидностью родителя: собака является животным. Если «имеет» (машина имеет двигатель) — используйте атрибут-объект (композицию).\n\n## Частые ошибки новичков\n! Забыть вызвать `super().__init__()` — атрибуты родителя не создаются, будет AttributeError.\n! Слишком глубокие иерархии — код трудно понимать.",
+   "examples": [
+    {
+     "title": "Переопределение и super()",
+     "code": "class Employee:\n    def __init__(self, name, salary):\n        self.name = name\n        self.salary = salary\n    def info(self):\n        return f\"{self.name}: {self.salary}\"\n\nclass Manager(Employee):\n    def __init__(self, name, salary, team):\n        super().__init__(name, salary)\n        self.team = team\n    def info(self):\n        return super().info() + f\", команда {len(self.team)} чел.\"\n\nm = Manager(\"Олег\", 200000, [\"Аня\", \"Ян\"])\nprint(m.info())\nprint(isinstance(m, Employee))",
+     "lines": [
+      "Родительский класс.",
+      "Конструктор родителя.",
+      "Имя.",
+      "Зарплата.",
+      "Метод info…",
+      "…возвращает строку.",
+      "Дочерний класс.",
+      "Свой конструктор…",
+      "…вызывает конструктор родителя…",
+      "…и добавляет атрибут.",
+      "Переопределяем info…",
+      "…дополняя результат родителя.",
+      "Создаём менеджера.",
+      "Вызываем info.",
+      "Менеджер — тоже сотрудник."
+     ],
+     "output": "Олег: 200000, команда 2 чел.\nTrue",
+     "why": "super().__init__ заполнил name и salary, а super().info() вернул базовую строку, которую дочерний класс дополнил.",
+     "stdin": ""
+    },
+    {
+     "title": "Наследование без изменений",
+     "code": "class Base:\n    def hello(self):\n        return \"Привет из Base\"\n\nclass Child(Base):\n    pass\n\nprint(Child().hello())",
+     "lines": [
+      "Родитель.",
+      "Его метод.",
+      "Возвращает строку.",
+      "Дочерний класс.",
+      "Ничего не добавляем.",
+      "Метод унаследован."
+     ],
+     "output": "Привет из Base",
+     "why": "pass — пустое тело. Child получил метод hello от Base.",
+     "stdin": ""
+    }
+   ],
+   "note": {
+    "title": "Наследование",
+    "definition": "Наследование — создание класса на основе другого с получением его атрибутов и методов.",
+    "rules": [
+     "class Child(Parent): — наследование.",
+     "Переопределение — метод с тем же именем.",
+     "super().__init__(...) — конструктор родителя.",
+     "super().метод() — метод родителя.",
+     "isinstance(obj, Parent) — True для потомков."
+    ],
+    "syntax": "class Child(Parent):\n    def __init__(self, a, b):\n        super().__init__(a)\n        self.b = b",
+    "code": "class A:\n    def who(self):\n        return \"A\"\nclass B(A):\n    def who(self):\n        return \"B\" + super().who()\nprint(B().who())",
+    "output": "BA",
+    "remarks": [
+     "Не забывайте super().__init__().",
+     "Наследуйте, если «является»."
+    ],
+    "stdin": ""
+   },
+   "tasks": [
+    {
+     "id": "l4_08_t1",
+     "difficulty": "easy",
+     "kind": "write",
+     "title": "Животные",
+     "prompt": "Создайте класс `Animal` с методом `speak()`, возвращающим `...`, и наследников `Cat` и `Dog`, переопределяющих speak: `Мяу` и `Гав`.",
+     "starter": "",
+     "hints": [
+      "class Cat(Animal):"
+     ],
+     "solution": "class Animal:\n    def speak(self):\n        return \"...\"\n\nclass Cat(Animal):\n    def speak(self):\n        return \"Мяу\"\n\nclass Dog(Animal):\n    def speak(self):\n        return \"Гав\"",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert Animal().speak() == '...' and Cat().speak() == 'Мяу' and Dog().speak() == 'Гав'",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert isinstance(Cat(), Animal) and issubclass(Dog, Animal), 'Cat и Dog должны наследовать Animal'",
+       "hidden": false
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l4_08_t2",
+     "difficulty": "medium",
+     "kind": "fix",
+     "title": "Нет super()",
+     "prompt": "Объект `Student` не имеет атрибута name. Исправьте конструктор, вызвав конструктор родителя.",
+     "starter": "class Person:\n    def __init__(self, name):\n        self.name = name\n\nclass Student(Person):\n    def __init__(self, name, grade):\n        self.grade = grade",
+     "hints": [
+      "super().__init__(name)"
+     ],
+     "solution": "class Person:\n    def __init__(self, name):\n        self.name = name\n\nclass Student(Person):\n    def __init__(self, name, grade):\n        super().__init__(name)\n        self.grade = grade",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "s = Student('Аня', 9)\nassert s.name == 'Аня' and s.grade == 9",
+       "hidden": false
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l4_08_t3",
+     "difficulty": "medium",
+     "kind": "predict",
+     "title": "Какой метод вызовется",
+     "prompt": "Что выведет этот код? Впишите вывод точно (каждая строка вывода — с новой строки).",
+     "starter": "class A:\n    def f(self):\n        return 'A.f ' + self.g()\n    def g(self):\n        return 'A.g'\n\nclass B(A):\n    def g(self):\n        return 'B.g'\n\nprint(B().f())",
+     "hints": [
+      "self — это объект класса B."
+     ],
+     "solution": "class A:\n    def f(self):\n        return 'A.f ' + self.g()\n    def g(self):\n        return 'A.g'\n\nclass B(A):\n    def g(self):\n        return 'B.g'\n\nprint(B().f())",
+     "explanation": "f унаследован от A, но self.g() ищется сначала в B — поэтому вызывается B.g.",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": "A.f B.g",
+       "assert": null,
+       "hidden": false
+      }
+     ],
+     "answer": "A.f B.g"
+    },
+    {
+     "id": "l4_08_t4",
+     "difficulty": "medium",
+     "kind": "write",
+     "title": "Фигуры",
+     "prompt": "Создайте базовый класс `Shape` с методом `area()` (возвращает 0) и `describe()` → `Площадь: X` (X — area()). Наследники: `Circle(r)` (площадь 3.14 * r * r) и `Square(a)`.",
+     "starter": "",
+     "hints": [
+      "describe определите только в Shape — он вызовет area() наследника."
+     ],
+     "solution": "class Shape:\n    def area(self):\n        return 0\n    def describe(self):\n        return f\"Площадь: {self.area()}\"\n\nclass Circle(Shape):\n    def __init__(self, r):\n        self.r = r\n    def area(self):\n        return 3.14 * self.r * self.r\n\nclass Square(Shape):\n    def __init__(self, a):\n        self.a = a\n    def area(self):\n        return self.a * self.a",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert Square(3).describe() == 'Площадь: 9'",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert Circle(1).describe() == 'Площадь: 3.14'",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert Shape().describe() == 'Площадь: 0'",
+       "hidden": false
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l4_08_t5",
+     "difficulty": "hard",
+     "kind": "practical",
+     "title": "Банковские счета",
+     "prompt": "Класс `Account(owner, balance=0)` с методами `deposit(x)` и `withdraw(x)` (ValueError при нехватке средств).\nНаследник `CreditAccount(owner, balance=0, limit=1000)` позволяет уходить в минус до -limit. withdraw переопределите, остальное унаследуйте.",
+     "starter": "",
+     "hints": [
+      "В CreditAccount вызовите super().__init__(owner, balance).",
+      "Проверка: balance - x < -limit."
+     ],
+     "solution": "class Account:\n    def __init__(self, owner, balance=0):\n        self.owner = owner\n        self.balance = balance\n    def deposit(self, x):\n        self.balance += x\n    def withdraw(self, x):\n        if x > self.balance:\n            raise ValueError(\"Недостаточно средств\")\n        self.balance -= x\n\nclass CreditAccount(Account):\n    def __init__(self, owner, balance=0, limit=1000):\n        super().__init__(owner, balance)\n        self.limit = limit\n    def withdraw(self, x):\n        if self.balance - x < -self.limit:\n            raise ValueError(\"Превышен кредитный лимит\")\n        self.balance -= x",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "a = Account('Аня', 100)\na.deposit(50)\na.withdraw(120)\nassert a.balance == 30\ntry:\n    a.withdraw(100)\n    assert False\nexcept ValueError:\n    pass",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "c = CreditAccount('Ян')\nc.withdraw(800)\nassert c.balance == -800\ntry:\n    c.withdraw(300)\n    assert False, 'Лимит 1000 превышен'\nexcept ValueError:\n    pass\nc.deposit(800)\nassert c.balance == 0 and c.owner == 'Ян'",
+       "hidden": false
+      }
+     ],
+     "answer": null
+    }
+   ],
+   "quiz": [
+    {
+     "type": "choice",
+     "question": "Как объявить класс B, наследующий A?",
+     "code": null,
+     "options": [
+      "class B extends A:",
+      "class B(A):",
+      "class B: A"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "Родитель указывается в скобках."
+    },
+    {
+     "type": "choice",
+     "question": "Зачем super().__init__()?",
+     "code": null,
+     "options": [
+      "Удалить родителя",
+      "Вызвать конструктор родителя",
+      "Создать новый класс"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "Чтобы родитель инициализировал свои атрибуты."
+    },
+    {
+     "type": "choice",
+     "question": "Что вернёт isinstance(Dog(), Animal), если Dog наследует Animal?",
+     "code": null,
+     "options": [
+      "True",
+      "False"
+     ],
+     "correct": 0,
+     "answer": null,
+     "explanation": "Объект потомка является и объектом родителя."
+    },
+    {
+     "type": "choice",
+     "question": "Когда лучше использовать композицию, а не наследование?",
+     "code": null,
+     "options": [
+      "Когда объект «является» другим",
+      "Когда объект «имеет» другой",
+      "Всегда"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "«Имеет» — атрибут-объект; «является» — наследование."
+    }
+   ],
+   "sources": [
+    {
+     "title": "Inheritance",
+     "url": "https://docs.python.org/3/tutorial/classes.html#inheritance",
+     "license": "Документация Python © Python Software Foundation, PSF License; примеры кода — Zero-Clause BSD"
+    }
+   ]
+  },
+  {
+   "id": "l4_09",
+   "title": "Инкапсуляция",
+   "minutes": 20,
+   "summary": "Защита данных объекта: _атрибуты, __атрибуты и @property.",
+   "isProject": false,
+   "theory": "## Что такое инкапсуляция\n**Инкапсуляция** — сокрытие внутреннего устройства объекта. Снаружи им пользуются через понятные методы, а данные защищены от неправильных изменений.\n\nПример: у банковского счёта нельзя просто написать `balance = -1000000`. Менять баланс можно только через `deposit` и `withdraw`, которые проверяют данные.\n\n## Соглашения об именах\n- `name` — публичный атрибут.\n- `_name` — «внутренний»: по соглашению его не трогают снаружи (Python не запрещает, но это сигнал программистам).\n- `__name` — Python переименовывает его в `_Класс__name` (name mangling), чтобы случайно не перекрыть в наследниках.\n\n## @property — «умные» атрибуты\n```\nclass Temperature:\n    def __init__(self, c):\n        self._c = c\n\n    @property\n    def celsius(self):\n        return self._c\n\n    @celsius.setter\n    def celsius(self, value):\n        if value < -273.15:\n            raise ValueError(\"Ниже абсолютного нуля\")\n        self._c = value\n```\nСнаружи выглядит как обычный атрибут: `t.celsius = 25`, но при присваивании выполняется проверка.\n\n## Вычисляемые свойства\n`@property` без setter — свойство только для чтения: `t.fahrenheit` вычисляется из `_c`.\n\n## Частые ошибки новичков\n! Называть свойство и внутренний атрибут одинаково (`self.celsius` внутри setter celsius) — бесконечная рекурсия.\n! Делать все атрибуты приватными «на всякий случай». Скрывайте то, что действительно нужно защитить.",
+   "examples": [
+    {
+     "title": "Свойство с проверкой",
+     "code": "class Product:\n    def __init__(self, price):\n        self.price = price\n    @property\n    def price(self):\n        return self._price\n    @price.setter\n    def price(self, value):\n        if value < 0:\n            raise ValueError(\"Цена не может быть отрицательной\")\n        self._price = value\n\np = Product(100)\np.price = 150\nprint(p.price)",
+     "lines": [
+      "Класс товара.",
+      "Конструктор…",
+      "…использует setter свойства.",
+      "Декоратор @property объявляет свойство.",
+      "Getter — метод чтения…",
+      "…возвращает внутренний атрибут.",
+      "Объявляем setter…",
+      "…который принимает значение.",
+      "Проверка.",
+      "Ошибка при отрицательной цене.",
+      "Сохраняем во внутренний атрибут.",
+      "Создаём товар.",
+      "Присваивание проходит через setter.",
+      "Чтение — через getter."
+     ],
+     "output": "150",
+     "why": "p.price = 150 выглядит как обычное присваивание, но вызывает метод с проверкой. p.price = -5 вызвал бы ValueError.",
+     "stdin": ""
+    },
+    {
+     "title": "Свойство только для чтения",
+     "code": "class Circle:\n    def __init__(self, r):\n        self._r = r\n    @property\n    def area(self):\n        return round(3.14159 * self._r ** 2, 2)\n\nc = Circle(2)\nprint(c.area)",
+     "lines": [
+      "Класс круга.",
+      "Конструктор.",
+      "Внутренний атрибут радиуса.",
+      "Свойство…",
+      "…вычисляет площадь.",
+      "Возвращаем округлённую площадь.",
+      "Создаём круг.",
+      "Обращаемся без скобок."
+     ],
+     "output": "12.57",
+     "why": "area — вычисляемое свойство без setter; присвоить c.area = 5 нельзя (AttributeError).",
+     "stdin": ""
+    }
+   ],
+   "note": {
+    "title": "Инкапсуляция",
+    "definition": "Инкапсуляция — сокрытие внутренних данных объекта и доступ к ним через контролируемый интерфейс.",
+    "rules": [
+     "_attr — внутренний (по соглашению).",
+     "__attr — name mangling: _Класс__attr.",
+     "@property — getter (чтение как атрибута).",
+     "@имя.setter — проверка при присваивании.",
+     "Свойство без setter — только чтение."
+    ],
+    "syntax": "@property\ndef x(self):\n    return self._x\n@x.setter\ndef x(self, v):\n    self._x = v",
+    "code": "class A:\n    def __init__(self):\n        self.__secret = 42\na = A()\nprint(a._A__secret)",
+    "output": "42",
+    "remarks": [
+     "Внутри setter пишите self._x, не self.x.",
+     "Python не запрещает доступ, а договаривается о нём."
+    ],
+    "stdin": ""
+   },
+   "tasks": [
+    {
+     "id": "l4_09_t1",
+     "difficulty": "easy",
+     "kind": "write",
+     "title": "Возраст с проверкой",
+     "prompt": "Создайте класс `Person(age)` со свойством `age`: setter вызывает ValueError, если возраст меньше 0 или больше 150.",
+     "starter": "",
+     "hints": [
+      "@property + @age.setter.",
+      "Храните значение в self._age."
+     ],
+     "solution": "class Person:\n    def __init__(self, age):\n        self.age = age\n    @property\n    def age(self):\n        return self._age\n    @age.setter\n    def age(self, value):\n        if not 0 <= value <= 150:\n            raise ValueError(\"Неверный возраст\")\n        self._age = value",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "p = Person(20)\np.age = 21\nassert p.age == 21",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "try:\n    Person(-1)\n    assert False, 'Ожидался ValueError'\nexcept ValueError:\n    pass",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "p = Person(5)\ntry:\n    p.age = 200\n    assert False\nexcept ValueError:\n    assert p.age == 5",
+       "hidden": true
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l4_09_t2",
+     "difficulty": "medium",
+     "kind": "fix",
+     "title": "Бесконечная рекурсия",
+     "prompt": "Setter свойства `name` вызывает RecursionError. Исправьте класс.",
+     "starter": "class User:\n    def __init__(self, name):\n        self.name = name\n    @property\n    def name(self):\n        return self.name\n    @name.setter\n    def name(self, value):\n        self.name = value.strip()",
+     "hints": [
+      "Внутри setter нельзя присваивать self.name — это снова вызовет setter."
+     ],
+     "solution": "class User:\n    def __init__(self, name):\n        self.name = name\n    @property\n    def name(self):\n        return self._name\n    @name.setter\n    def name(self, value):\n        self._name = value.strip()",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "u = User('  Аня ')\nassert u.name == 'Аня'",
+       "hidden": false
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l4_09_t3",
+     "difficulty": "medium",
+     "kind": "predict",
+     "title": "Name mangling",
+     "prompt": "Что выведет этот код? Впишите вывод точно (каждая строка вывода — с новой строки).",
+     "starter": "class A:\n    def __init__(self):\n        self.__x = 1\n        self._y = 2\n\na = A()\nprint(a._y, hasattr(a, '__x'), a._A__x)",
+     "hints": [
+      "__x переименовывается в _A__x."
+     ],
+     "solution": "class A:\n    def __init__(self):\n        self.__x = 1\n        self._y = 2\n\na = A()\nprint(a._y, hasattr(a, '__x'), a._A__x)",
+     "explanation": "_y доступен как есть, __x хранится под именем _A__x.",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": "2 False 1",
+       "assert": null,
+       "hidden": false
+      }
+     ],
+     "answer": "2 False 1"
+    },
+    {
+     "id": "l4_09_t4",
+     "difficulty": "hard",
+     "kind": "practical",
+     "title": "Защищённый счёт",
+     "prompt": "Класс `Wallet` хранит баланс во внутреннем атрибуте `_balance` (начально 0).\n- свойство `balance` только для чтения;\n- `deposit(x)` — ValueError, если x <= 0;\n- `spend(x)` — ValueError, если x <= 0 или x > баланса;\n- свойство `history` — копия списка операций вида `+100`, `-30` (изменение возвращённого списка не должно влиять на объект).",
+     "starter": "",
+     "hints": [
+      "Свойство без setter нельзя присвоить — AttributeError.",
+      "list(self._history) — копия."
+     ],
+     "solution": "class Wallet:\n    def __init__(self):\n        self._balance = 0\n        self._history = []\n    @property\n    def balance(self):\n        return self._balance\n    @property\n    def history(self):\n        return list(self._history)\n    def deposit(self, x):\n        if x <= 0:\n            raise ValueError(\"Сумма должна быть положительной\")\n        self._balance += x\n        self._history.append(f\"+{x}\")\n    def spend(self, x):\n        if x <= 0 or x > self._balance:\n            raise ValueError(\"Нельзя потратить\")\n        self._balance -= x\n        self._history.append(f\"-{x}\")",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "w = Wallet()\nw.deposit(100)\nw.spend(30)\nassert w.balance == 70\nassert w.history == ['+100', '-30']",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "w = Wallet()\ntry:\n    w.balance = 1000\n    assert False, 'balance должен быть только для чтения'\nexcept AttributeError:\n    pass",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "w = Wallet(); w.deposit(5)\nh = w.history\nh.append('+999')\nassert w.history == ['+5'], 'history должна возвращать копию'",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "w = Wallet()\nfor bad in (lambda: w.deposit(0), lambda: w.spend(1)):\n    try:\n        bad(); assert False\n    except ValueError:\n        pass",
+       "hidden": true
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l4_09_t5",
+     "difficulty": "medium",
+     "kind": "write",
+     "title": "Температура",
+     "prompt": "Класс `Temperature(celsius)` со свойством `celsius` (setter: не ниже -273.15, иначе ValueError) и свойством только для чтения `fahrenheit` = celsius * 9 / 5 + 32.",
+     "starter": "",
+     "hints": [
+      "Два свойства: celsius (с setter) и fahrenheit (без)."
+     ],
+     "solution": "class Temperature:\n    def __init__(self, celsius):\n        self.celsius = celsius\n    @property\n    def celsius(self):\n        return self._c\n    @celsius.setter\n    def celsius(self, v):\n        if v < -273.15:\n            raise ValueError(\"Ниже абсолютного нуля\")\n        self._c = v\n    @property\n    def fahrenheit(self):\n        return self._c * 9 / 5 + 32",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "t = Temperature(100)\nassert t.fahrenheit == 212",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "t = Temperature(0)\nt.celsius = -40\nassert t.fahrenheit == -40",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "try:\n    Temperature(-300)\n    assert False\nexcept ValueError:\n    pass",
+       "hidden": false
+      }
+     ],
+     "answer": null
+    }
+   ],
+   "quiz": [
+    {
+     "type": "choice",
+     "question": "Что означает одно подчёркивание в _name?",
+     "code": null,
+     "options": [
+      "Атрибут удалён",
+      "Внутренний атрибут по соглашению",
+      "Ошибка синтаксиса"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "Это сигнал «не трогать снаружи», но не запрет."
+    },
+    {
+     "type": "choice",
+     "question": "Что делает @property?",
+     "code": null,
+     "options": [
+      "Создаёт класс",
+      "Позволяет обращаться к методу как к атрибуту",
+      "Удаляет атрибут"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "Getter вызывается при чтении obj.x."
+    },
+    {
+     "type": "choice",
+     "question": "Что произойдёт при присваивании свойству без setter?",
+     "code": null,
+     "options": [
+      "Значение сохранится",
+      "AttributeError",
+      "Ничего"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "Свойство без setter — только для чтения."
+    },
+    {
+     "type": "choice",
+     "question": "Как Python хранит атрибут __x класса A?",
+     "code": null,
+     "options": [
+      "__x",
+      "_A__x",
+      "A.x"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "Name mangling добавляет имя класса."
+    }
+   ],
+   "sources": [
+    {
+     "title": "Private Variables",
+     "url": "https://docs.python.org/3/tutorial/classes.html#private-variables",
+     "license": "Документация Python © Python Software Foundation, PSF License; примеры кода — Zero-Clause BSD"
+    },
+    {
+     "title": "Built-in Functions: property",
+     "url": "https://docs.python.org/3/library/functions.html#property",
+     "license": "Документация Python © Python Software Foundation, PSF License; примеры кода — Zero-Clause BSD"
+    }
+   ]
+  },
+  {
+   "id": "l4_10",
+   "title": "Полиморфизм",
+   "minutes": 20,
+   "summary": "Один интерфейс — разное поведение. Duck typing.",
+   "isProject": false,
+   "theory": "## Что такое полиморфизм\n**Полиморфизм** («много форм») — возможность работать с разными объектами **одинаково**, через общий интерфейс, при этом каждый объект ведёт себя по-своему.\n```\nfor shape in [Circle(1), Square(2)]:\n    print(shape.area())    # у каждой фигуры своя формула\n```\nКод цикла не знает, какая именно фигура перед ним, — он просто вызывает `area()`.\n\n## Вы уже встречали полиморфизм\n- `len(\"abc\")`, `len([1, 2])`, `len({\"a\": 1})` — одна функция для разных типов.\n- `+` складывает числа и склеивает строки.\n\n## Duck typing — «утиная типизация»\n«Если что-то ходит как утка и крякает как утка — это утка». В Python неважно, от какого класса объект: важно, есть ли у него нужный метод.\n```\nclass File:   def read(self): ...\nclass Socket: def read(self): ...\n```\nФункция, вызывающая `obj.read()`, работает с обоими — общий родитель не обязателен.\n\n## Абстрактные классы\nМодуль `abc` позволяет объявить «обязательный» метод: класс-наследник без него нельзя создать.\n```\nfrom abc import ABC, abstractmethod\nclass Shape(ABC):\n    @abstractmethod\n    def area(self): ...\n```\n\n## Зачем это нужно\nНовые типы можно добавлять, не меняя существующий код: добавили `Triangle` с методом `area()` — цикл по фигурам работает и с ним.\n\n## Частые ошибки новичков\n! Писать длинные цепочки `if type(x) == Circle: ... elif type(x) == Square:` вместо общего метода.",
+   "examples": [
+    {
+     "title": "Общий интерфейс",
+     "code": "class Email:\n    def send(self, text):\n        return f\"Email: {text}\"\n\nclass Sms:\n    def send(self, text):\n        return f\"SMS: {text[:10]}\"\n\nfor channel in [Email(), Sms()]:\n    print(channel.send(\"Пора заниматься Python!\"))",
+     "lines": [
+      "Класс отправки email.",
+      "Метод send…",
+      "…возвращает строку.",
+      "Класс SMS.",
+      "Такой же метод send…",
+      "…но обрезает текст.",
+      "Перебираем разные объекты…",
+      "…и вызываем одинаковый метод."
+     ],
+     "output": "Email: Пора заниматься Python!\nSMS: Пора заним",
+     "why": "У классов нет общего родителя, но у обоих есть send — этого достаточно (duck typing).",
+     "stdin": ""
+    },
+    {
+     "title": "Абстрактный класс",
+     "code": "from abc import ABC, abstractmethod\n\nclass Shape(ABC):\n    @abstractmethod\n    def area(self):\n        pass\n\nclass Sq(Shape):\n    def __init__(self, a):\n        self.a = a\n    def area(self):\n        return self.a ** 2\n\nprint(Sq(3).area())\ntry:\n    Shape()\nexcept TypeError:\n    print(\"Shape создать нельзя\")",
+     "lines": [
+      "Импортируем инструменты abc.",
+      "Абстрактный класс.",
+      "Помечаем обязательный метод.",
+      "Объявление метода.",
+      "Без реализации.",
+      "Наследник.",
+      "Конструктор.",
+      "Сторона.",
+      "Реализуем area.",
+      "Площадь.",
+      "Работает.",
+      "Пробуем создать абстрактный класс…",
+      "…напрямую.",
+      "Получаем TypeError…",
+      "…сообщаем."
+     ],
+     "output": "9\nShape создать нельзя",
+     "why": "Абстрактный класс задаёт интерфейс; объект можно создать только у наследника, реализовавшего все абстрактные методы.",
+     "stdin": ""
+    }
+   ],
+   "note": {
+    "title": "Полиморфизм",
+    "definition": "Полиморфизм — использование объектов разных классов через общий интерфейс.",
+    "rules": [
+     "Один метод — разные реализации.",
+     "Duck typing: важен метод, а не класс.",
+     "len, + — встроенный полиморфизм.",
+     "ABC + @abstractmethod — обязательные методы."
+    ],
+    "syntax": "for obj in объекты:\n    obj.общий_метод()",
+    "code": "class A:\n    def name(self):\n        return \"A\"\nclass B:\n    def name(self):\n        return \"B\"\nprint([o.name() for o in (A(), B())])",
+    "output": "['A', 'B']",
+    "remarks": [
+     "Вместо цепочки if type(x) == ... — общий метод.",
+     "Новый класс не требует менять старый код."
+    ],
+    "stdin": ""
+   },
+   "tasks": [
+    {
+     "id": "l4_10_t1",
+     "difficulty": "easy",
+     "kind": "write",
+     "title": "Голоса животных",
+     "prompt": "Создайте классы `Duck` и `Robot`, у каждого метод `sound()`: `Кря` и `Бип`. Напишите функцию `all_sounds(items)`, возвращающую список звуков всех объектов.",
+     "starter": "",
+     "hints": [
+      "Функция вызывает sound() у каждого объекта, не проверяя тип."
+     ],
+     "solution": "class Duck:\n    def sound(self):\n        return \"Кря\"\n\nclass Robot:\n    def sound(self):\n        return \"Бип\"\n\ndef all_sounds(items):\n    return [x.sound() for x in items]",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert all_sounds([Duck(), Robot(), Duck()]) == ['Кря', 'Бип', 'Кря']",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert all_sounds([]) == []",
+       "hidden": false
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l4_10_t2",
+     "difficulty": "easy",
+     "kind": "predict",
+     "title": "Встроенный полиморфизм",
+     "prompt": "Что выведет этот код? Впишите вывод точно (каждая строка вывода — с новой строки).",
+     "starter": "print(len('abc'), len([1, 2]), len({'a': 1}))\nprint(2 + 3, 'a' + 'b', [1] + [2])",
+     "hints": [
+      "len и + работают с разными типами по-разному."
+     ],
+     "solution": "print(len('abc'), len([1, 2]), len({'a': 1}))\nprint(2 + 3, 'a' + 'b', [1] + [2])",
+     "explanation": "Одна операция — разное поведение для разных типов.",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": "3 2 1\n5 ab [1, 2]",
+       "assert": null,
+       "hidden": false
+      }
+     ],
+     "answer": "3 2 1\n5 ab [1, 2]"
+    },
+    {
+     "id": "l4_10_t3",
+     "difficulty": "medium",
+     "kind": "write",
+     "title": "Сумма площадей",
+     "prompt": "Создайте классы `Rect(w, h)` и `Circle(r)` с методом `area()` (для круга используйте 3.14). Напишите функцию `total_area(shapes)`, возвращающую сумму площадей, округлённую до 2 знаков.",
+     "starter": "",
+     "hints": [
+      "sum(s.area() for s in shapes)"
+     ],
+     "solution": "class Rect:\n    def __init__(self, w, h):\n        self.w, self.h = w, h\n    def area(self):\n        return self.w * self.h\n\nclass Circle:\n    def __init__(self, r):\n        self.r = r\n    def area(self):\n        return 3.14 * self.r ** 2\n\ndef total_area(shapes):\n    return round(sum(s.area() for s in shapes), 2)",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert total_area([Rect(2, 3), Circle(1)]) == 9.14",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert total_area([]) == 0",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert total_area([Circle(2), Circle(2)]) == 25.12",
+       "hidden": true
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l4_10_t4",
+     "difficulty": "medium",
+     "kind": "fix",
+     "title": "Цепочка проверок типов",
+     "prompt": "Функция `describe` использует проверки типа и не работает для класса `Bird`. Перепишите: каждый класс должен иметь метод `describe()`, а функция `describe(x)` — просто вызывать его.",
+     "starter": "class Fish:\n    pass\n\nclass Bird:\n    pass\n\ndef describe(x):\n    if type(x) == Fish:\n        return \"плавает\"\n    return \"неизвестно\"",
+     "hints": [
+      "Добавьте метод describe в каждый класс."
+     ],
+     "solution": "class Fish:\n    def describe(self):\n        return \"плавает\"\n\nclass Bird:\n    def describe(self):\n        return \"летает\"\n\ndef describe(x):\n    return x.describe()",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert describe(Fish()) == 'плавает' and describe(Bird()) == 'летает'",
+       "hidden": false
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l4_10_t5",
+     "difficulty": "hard",
+     "kind": "practical",
+     "title": "Система уведомлений",
+     "prompt": "Создайте абстрактный класс `Notifier(ABC)` с абстрактным методом `send(self, user, text)` и обычным методом `notify_all(self, users, text)`, возвращающим список результатов send для каждого пользователя.\nНаследники: `EmailNotifier` (send → `email:USER:TEXT`) и `PushNotifier` (send → `push:USER:TEXT` с текстом в верхнем регистре). Создать `Notifier()` напрямую должно быть нельзя.",
+     "starter": "",
+     "hints": [
+      "from abc import ABC, abstractmethod",
+      "notify_all реализуется один раз в базовом классе."
+     ],
+     "solution": "from abc import ABC, abstractmethod\n\nclass Notifier(ABC):\n    @abstractmethod\n    def send(self, user, text):\n        pass\n    def notify_all(self, users, text):\n        return [self.send(u, text) for u in users]\n\nclass EmailNotifier(Notifier):\n    def send(self, user, text):\n        return f\"email:{user}:{text}\"\n\nclass PushNotifier(Notifier):\n    def send(self, user, text):\n        return f\"push:{user}:{text.upper()}\"",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert EmailNotifier().notify_all(['аня', 'ян'], 'привет') == ['email:аня:привет', 'email:ян:привет']",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert PushNotifier().send('ли', 'go') == 'push:ли:GO'",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "try:\n    Notifier()\n    assert False, 'Notifier должен быть абстрактным'\nexcept TypeError:\n    pass",
+       "hidden": false
+      }
+     ],
+     "answer": null
+    }
+   ],
+   "quiz": [
+    {
+     "type": "choice",
+     "question": "Что такое duck typing?",
+     "code": null,
+     "options": [
+      "Проверка типа через type()",
+      "Важно наличие нужного метода, а не класс объекта",
+      "Наследование от класса Duck"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "«Если крякает как утка…»"
+    },
+    {
+     "type": "choice",
+     "question": "Что произойдёт при создании объекта абстрактного класса?",
+     "code": null,
+     "options": [
+      "Объект создастся",
+      "TypeError",
+      "SyntaxError"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "Абстрактный класс нельзя инстанцировать."
+    },
+    {
+     "type": "choice",
+     "question": "Какой пример — встроенный полиморфизм?",
+     "code": null,
+     "options": [
+      "len() работает со строками, списками и словарями",
+      "print выводит текст",
+      "int преобразует строку"
+     ],
+     "correct": 0,
+     "answer": null,
+     "explanation": "Одна функция — разные типы."
+    },
+    {
+     "type": "choice",
+     "question": "Чем полиморфизм лучше цепочки if type(x) == ...?",
+     "code": null,
+     "options": [
+      "Он быстрее компилируется",
+      "Новые классы не требуют менять существующий код",
+      "Ничем"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "Добавили класс с нужным методом — всё работает."
+    }
+   ],
+   "sources": [
+    {
+     "title": "abc — Abstract Base Classes",
+     "url": "https://docs.python.org/3/library/abc.html",
+     "license": "Документация Python © Python Software Foundation, PSF License; примеры кода — Zero-Clause BSD"
+    }
+   ]
+  },
+  {
+   "id": "l4_11",
+   "title": "Итераторы",
+   "minutes": 20,
+   "summary": "Как работает for: iter(), next(), StopIteration, свои итераторы.",
+   "isProject": false,
+   "theory": "## Что такое итератор\n**Итерируемый объект** (iterable) — то, что можно перебрать в for: список, строка, словарь, файл, range.\n**Итератор** — объект, который выдаёт элементы **по одному** и помнит, где остановился.\n\n## Как на самом деле работает for\n```\nit = iter([1, 2, 3])   # получить итератор\nprint(next(it))        # 1\nprint(next(it))        # 2\nprint(next(it))        # 3\nnext(it)               # StopIteration — элементы кончились\n```\nЦикл for делает то же самое: вызывает `iter()`, затем `next()` до StopIteration.\n\n## Свой итератор\nКласс-итератор реализует два метода:\n- `__iter__(self)` — возвращает сам итератор (`return self`);\n- `__next__(self)` — возвращает следующий элемент или вызывает `StopIteration`.\n\n## Ленивость\nИтераторы не хранят все элементы в памяти — вычисляют следующий по запросу. `range(10**9)` не создаёт миллиард чисел. Так же работают `map`, `filter`, `zip`, `enumerate`.\n\n## Одноразовость\nИтератор можно пройти **только один раз**. Повторный for по тому же итератору ничего не выведет.\n\n## Частые ошибки новичков\n! Дважды перебирать результат `map()`/`zip()` и удивляться пустоте второго прохода.\n! Забыть `raise StopIteration` в `__next__` — бесконечный цикл.",
+   "examples": [
+    {
+     "title": "iter и next",
+     "code": "it = iter(\"абв\")\nprint(next(it), next(it))\nfor ch in it:\n    print(\"в цикле:\", ch)\nprint(list(it))",
+     "lines": [
+      "Итератор по строке.",
+      "Берём два символа.",
+      "Цикл продолжает с места остановки…",
+      "…выводит оставшийся символ.",
+      "Итератор исчерпан — пустой список."
+     ],
+     "output": "а б\nв цикле: в\n[]",
+     "why": "Итератор помнит позицию: for получил только «в», а после этого элементов не осталось.",
+     "stdin": ""
+    },
+    {
+     "title": "Собственный итератор",
+     "code": "class Countdown:\n    def __init__(self, start):\n        self.current = start\n    def __iter__(self):\n        return self\n    def __next__(self):\n        if self.current <= 0:\n            raise StopIteration\n        self.current -= 1\n        return self.current + 1\n\nprint(list(Countdown(3)))",
+     "lines": [
+      "Класс обратного отсчёта.",
+      "Конструктор.",
+      "Текущее значение.",
+      "__iter__…",
+      "…возвращает сам объект.",
+      "__next__…",
+      "…если дошли до нуля…",
+      "…сигнал окончания.",
+      "Уменьшаем.",
+      "Возвращаем текущее число.",
+      "list() перебирает итератор до конца."
+     ],
+     "output": "[3, 2, 1]",
+     "why": "list() вызывает next() до StopIteration, собирая элементы.",
+     "stdin": ""
+    }
+   ],
+   "note": {
+    "title": "Итераторы",
+    "definition": "Итератор — объект, выдающий элементы по одному через next() и сообщающий об окончании через StopIteration.",
+    "rules": [
+     "iter(obj) — получить итератор.",
+     "next(it) — следующий элемент.",
+     "StopIteration — элементы закончились.",
+     "Свой итератор: __iter__ (return self) и __next__.",
+     "Итератор одноразовый и ленивый."
+    ],
+    "syntax": "class It:\n    def __iter__(self):\n        return self\n    def __next__(self):\n        ...  # raise StopIteration",
+    "code": "it = iter([10, 20])\nprint(next(it))\nprint(next(it, \"конец\"))\nprint(next(it, \"конец\"))",
+    "output": "10\n20\nконец",
+    "remarks": [
+     "next(it, значение) — без исключения в конце.",
+     "map/zip/filter — тоже одноразовые итераторы."
+    ],
+    "stdin": ""
+   },
+   "tasks": [
+    {
+     "id": "l4_11_t1",
+     "difficulty": "easy",
+     "kind": "predict",
+     "title": "Одноразовый итератор",
+     "prompt": "Что выведет этот код? Впишите вывод точно (каждая строка вывода — с новой строки).",
+     "starter": "m = map(str.upper, ['a', 'b'])\nprint(list(m))\nprint(list(m))",
+     "hints": [
+      "map возвращает итератор."
+     ],
+     "solution": "m = map(str.upper, ['a', 'b'])\nprint(list(m))\nprint(list(m))",
+     "explanation": "Первый list() исчерпал итератор, второй получил пустоту.",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": "['A', 'B']\n[]",
+       "assert": null,
+       "hidden": false
+      }
+     ],
+     "answer": "['A', 'B']\n[]"
+    },
+    {
+     "id": "l4_11_t2",
+     "difficulty": "medium",
+     "kind": "write",
+     "title": "Первые N элементов",
+     "prompt": "Напишите функцию `take(iterable, n)`, возвращающую список первых n элементов любого итерируемого объекта, используя iter() и next(). Если элементов меньше — вернуть сколько есть.",
+     "starter": "",
+     "hints": [
+      "it = iter(iterable)",
+      "Обработайте StopIteration."
+     ],
+     "solution": "def take(iterable, n):\n    it = iter(iterable)\n    res = []\n    for _ in range(n):\n        try:\n            res.append(next(it))\n        except StopIteration:\n            break\n    return res",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert take([1, 2, 3, 4], 2) == [1, 2]",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert take('ab', 5) == ['a', 'b']",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert take(range(10**9), 3) == [0, 1, 2]",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert take([], 3) == []",
+       "hidden": true
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l4_11_t3",
+     "difficulty": "medium",
+     "kind": "write",
+     "title": "Итератор чётных чисел",
+     "prompt": "Создайте класс-итератор `Evens(limit)`, выдающий чётные числа от 0 до limit включительно.",
+     "starter": "",
+     "hints": [
+      "Храните текущее число в атрибуте.",
+      "raise StopIteration, когда превысили limit."
+     ],
+     "solution": "class Evens:\n    def __init__(self, limit):\n        self.limit = limit\n        self.n = 0\n    def __iter__(self):\n        return self\n    def __next__(self):\n        if self.n > self.limit:\n            raise StopIteration\n        value = self.n\n        self.n += 2\n        return value",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert list(Evens(6)) == [0, 2, 4, 6]",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert list(Evens(5)) == [0, 2, 4]",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert list(Evens(0)) == [0]",
+       "hidden": true
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l4_11_t4",
+     "difficulty": "medium",
+     "kind": "fix",
+     "title": "Бесконечный итератор",
+     "prompt": "Итератор `Letters(word)` должен выдать буквы слова и остановиться, но зависает. Исправьте.",
+     "starter": "class Letters:\n    def __init__(self, word):\n        self.word = word\n        self.i = 0\n    def __iter__(self):\n        return self\n    def __next__(self):\n        return self.word[self.i % len(self.word)]",
+     "hints": [
+      "Где сигнал окончания?",
+      "Индекс тоже должен увеличиваться."
+     ],
+     "solution": "class Letters:\n    def __init__(self, word):\n        self.word = word\n        self.i = 0\n    def __iter__(self):\n        return self\n    def __next__(self):\n        if self.i >= len(self.word):\n            raise StopIteration\n        ch = self.word[self.i]\n        self.i += 1\n        return ch",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert list(Letters('кот')) == ['к', 'о', 'т']",
+       "hidden": false
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l4_11_t5",
+     "difficulty": "hard",
+     "kind": "practical",
+     "title": "Постраничный вывод",
+     "prompt": "Создайте класс `Pages(items, size)` — итерируемый объект, выдающий «страницы» — списки по size элементов (последняя может быть короче).\nВажно: объект можно перебирать **несколько раз** — для этого `__iter__` должен каждый раз возвращать новый итератор (например, генератор или iter() по списку страниц).",
+     "starter": "",
+     "hints": [
+      "__iter__ может вернуть iter(список_страниц).",
+      "Срез items[i:i + size] для каждой страницы."
+     ],
+     "solution": "class Pages:\n    def __init__(self, items, size):\n        self.items = list(items)\n        self.size = size\n    def __iter__(self):\n        return iter([self.items[i:i + self.size] for i in range(0, len(self.items), self.size)])",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "p = Pages(range(7), 3)\nassert list(p) == [[0, 1, 2], [3, 4, 5], [6]]\nassert list(p) == [[0, 1, 2], [3, 4, 5], [6]], 'Повторный перебор должен работать'",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert list(Pages([], 2)) == []",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert len(list(Pages('abcd', 2))) == 2",
+       "hidden": true
+      }
+     ],
+     "answer": null
+    }
+   ],
+   "quiz": [
+    {
+     "type": "choice",
+     "question": "Что делает next(it)?",
+     "code": null,
+     "options": [
+      "Возвращает следующий элемент итератора",
+      "Пропускает элемент",
+      "Создаёт итератор"
+     ],
+     "correct": 0,
+     "answer": null,
+     "explanation": "next выдаёт следующий элемент."
+    },
+    {
+     "type": "choice",
+     "question": "Что сигнализирует об окончании итератора?",
+     "code": null,
+     "options": [
+      "None",
+      "StopIteration",
+      "break"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "__next__ вызывает StopIteration."
+    },
+    {
+     "type": "choice",
+     "question": "Какие методы нужны классу-итератору?",
+     "code": null,
+     "options": [
+      "__init__ и __str__",
+      "__iter__ и __next__",
+      "__len__ и __getitem__"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "Протокол итератора: __iter__ и __next__."
+    },
+    {
+     "type": "text",
+     "question": "Что выведет код?",
+     "code": "it = iter([1, 2, 3])\nnext(it)\nprint(next(it))",
+     "options": [],
+     "correct": -1,
+     "answer": "2",
+     "explanation": "Первый next вернул 1, второй — 2.",
+     "verify": true
+    }
+   ],
+   "sources": [
+    {
+     "title": "Iterators",
+     "url": "https://docs.python.org/3/tutorial/classes.html#iterators",
+     "license": "Документация Python © Python Software Foundation, PSF License; примеры кода — Zero-Clause BSD"
+    }
+   ]
+  },
+  {
+   "id": "l4_12",
+   "title": "Генераторы",
+   "minutes": 20,
+   "summary": "yield, генераторные выражения, ленивые вычисления.",
+   "isProject": false,
+   "theory": "## Что такое генератор\n**Генератор** — простой способ создать итератор с помощью функции и слова `yield`:\n```\ndef countdown(n):\n    while n > 0:\n        yield n\n        n -= 1\n\nfor x in countdown(3):\n    print(x)     # 3 2 1\n```\n\n## Как работает yield\n- Вызов функции-генератора **не выполняет** её код — возвращается объект-генератор.\n- Каждый `next()` выполняет код до следующего `yield`, отдаёт значение и **замораживает** функцию.\n- Следующий `next()` продолжает с места остановки.\n- Когда функция заканчивается — автоматически StopIteration.\n\n## Генераторные выражения\nКак списковые включения, но в круглых скобках — элементы не хранятся в памяти:\n```\ntotal = sum(x * x for x in range(1_000_000))\n```\n\n## Зачем нужны\n- **Экономия памяти**: обработка огромных файлов построчно, бесконечные последовательности.\n- **Конвейеры**: чтение → фильтрация → преобразование, каждый шаг — генератор.\n- Простой код: не нужен класс с `__iter__`/`__next__`.\n\n## yield from\n`yield from другой_генератор` — отдать все элементы другого итерируемого объекта.\n\n## Частые ошибки новичков\n! Ожидать, что вызов `gen()` что-то напечатает — он только создаёт генератор.\n! Перебирать генератор второй раз — он, как любой итератор, одноразовый.\n! Писать `return значение` вместо `yield` — функция станет обычной.",
+   "examples": [
+    {
+     "title": "Пошаговое выполнение",
+     "code": "def steps():\n    print(\"шаг 1\")\n    yield \"A\"\n    print(\"шаг 2\")\n    yield \"B\"\n\ng = steps()\nprint(next(g))\nprint(next(g))",
+     "lines": [
+      "Функция-генератор.",
+      "Выполнится при первом next.",
+      "Отдаём A и замираем.",
+      "Выполнится при втором next.",
+      "Отдаём B.",
+      "Создаём генератор — код ещё не выполнялся.",
+      "Первый next: до первого yield.",
+      "Второй next: продолжаем с места остановки."
+     ],
+     "output": "шаг 1\nA\nшаг 2\nB",
+     "why": "Генератор выполняется частями: от yield до yield.",
+     "stdin": ""
+    },
+    {
+     "title": "Бесконечный генератор и конвейер",
+     "code": "def naturals():\n    n = 1\n    while True:\n        yield n\n        n += 1\n\nsquares = (x * x for x in naturals())\nevens = (x for x in squares if x % 2 == 0)\nprint([next(evens) for _ in range(4)])",
+     "lines": [
+      "Бесконечная последовательность.",
+      "Начинаем с 1.",
+      "Бесконечный цикл…",
+      "…отдаём число…",
+      "…переходим к следующему.",
+      "Генераторное выражение: квадраты.",
+      "Фильтр: только чётные квадраты.",
+      "Берём первые 4."
+     ],
+     "output": "[4, 16, 36, 64]",
+     "why": "Бесконечный цикл не зависает: каждое значение вычисляется только по запросу next().",
+     "stdin": ""
+    }
+   ],
+   "note": {
+    "title": "Генераторы",
+    "definition": "Генератор — функция с yield, которая выдаёт значения по одному и сохраняет своё состояние между вызовами.",
+    "rules": [
+     "yield значение — отдать и приостановиться.",
+     "Вызов функции создаёт генератор, код не выполняется.",
+     "(x for x in ...) — генераторное выражение.",
+     "Экономят память, могут быть бесконечными.",
+     "yield from — делегирование."
+    ],
+    "syntax": "def gen():\n    yield 1\n    yield 2",
+    "code": "def evens(n):\n    for i in range(0, n, 2):\n        yield i\nprint(list(evens(7)))\nprint(sum(x for x in range(5)))",
+    "output": "[0, 2, 4, 6]\n10",
+    "remarks": [
+     "Генератор одноразовый.",
+     "return вместо yield — обычная функция."
+    ],
+    "stdin": ""
+   },
+   "tasks": [
+    {
+     "id": "l4_12_t1",
+     "difficulty": "easy",
+     "kind": "write",
+     "title": "Генератор квадратов",
+     "prompt": "Напишите генератор `squares(n)`, выдающий квадраты чисел от 1 до n.",
+     "starter": "",
+     "hints": [
+      "yield i * i внутри цикла."
+     ],
+     "solution": "def squares(n):\n    for i in range(1, n + 1):\n        yield i * i",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert list(squares(4)) == [1, 4, 9, 16]",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert list(squares(0)) == []",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "import types\nassert isinstance(squares(3), types.GeneratorType), 'Используйте yield'",
+       "hidden": false
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l4_12_t2",
+     "difficulty": "medium",
+     "kind": "predict",
+     "title": "Когда выполняется код",
+     "prompt": "Что выведет этот код? Впишите вывод точно (каждая строка вывода — с новой строки).",
+     "starter": "def g():\n    print('старт')\n    yield 1\n    print('конец')\n\nx = g()\nprint('создан')\nprint(next(x))",
+     "hints": [
+      "Вызов g() не выполняет код функции."
+     ],
+     "solution": "def g():\n    print('старт')\n    yield 1\n    print('конец')\n\nx = g()\nprint('создан')\nprint(next(x))",
+     "explanation": "Код начинает выполняться только при первом next().",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": "создан\nстарт\n1",
+       "assert": null,
+       "hidden": false
+      }
+     ],
+     "answer": "создан\nстарт\n1"
+    },
+    {
+     "id": "l4_12_t3",
+     "difficulty": "medium",
+     "kind": "write",
+     "title": "Фибоначчи-генератор",
+     "prompt": "Напишите бесконечный генератор `fib()`, выдающий числа Фибоначчи: 0, 1, 1, 2, 3, 5, …",
+     "starter": "",
+     "hints": [
+      "a, b = 0, 1 и бесконечный цикл.",
+      "a, b = b, a + b"
+     ],
+     "solution": "def fib():\n    a, b = 0, 1\n    while True:\n        yield a\n        a, b = b, a + b",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "g = fib()\nassert [next(g) for _ in range(8)] == [0, 1, 1, 2, 3, 5, 8, 13]",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "import itertools\nassert list(itertools.islice(fib(), 30, 31)) == [832040]",
+       "hidden": true
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l4_12_t4",
+     "difficulty": "medium",
+     "kind": "fix",
+     "title": "return вместо yield",
+     "prompt": "Функция `chunks(lst, n)` должна генерировать куски списка по n элементов, но возвращает только первый кусок. Исправьте.",
+     "starter": "def chunks(lst, n):\n    for i in range(0, len(lst), n):\n        return lst[i:i + n]",
+     "hints": [
+      "return завершает функцию сразу."
+     ],
+     "solution": "def chunks(lst, n):\n    for i in range(0, len(lst), n):\n        yield lst[i:i + n]",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert list(chunks([1, 2, 3, 4, 5], 2)) == [[1, 2], [3, 4], [5]]",
+       "hidden": false
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l4_12_t5",
+     "difficulty": "hard",
+     "kind": "practical",
+     "title": "Конвейер обработки логов",
+     "prompt": "Напишите три генератора:\n- `read_lines(text)` — выдаёт строки текста без пустых (и без пробелов по краям);\n- `only_errors(lines)` — пропускает только строки, начинающиеся с `ERROR`;\n- `messages(lines)` — выдаёт текст после `ERROR: `.\nФункция `errors(text)` соединяет их и возвращает список сообщений.",
+     "starter": "",
+     "hints": [
+      "Каждый генератор принимает итерируемый объект и yield-ит результат.",
+      "split(\": \", 1)[1] — текст после первого двоеточия."
+     ],
+     "solution": "def read_lines(text):\n    for line in text.split(\"\\n\"):\n        line = line.strip()\n        if line:\n            yield line\n\ndef only_errors(lines):\n    for line in lines:\n        if line.startswith(\"ERROR\"):\n            yield line\n\ndef messages(lines):\n    for line in lines:\n        yield line.split(\": \", 1)[1]\n\ndef errors(text):\n    return list(messages(only_errors(read_lines(text))))",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "log = 'INFO: start\\nERROR: нет файла\\n\\n  ERROR: тайм-аут  \\nINFO: end'\nassert errors(log) == ['нет файла', 'тайм-аут'], errors(log)",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "import types\nassert isinstance(read_lines('a'), types.GeneratorType)",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert errors('') == []",
+       "hidden": true
+      }
+     ],
+     "answer": null
+    }
+   ],
+   "quiz": [
+    {
+     "type": "choice",
+     "question": "Что возвращает вызов функции с yield?",
+     "code": null,
+     "options": [
+      "Первое значение",
+      "Объект-генератор",
+      "Список значений"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "Код не выполняется, создаётся генератор."
+    },
+    {
+     "type": "choice",
+     "question": "Чем (x for x in data) отличается от [x for x in data]?",
+     "code": null,
+     "options": [
+      "Ничем",
+      "Не хранит все элементы в памяти",
+      "Работает только с числами"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "Генераторное выражение ленивое."
+    },
+    {
+     "type": "choice",
+     "question": "Что происходит после yield?",
+     "code": null,
+     "options": [
+      "Функция завершается",
+      "Функция приостанавливается до следующего next()",
+      "Генератор перезапускается"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "Состояние сохраняется."
+    },
+    {
+     "type": "text",
+     "question": "Что выведет код?",
+     "code": "def g():\n    yield from [1, 2, 3]\nprint(list(g()))",
+     "options": [],
+     "correct": -1,
+     "answer": "[1, 2, 3]",
+     "explanation": "yield from отдаёт все элементы списка.",
+     "verify": true
+    }
+   ],
+   "sources": [
+    {
+     "title": "Generators",
+     "url": "https://docs.python.org/3/tutorial/classes.html#generators",
+     "license": "Документация Python © Python Software Foundation, PSF License; примеры кода — Zero-Clause BSD"
+    },
+    {
+     "title": "Generator Expressions",
+     "url": "https://docs.python.org/3/tutorial/classes.html#generator-expressions",
+     "license": "Документация Python © Python Software Foundation, PSF License; примеры кода — Zero-Clause BSD"
+    }
+   ]
+  },
+  {
+   "id": "l4_13",
+   "title": "Декораторы",
+   "minutes": 25,
+   "summary": "Функции, которые оборачивают другие функции.",
+   "isProject": false,
+   "theory": "## Функции — тоже объекты\nВ Python функцию можно сохранить в переменную, передать в другую функцию и вернуть из функции:\n```\ndef shout(text):\n    return text.upper()\nf = shout\nprint(f(\"привет\"))\n```\n\n## Что такое декоратор\n**Декоратор** — функция, которая принимает функцию и возвращает новую функцию с **дополнительным поведением**, не меняя код исходной.\n```\ndef log(func):\n    def wrapper(*args, **kwargs):\n        print(\"Вызов\", func.__name__)\n        return func(*args, **kwargs)\n    return wrapper\n\n@log\ndef add(a, b):\n    return a + b\n```\n`@log` над функцией — то же самое, что `add = log(add)`.\n\n## Где применяется\n- Логирование вызовов, замер времени.\n- Проверка прав доступа (в веб-фреймворках: `@login_required`).\n- Кэширование: встроенный `@functools.lru_cache`.\n- Регистрация маршрутов: `@app.get(\"/users\")` в FastAPI/Flask.\n- Повтор при ошибке.\n\n## functools.wraps\nБез него у обёрнутой функции имя становится `wrapper`. `@functools.wraps(func)` над wrapper сохраняет имя и документацию.\n\n## Декоратор с параметрами\nНужен ещё один уровень вложенности: `@repeat(3)` → функция, возвращающая декоратор.\n\n## Частые ошибки новичков\n! Забыть `return func(...)` в wrapper — декорированная функция вернёт None.\n! Забыть `return wrapper` — вместо функции получится None.\n! Вызывать функцию при передаче: `log(add())` вместо `log(add)`.",
+   "examples": [
+    {
+     "title": "Простой декоратор",
+     "code": "import functools\n\ndef bold(func):\n    @functools.wraps(func)\n    def wrapper(*args, **kwargs):\n        return \"**\" + func(*args, **kwargs) + \"**\"\n    return wrapper\n\n@bold\ndef greet(name):\n    return f\"Привет, {name}\"\n\nprint(greet(\"Аня\"), greet.__name__)",
+     "lines": [
+      "Модуль functools.",
+      "Декоратор принимает функцию.",
+      "Сохраняем имя и docstring.",
+      "Обёртка принимает любые аргументы…",
+      "…вызывает исходную функцию и дополняет результат.",
+      "Возвращаем обёртку.",
+      "Применяем декоратор.",
+      "Исходная функция.",
+      "Возвращает приветствие.",
+      "Вызываем обёрнутую функцию."
+     ],
+     "output": "**Привет, Аня** greet",
+     "why": "greet теперь — это wrapper, который вызывает исходную greet и добавляет звёздочки. wraps сохранил имя.",
+     "stdin": ""
+    },
+    {
+     "title": "Кэширование lru_cache",
+     "code": "from functools import lru_cache\n\n@lru_cache(maxsize=None)\ndef fib(n):\n    return n if n < 2 else fib(n - 1) + fib(n - 2)\n\nprint(fib(80))",
+     "lines": [
+      "Импортируем декоратор кэша.",
+      "Запоминаем результаты вызовов.",
+      "Рекурсивный Фибоначчи.",
+      "Без кэша fib(80) считался бы годами.",
+      "С кэшем — мгновенно."
+     ],
+     "output": "23416728348467685",
+     "why": "lru_cache запоминает уже вычисленные значения, и каждое fib(k) считается только один раз.",
+     "stdin": ""
+    }
+   ],
+   "note": {
+    "title": "Декораторы",
+    "definition": "Декоратор — функция, которая принимает функцию и возвращает обёртку с дополнительным поведением.",
+    "rules": [
+     "@decorator над def — то же, что f = decorator(f).",
+     "wrapper(*args, **kwargs) принимает любые аргументы.",
+     "return func(*args, **kwargs) — не забыть!",
+     "return wrapper — не забыть!",
+     "@functools.wraps(func) — сохраняет имя."
+    ],
+    "syntax": "def deco(func):\n    def wrapper(*args, **kwargs):\n        # до\n        result = func(*args, **kwargs)\n        # после\n        return result\n    return wrapper",
+    "code": "def twice(func):\n    def wrapper(x):\n        return func(func(x))\n    return wrapper\n\n@twice\ndef inc(x):\n    return x + 1\n\nprint(inc(5))",
+    "output": "7",
+    "remarks": [
+     "Без return в wrapper результат — None.",
+     "@lru_cache — встроенный кэш."
+    ],
+    "stdin": ""
+   },
+   "tasks": [
+    {
+     "id": "l4_13_t1",
+     "difficulty": "easy",
+     "kind": "write",
+     "title": "Декоратор-удвоитель",
+     "prompt": "Напишите декоратор `double_result`, который удваивает результат функции.",
+     "starter": "",
+     "hints": [
+      "wrapper вызывает func и умножает результат на 2.",
+      "Не забудьте return wrapper."
+     ],
+     "solution": "def double_result(func):\n    def wrapper(*args, **kwargs):\n        return func(*args, **kwargs) * 2\n    return wrapper",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "@double_result\ndef five():\n    return 5\nassert five() == 10",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "@double_result\ndef add(a, b):\n    return a + b\nassert add(2, 3) == 10",
+       "hidden": false
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l4_13_t2",
+     "difficulty": "medium",
+     "kind": "fix",
+     "title": "Потерянный результат",
+     "prompt": "Декоратор `log` должен выводить `вызов NAME` и возвращать результат функции, но декорированная функция возвращает None. Исправьте.",
+     "starter": "def log(func):\n    def wrapper(*args, **kwargs):\n        print(\"вызов\", func.__name__)\n        func(*args, **kwargs)\n    return wrapper\n\n@log\ndef square(x):\n    return x * x\n\nprint(square(4))",
+     "hints": [
+      "wrapper должен вернуть результат func."
+     ],
+     "solution": "def log(func):\n    def wrapper(*args, **kwargs):\n        print(\"вызов\", func.__name__)\n        return func(*args, **kwargs)\n    return wrapper\n\n@log\ndef square(x):\n    return x * x\n\nprint(square(4))",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": "вызов square\n16",
+       "assert": null,
+       "hidden": false
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l4_13_t3",
+     "difficulty": "medium",
+     "kind": "write",
+     "title": "Счётчик вызовов",
+     "prompt": "Напишите декоратор `count_calls`, который считает вызовы функции и хранит количество в атрибуте `wrapper.calls`.",
+     "starter": "",
+     "hints": [
+      "У функции можно создать атрибут: wrapper.calls = 0.",
+      "Увеличивайте его внутри wrapper."
+     ],
+     "solution": "def count_calls(func):\n    def wrapper(*args, **kwargs):\n        wrapper.calls += 1\n        return func(*args, **kwargs)\n    wrapper.calls = 0\n    return wrapper",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "@count_calls\ndef hi():\n    return 'hi'\nhi(); hi(); hi()\nassert hi.calls == 3",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "@count_calls\ndef f(x):\n    return x\nassert f(7) == 7 and f.calls == 1",
+       "hidden": false
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l4_13_t4",
+     "difficulty": "medium",
+     "kind": "predict",
+     "title": "Порядок декораторов",
+     "prompt": "Что выведет этот код? Впишите вывод точно (каждая строка вывода — с новой строки).",
+     "starter": "def a(f):\n    return lambda: 'a(' + f() + ')'\n\ndef b(f):\n    return lambda: 'b(' + f() + ')'\n\n@a\n@b\ndef x():\n    return 'x'\n\nprint(x())",
+     "hints": [
+      "Декораторы применяются снизу вверх: x = a(b(x))."
+     ],
+     "solution": "def a(f):\n    return lambda: 'a(' + f() + ')'\n\ndef b(f):\n    return lambda: 'b(' + f() + ')'\n\n@a\n@b\ndef x():\n    return 'x'\n\nprint(x())",
+     "explanation": "Сначала b оборачивает x, затем a оборачивает результат.",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": "a(b(x))",
+       "assert": null,
+       "hidden": false
+      }
+     ],
+     "answer": "a(b(x))"
+    },
+    {
+     "id": "l4_13_t5",
+     "difficulty": "hard",
+     "kind": "practical",
+     "title": "Повтор при ошибке",
+     "prompt": "Напишите декоратор с параметром `retry(times)`: если функция выбрасывает исключение, вызывать её снова, всего не больше times раз. Если все попытки неудачны — пробросить последнее исключение.",
+     "starter": "",
+     "hints": [
+      "Три уровня: retry(times) → decorator(func) → wrapper(*args).",
+      "Сохраните последнее исключение и raise после цикла."
+     ],
+     "solution": "import functools\n\ndef retry(times):\n    def decorator(func):\n        @functools.wraps(func)\n        def wrapper(*args, **kwargs):\n            last = None\n            for _ in range(times):\n                try:\n                    return func(*args, **kwargs)\n                except Exception as e:\n                    last = e\n            raise last\n        return wrapper\n    return decorator",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "state = {'n': 0}\n@retry(3)\ndef flaky():\n    state['n'] += 1\n    if state['n'] < 3:\n        raise ConnectionError('нет сети')\n    return 'ok'\nassert flaky() == 'ok' and state['n'] == 3",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "calls = []\n@retry(2)\ndef always_bad():\n    calls.append(1)\n    raise ValueError('плохо')\ntry:\n    always_bad()\n    assert False\nexcept ValueError:\n    assert len(calls) == 2",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "@retry(5)\ndef named():\n    return 1\nassert named.__name__ == 'named'",
+       "hidden": true
+      }
+     ],
+     "answer": null
+    }
+   ],
+   "quiz": [
+    {
+     "type": "choice",
+     "question": "Что эквивалентно записи @deco над def f?",
+     "code": null,
+     "options": [
+      "f = deco",
+      "f = deco(f)",
+      "deco = f(deco)"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "Декоратор применяется к функции и заменяет её результатом."
+    },
+    {
+     "type": "choice",
+     "question": "Зачем functools.wraps?",
+     "code": null,
+     "options": [
+      "Ускоряет функцию",
+      "Сохраняет имя и документацию исходной функции",
+      "Кэширует результат"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "Без него __name__ станет wrapper."
+    },
+    {
+     "type": "choice",
+     "question": "Что вернёт декорированная функция, если wrapper не делает return?",
+     "code": null,
+     "options": [
+      "Результат функции",
+      "None",
+      "Ошибку"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "Функция без return возвращает None."
+    },
+    {
+     "type": "choice",
+     "question": "Какой встроенный декоратор кэширует результаты?",
+     "code": null,
+     "options": [
+      "@cache_it",
+      "@functools.lru_cache",
+      "@property"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "lru_cache из functools."
+    }
+   ],
+   "sources": [
+    {
+     "title": "functools — lru_cache, wraps",
+     "url": "https://docs.python.org/3/library/functools.html",
+     "license": "Документация Python © Python Software Foundation, PSF License; примеры кода — Zero-Clause BSD"
+    },
+    {
+     "title": "Glossary: decorator",
+     "url": "https://docs.python.org/3/glossary.html#term-decorator",
+     "license": "Документация Python © Python Software Foundation, PSF License; примеры кода — Zero-Clause BSD"
+    }
+   ]
+  },
+  {
+   "id": "l4_14",
+   "title": "Контекстные менеджеры",
+   "minutes": 20,
+   "summary": "Оператор with, __enter__/__exit__, contextlib.",
+   "isProject": false,
+   "theory": "## Что такое контекстный менеджер\n**Контекстный менеджер** — объект, который гарантирует выполнение действий **перед** блоком кода и **после** него — даже если внутри произошла ошибка. Используется с оператором `with`.\n\nВы уже знаете пример: `with open(...) as f:` — файл закроется автоматически.\n\n## Где применяется\n- Файлы — закрытие.\n- Базы данных — фиксация или откат транзакции.\n- Блокировки в многопоточности.\n- Временная смена настроек, замер времени.\n\n## Как устроен\nКласс реализует два метода:\n- `__enter__(self)` — выполняется при входе в with; его результат попадает в переменную после `as`.\n- `__exit__(self, exc_type, exc, tb)` — выполняется при выходе. Получает сведения об исключении (или None). Если вернёт True — исключение будет «погашено».\n\n```\nclass Timer:\n    def __enter__(self):\n        print(\"старт\")\n        return self\n    def __exit__(self, exc_type, exc, tb):\n        print(\"стоп\")\n```\n\n## contextlib.contextmanager\nПроще написать менеджер генератором:\n```\nfrom contextlib import contextmanager\n\n@contextmanager\ndef tag(name):\n    print(f\"<{name}>\")\n    yield\n    print(f\"</{name}>\")\n```\nКод до `yield` — вход, после — выход. Для гарантии выхода при ошибке оборачивают yield в try/finally.\n\n## Частые ошибки новичков\n! Возвращать True из `__exit__` без причины — все ошибки внутри with будут скрыты.\n! В contextmanager забыть try/finally — при исключении код «после yield» не выполнится.",
+   "examples": [
+    {
+     "title": "Свой менеджер",
+     "code": "class Section:\n    def __init__(self, title):\n        self.title = title\n    def __enter__(self):\n        print(f\"== {self.title} ==\")\n        return self\n    def __exit__(self, exc_type, exc, tb):\n        print(\"== конец ==\")\n        return False\n\nwith Section(\"Отчёт\"):\n    print(\"строка 1\")",
+     "lines": [
+      "Класс-менеджер.",
+      "Конструктор.",
+      "Заголовок.",
+      "Вход в with…",
+      "…печатаем заголовок.",
+      "Возвращаем объект для as.",
+      "Выход из with…",
+      "…печатаем конец.",
+      "Не гасим исключения.",
+      "Используем менеджер.",
+      "Тело блока."
+     ],
+     "output": "== Отчёт ==\nстрока 1\n== конец ==",
+     "why": "__enter__ выполнился до тела блока, __exit__ — после.",
+     "stdin": ""
+    },
+    {
+     "title": "contextmanager и ошибка",
+     "code": "from contextlib import contextmanager\n\n@contextmanager\ndef guard(name):\n    print(\"вход\", name)\n    try:\n        yield\n    finally:\n        print(\"выход\", name)\n\ntry:\n    with guard(\"A\"):\n        raise ValueError(\"сбой\")\nexcept ValueError as e:\n    print(\"поймали:\", e)",
+     "lines": [
+      "Импорт декоратора.",
+      "Превращаем генератор в менеджер.",
+      "Функция-менеджер.",
+      "Код входа.",
+      "try…",
+      "…здесь выполняется тело with.",
+      "finally гарантирует…",
+      "…код выхода.",
+      "Внешний try.",
+      "Входим в менеджер…",
+      "…и бросаем исключение.",
+      "Ловим снаружи…",
+      "…выводим."
+     ],
+     "output": "вход A\nвыход A\nпоймали: сбой",
+     "why": "Даже при исключении внутри with выполнился код выхода, а затем исключение дошло до внешнего except.",
+     "stdin": ""
+    }
+   ],
+   "note": {
+    "title": "Контекстные менеджеры",
+    "definition": "Контекстный менеджер управляет действиями при входе в блок with и выходе из него.",
+    "rules": [
+     "with менеджер as x: — использование.",
+     "__enter__ — вход, результат → as.",
+     "__exit__(exc_type, exc, tb) — выход, всегда.",
+     "Возврат True из __exit__ гасит исключение.",
+     "@contextmanager: до yield — вход, после — выход."
+    ],
+    "syntax": "class M:\n    def __enter__(self):\n        return self\n    def __exit__(self, exc_type, exc, tb):\n        return False",
+    "code": "from contextlib import contextmanager\n\n@contextmanager\ndef box():\n    print(\"[\")\n    yield\n    print(\"]\")\n\nwith box():\n    print(\"содержимое\")",
+    "output": "[\nсодержимое\n]",
+    "remarks": [
+     "try/finally вокруг yield — для надёжности.",
+     "Не возвращайте True без необходимости."
+    ],
+    "stdin": ""
+   },
+   "tasks": [
+    {
+     "id": "l4_14_t1",
+     "difficulty": "easy",
+     "kind": "write",
+     "title": "Скобки",
+     "prompt": "С помощью `@contextmanager` напишите менеджер `brackets()`, печатающий `(` при входе и `)` при выходе.",
+     "starter": "",
+     "hints": [
+      "Код до yield — вход, после — выход."
+     ],
+     "solution": "from contextlib import contextmanager\n\n@contextmanager\ndef brackets():\n    print(\"(\")\n    yield\n    print(\")\")",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": "(\nx\n)",
+       "assert": "with brackets():\n    print('x')",
+       "hidden": false
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l4_14_t2",
+     "difficulty": "medium",
+     "kind": "predict",
+     "title": "Порядок вызовов",
+     "prompt": "Что выведет этот код? Впишите вывод точно (каждая строка вывода — с новой строки).",
+     "starter": "class M:\n    def __enter__(self):\n        print('enter')\n        return 5\n    def __exit__(self, *a):\n        print('exit')\n\nwith M() as x:\n    print(x)\nprint('после')",
+     "hints": [
+      "Результат __enter__ попадает в x."
+     ],
+     "solution": "class M:\n    def __enter__(self):\n        print('enter')\n        return 5\n    def __exit__(self, *a):\n        print('exit')\n\nwith M() as x:\n    print(x)\nprint('после')",
+     "explanation": "enter → тело (печать 5) → exit → дальше.",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": "enter\n5\nexit\nпосле",
+       "assert": null,
+       "hidden": false
+      }
+     ],
+     "answer": "enter\n5\nexit\nпосле"
+    },
+    {
+     "id": "l4_14_t3",
+     "difficulty": "medium",
+     "kind": "write",
+     "title": "Подавление ошибки",
+     "prompt": "Напишите класс-менеджер `Ignore(exc_type)`, который подавляет исключения указанного типа внутри with (и только их).",
+     "starter": "",
+     "hints": [
+      "__exit__ возвращает True, чтобы погасить исключение.",
+      "issubclass(exc_type, self.exc_type)"
+     ],
+     "solution": "class Ignore:\n    def __init__(self, exc_type):\n        self.exc_type = exc_type\n    def __enter__(self):\n        return self\n    def __exit__(self, exc_type, exc, tb):\n        return exc_type is not None and issubclass(exc_type, self.exc_type)",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "with Ignore(ZeroDivisionError):\n    1 / 0\nok = True\nassert ok",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "try:\n    with Ignore(KeyError):\n        int('x')\n    assert False, 'ValueError не должен подавляться'\nexcept ValueError:\n    pass",
+       "hidden": false
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l4_14_t4",
+     "difficulty": "medium",
+     "kind": "fix",
+     "title": "Выход не выполняется",
+     "prompt": "Менеджер `status` должен печатать `готово` даже при ошибке внутри with, но при исключении не печатает. Исправьте.",
+     "starter": "from contextlib import contextmanager\n\n@contextmanager\ndef status():\n    print(\"старт\")\n    yield\n    print(\"готово\")\n\ntry:\n    with status():\n        raise RuntimeError\nexcept RuntimeError:\n    pass",
+     "hints": [
+      "Оберните yield в try/finally."
+     ],
+     "solution": "from contextlib import contextmanager\n\n@contextmanager\ndef status():\n    print(\"старт\")\n    try:\n        yield\n    finally:\n        print(\"готово\")\n\ntry:\n    with status():\n        raise RuntimeError\nexcept RuntimeError:\n    pass",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": "старт\nготово",
+       "assert": null,
+       "hidden": false
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l4_14_t5",
+     "difficulty": "hard",
+     "kind": "practical",
+     "title": "Транзакция",
+     "prompt": "Напишите класс-менеджер `Transaction(data)` для словаря data: при входе он сохраняет копию словаря, при выходе без ошибки оставляет изменения, а при исключении **восстанавливает** исходное содержимое словаря (тот же объект!) и пропускает исключение дальше.",
+     "starter": "",
+     "hints": [
+      "Копия: dict(self.data).",
+      "Восстановление того же объекта: clear() + update(backup).",
+      "return False — исключение пойдёт дальше."
+     ],
+     "solution": "class Transaction:\n    def __init__(self, data):\n        self.data = data\n    def __enter__(self):\n        self.backup = dict(self.data)\n        return self.data\n    def __exit__(self, exc_type, exc, tb):\n        if exc_type is not None:\n            self.data.clear()\n            self.data.update(self.backup)\n        return False",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "acc = {'a': 100, 'b': 0}\nwith Transaction(acc) as d:\n    d['a'] -= 30\n    d['b'] += 30\nassert acc == {'a': 70, 'b': 30}",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "acc = {'a': 100, 'b': 0}\nref = acc\ntry:\n    with Transaction(acc) as d:\n        d['a'] -= 30\n        raise RuntimeError('сбой')\nexcept RuntimeError:\n    pass\nassert acc == {'a': 100, 'b': 0} and acc is ref",
+       "hidden": false
+      }
+     ],
+     "answer": null
+    }
+   ],
+   "quiz": [
+    {
+     "type": "choice",
+     "question": "Что гарантирует with?",
+     "code": null,
+     "options": [
+      "Ускорение кода",
+      "Выполнение кода выхода даже при ошибке",
+      "Отсутствие ошибок"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "__exit__ вызывается всегда."
+    },
+    {
+     "type": "choice",
+     "question": "Что попадает в переменную после as?",
+     "code": null,
+     "options": [
+      "Сам класс",
+      "Результат __enter__",
+      "None"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "with M() as x — x = результат __enter__."
+    },
+    {
+     "type": "choice",
+     "question": "Что будет, если __exit__ вернёт True?",
+     "code": null,
+     "options": [
+      "Исключение будет подавлено",
+      "Программа завершится",
+      "Ничего"
+     ],
+     "correct": 0,
+     "answer": null,
+     "explanation": "True гасит исключение."
+    },
+    {
+     "type": "choice",
+     "question": "Что в @contextmanager разделяет вход и выход?",
+     "code": null,
+     "options": [
+      "return",
+      "yield",
+      "pass"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "До yield — вход, после — выход."
+    }
+   ],
+   "sources": [
+    {
+     "title": "contextlib — Utilities for with-statement contexts",
+     "url": "https://docs.python.org/3/library/contextlib.html",
+     "license": "Документация Python © Python Software Foundation, PSF License; примеры кода — Zero-Clause BSD"
+    },
+    {
+     "title": "The with statement",
+     "url": "https://docs.python.org/3/reference/compound_stmts.html#the-with-statement",
+     "license": "Документация Python © Python Software Foundation, PSF License; примеры кода — Zero-Clause BSD"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,2737 @@
+{
+ "id": 5,
+ "title": "Практический Python",
+ "description": "JSON, HTTP и REST API, базы данных SQLite и SQL, Git и GitHub, виртуальные окружения и pip, тестирование и отладка.",
+ "lessons": [
+  {
+   "id": "l5_01",
+   "title": "JSON",
+   "minutes": 20,
+   "summary": "Формат обмена данными: json.dumps, json.loads, файлы JSON.",
+   "isProject": false,
+   "theory": "## Что такое JSON\n**JSON** (JavaScript Object Notation) — текстовый формат обмена данными. Его используют почти все веб-API, конфигурационные файлы, мобильные приложения.\n```\n{\n  \"name\": \"Аня\",\n  \"age\": 20,\n  \"skills\": [\"Python\", \"SQL\"],\n  \"student\": true,\n  \"address\": null\n}\n```\n\n## Соответствие типов\n- объект `{}` ↔ `dict`\n- массив `[]` ↔ `list`\n- строка ↔ `str` (только **двойные** кавычки!)\n- число ↔ `int` / `float`\n- `true`/`false` ↔ `True`/`False`\n- `null` ↔ `None`\n\n## Модуль json\n- `json.dumps(obj)` — Python → строка JSON.\n- `json.loads(text)` — строка JSON → Python.\n- `json.dump(obj, f)` / `json.load(f)` — то же для файлов.\n- `ensure_ascii=False` — чтобы русские буквы не превращались в `\\u0410`.\n- `indent=2` — красивый многострочный вывод.\n\n## Частые ошибки новичков\n! Одинарные кавычки в JSON: `{'a': 1}` — это не JSON, `json.loads` выдаст JSONDecodeError.\n! Запятая после последнего элемента — в JSON запрещена.\n! Путать dumps/loads: s в конце — «string» (работа со строкой).\n! Пытаться сохранить в JSON множество или объект своего класса — TypeError. Преобразуйте в list/dict.",
+   "examples": [
+    {
+     "title": "Python ↔ JSON",
+     "code": "import json\nuser = {\"name\": \"Аня\", \"age\": 20, \"active\": True, \"tags\": [\"python\"]}\ntext = json.dumps(user, ensure_ascii=False)\nprint(text)\nback = json.loads(text)\nprint(back[\"tags\"][0], type(back))",
+     "lines": [
+      "Подключаем модуль.",
+      "Словарь Python.",
+      "Превращаем в строку JSON.",
+      "Видим JSON: true вместо True.",
+      "Обратно в Python.",
+      "Работаем как со словарём."
+     ],
+     "output": "{\"name\": \"Аня\", \"age\": 20, \"active\": true, \"tags\": [\"python\"]}\npython <class 'dict'>",
+     "why": "dumps заменил True на true и одинарные кавычки на двойные; loads вернул обычный словарь.",
+     "stdin": ""
+    },
+    {
+     "title": "Сохранение в файл",
+     "code": "import json\nsettings = {\"theme\": \"dark\", \"goal_minutes\": 30}\nwith open(\"settings.json\", \"w\", encoding=\"utf-8\") as f:\n    json.dump(settings, f, indent=2)\nwith open(\"settings.json\", encoding=\"utf-8\") as f:\n    print(json.load(f)[\"goal_minutes\"])",
+     "lines": [
+      "Модуль json.",
+      "Настройки.",
+      "Открываем файл.",
+      "Записываем с отступами.",
+      "Читаем файл…",
+      "…и берём значение."
+     ],
+     "output": "30",
+     "why": "json.dump/json.load работают с файлами напрямую.",
+     "stdin": ""
+    }
+   ],
+   "note": {
+    "title": "JSON",
+    "definition": "JSON — текстовый формат обмена данными, похожий на словари и списки Python.",
+    "rules": [
+     "import json.",
+     "json.dumps(obj, ensure_ascii=False, indent=2) → строка.",
+     "json.loads(строка) → объект Python.",
+     "json.dump(obj, f) / json.load(f) — файлы.",
+     "true/false/null ↔ True/False/None."
+    ],
+    "syntax": "json.loads(text)\njson.dumps(obj, ensure_ascii=False)",
+    "code": "import json\ndata = json.loads('{\"a\": [1, 2], \"ok\": true}')\nprint(data[\"a\"][1], data[\"ok\"])",
+    "output": "2 True",
+    "remarks": [
+     "В JSON только двойные кавычки.",
+     "Множества и свои классы — не сериализуются."
+    ],
+    "stdin": ""
+   },
+   "tasks": [
+    {
+     "id": "l5_01_t1",
+     "difficulty": "easy",
+     "kind": "write",
+     "title": "Разбор JSON",
+     "prompt": "Прочитайте строку JSON вида `{\"name\": \"...\", \"age\": N}` и выведите `ИМЯ — N лет`.",
+     "starter": "",
+     "hints": [
+      "json.loads(input())"
+     ],
+     "solution": "import json\nd = json.loads(input())\nprint(f\"{d['name']} — {d['age']} лет\")",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "{\"name\": \"Аня\", \"age\": 20}",
+       "expected": "Аня — 20 лет",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "{\"age\": 5, \"name\": \"Ли\"}",
+       "expected": "Ли — 5 лет",
+       "assert": null,
+       "hidden": true
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l5_01_t2",
+     "difficulty": "easy",
+     "kind": "write",
+     "title": "В JSON",
+     "prompt": "Прочитайте слова через пробел и выведите JSON-объект `{\"words\": [...], \"count\": N}` (русские буквы без экранирования).",
+     "starter": "",
+     "hints": [
+      "ensure_ascii=False"
+     ],
+     "solution": "import json\nw = input().split()\nprint(json.dumps({\"words\": w, \"count\": len(w)}, ensure_ascii=False))",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "кот пёс",
+       "expected": "{\"words\": [\"кот\", \"пёс\"], \"count\": 2}",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "a",
+       "expected": "{\"words\": [\"a\"], \"count\": 1}",
+       "assert": null,
+       "hidden": true
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l5_01_t3",
+     "difficulty": "medium",
+     "kind": "fix",
+     "title": "Это не JSON",
+     "prompt": "Программа падает с JSONDecodeError. Исправьте строку данных, чтобы был выведен `3`.",
+     "starter": "import json\ndata = \"{'items': [1, 2, 3,]}\"\nprint(len(json.loads(data)['items']))",
+     "hints": [
+      "В JSON строки и ключи — только в двойных кавычках.",
+      "Лишняя запятая в конце массива тоже запрещена."
+     ],
+     "solution": "import json\ndata = '{\"items\": [1, 2, 3]}'\nprint(len(json.loads(data)[\"items\"]))",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": "3",
+       "assert": null,
+       "hidden": false
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l5_01_t4",
+     "difficulty": "medium",
+     "kind": "write",
+     "title": "Ответ API",
+     "prompt": "Функция `top_city(text)` принимает JSON вида `{\"cities\": [{\"name\": \"...\", \"population\": N}, ...]}` и возвращает название самого большого города.",
+     "starter": "",
+     "hints": [
+      "json.loads → словарь; cities — список словарей.",
+      "max(..., key=lambda c: c[\"population\"])"
+     ],
+     "solution": "import json\n\ndef top_city(text):\n    cities = json.loads(text)[\"cities\"]\n    return max(cities, key=lambda c: c[\"population\"])[\"name\"]",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert top_city('{\"cities\": [{\"name\": \"Казань\", \"population\": 1300000}, {\"name\": \"Москва\", \"population\": 13000000}]}') == \"Москва\"",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert top_city('{\"cities\": [{\"name\": \"А\", \"population\": 1}]}') == \"А\"",
+       "hidden": true
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l5_01_t5",
+     "difficulty": "hard",
+     "kind": "practical",
+     "title": "Хранилище заметок",
+     "prompt": "Напишите функции для заметок в файле `notes.json`:\n- `load()` — возвращает список заметок; если файла нет или он повреждён — пустой список;\n- `save(notes)` — сохраняет список в JSON (ensure_ascii=False);\n- `add(text)` — добавляет заметку `{\"id\": N, \"text\": text}` с id на 1 больше максимального (первая — 1) и возвращает её id.",
+     "starter": "",
+     "hints": [
+      "Ловите FileNotFoundError и json.JSONDecodeError.",
+      "max(..., default=0) — для пустого списка."
+     ],
+     "solution": "import json\n\nFILE = \"notes.json\"\n\ndef load():\n    try:\n        with open(FILE, encoding=\"utf-8\") as f:\n            return json.load(f)\n    except (FileNotFoundError, json.JSONDecodeError):\n        return []\n\ndef save(notes):\n    with open(FILE, \"w\", encoding=\"utf-8\") as f:\n        json.dump(notes, f, ensure_ascii=False)\n\ndef add(text):\n    notes = load()\n    new_id = max((n[\"id\"] for n in notes), default=0) + 1\n    notes.append({\"id\": new_id, \"text\": text})\n    save(notes)\n    return new_id",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "import os\nif os.path.exists('notes.json'):\n    os.remove('notes.json')\nassert load() == []\nassert add('Купить тетрадь') == 1\nassert add('Переписать конспект') == 2\nassert [n['text'] for n in load()] == ['Купить тетрадь', 'Переписать конспект']",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "open('notes.json', 'w').write('{битый')\nassert load() == []",
+       "hidden": true
+      }
+     ],
+     "answer": null
+    }
+   ],
+   "quiz": [
+    {
+     "type": "choice",
+     "question": "Как в JSON записывается None?",
+     "code": null,
+     "options": [
+      "None",
+      "null",
+      "nil"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "null ↔ None."
+    },
+    {
+     "type": "choice",
+     "question": "Что делает json.loads?",
+     "code": null,
+     "options": [
+      "Python → JSON-строка",
+      "JSON-строка → Python",
+      "Загружает файл из сети"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "loads — load string."
+    },
+    {
+     "type": "choice",
+     "question": "Какая строка — корректный JSON?",
+     "code": null,
+     "options": [
+      "{'a': 1}",
+      "{\"a\": 1}",
+      "{\"a\": 1,}"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "Двойные кавычки и без лишней запятой."
+    },
+    {
+     "type": "text",
+     "question": "Что выведет код?",
+     "code": "import json\nprint(json.dumps(True))",
+     "options": [],
+     "correct": -1,
+     "answer": "true",
+     "explanation": "dumps превращает True в true.",
+     "verify": true
+    }
+   ],
+   "sources": [
+    {
+     "title": "json — JSON encoder and decoder",
+     "url": "https://docs.python.org/3/library/json.html",
+     "license": "Документация Python © Python Software Foundation, PSF License; примеры кода — Zero-Clause BSD"
+    },
+    {
+     "title": "JSON.org",
+     "url": "https://www.json.org/json-ru.html",
+     "license": "Ссылка на первоисточник"
+    }
+   ]
+  },
+  {
+   "id": "l5_02",
+   "title": "HTTP-запросы",
+   "minutes": 25,
+   "summary": "Как устроен веб: запрос, ответ, методы, коды статуса, urllib.",
+   "isProject": false,
+   "theory": "## Что такое HTTP\n**HTTP** — протокол, по которому браузеры и программы общаются с серверами. Клиент отправляет **запрос**, сервер возвращает **ответ**.\n\n## Из чего состоит запрос\n- **URL** — адрес: `https://api.github.com/users/python`.\n- **Метод**: `GET` — получить, `POST` — создать, `PUT`/`PATCH` — изменить, `DELETE` — удалить.\n- **Заголовки** (headers): тип данных, авторизация, язык.\n- **Тело** (body) — данные для POST/PUT, часто в JSON.\n\n## Ответ\n- **Код статуса**: `200` OK, `201` создано, `400` неверный запрос, `401` нужна авторизация, `403` запрещено, `404` не найдено, `429` слишком много запросов, `500` ошибка сервера.\n- Заголовки и тело (HTML, JSON, картинка…).\n\n## Части URL\n`https://example.com:443/search?q=python&page=2`\n- схема `https`, хост `example.com`, путь `/search`, параметры запроса `q=python&page=2`.\n`urllib.parse` помогает собирать и разбирать URL: `urlencode`, `urlparse`, `parse_qs`.\n\n## Запрос из Python (стандартная библиотека)\n```\nfrom urllib.request import urlopen\nimport json\nwith urlopen(\"https://api.github.com/repos/python/cpython\", timeout=10) as r:\n    data = json.loads(r.read().decode(\"utf-8\"))\nprint(data[\"stargazers_count\"])\n```\nПопулярная внешняя библиотека — `requests`: `requests.get(url, timeout=10).json()`.\n\n## Важно\n- Всегда указывайте **timeout** — иначе программа может зависнуть.\n- Сеть ненадёжна: обрабатывайте `URLError`, `HTTPError`, `TimeoutError`.\n- Не храните пароли и токены в коде.\n\n## Частые ошибки новичков\n! Не проверять код ответа и пытаться разобрать HTML-страницу ошибки как JSON.\n! Вставлять параметры в URL вручную без кодирования — пробелы и русские буквы ломают адрес. Используйте `urlencode`.",
+   "examples": [
+    {
+     "title": "Сборка URL",
+     "code": "from urllib.parse import urlencode, urlparse, parse_qs\nparams = {\"q\": \"python учебник\", \"page\": 2}\nurl = \"https://example.com/search?\" + urlencode(params)\nprint(url)\nparts = urlparse(url)\nprint(parts.netloc, parts.path, parse_qs(parts.query)[\"page\"])",
+     "lines": [
+      "Инструменты для URL.",
+      "Параметры запроса.",
+      "Кодируем их в строку запроса.",
+      "Видим закодированный адрес.",
+      "Разбираем URL на части.",
+      "Хост, путь и параметр page."
+     ],
+     "output": "https://example.com/search?q=python+%D1%83%D1%87%D0%B5%D0%B1%D0%BD%D0%B8%D0%BA&page=2\nexample.com /search ['2']",
+     "why": "urlencode заменил пробел на + и закодировал русские буквы. parse_qs возвращает списки значений.",
+     "stdin": ""
+    },
+    {
+     "title": "Настоящий GET-запрос (нужен интернет)",
+     "code": "from urllib.request import urlopen, Request\nimport json\nreq = Request(\"https://api.github.com/repos/python/cpython\", headers={\"User-Agent\": \"PythonAcademy\"})\nwith urlopen(req, timeout=10) as r:\n    print(r.status)\n    data = json.loads(r.read().decode(\"utf-8\"))\nprint(data[\"full_name\"])",
+     "lines": [
+      "Функции для запросов.",
+      "Разбор JSON.",
+      "Запрос с заголовком User-Agent (GitHub его требует).",
+      "Отправляем запрос с тайм-аутом.",
+      "Код статуса.",
+      "Читаем и разбираем тело.",
+      "Поле ответа."
+     ],
+     "output": "200\npython/cpython",
+     "why": "Запустите этот пример в редакторе при подключённом интернете — он обращается к реальному GitHub API.",
+     "stdin": "",
+     "noRun": true
+    }
+   ],
+   "note": {
+    "title": "HTTP",
+    "definition": "HTTP — протокол запросов и ответов между клиентом и сервером.",
+    "rules": [
+     "Методы: GET, POST, PUT/PATCH, DELETE.",
+     "Коды: 2xx — успех, 4xx — ошибка клиента, 5xx — ошибка сервера.",
+     "URL: схема://хост/путь?параметры.",
+     "urlencode — кодирование параметров.",
+     "Всегда указывайте timeout."
+    ],
+    "syntax": "urlopen(url, timeout=10)\nrequests.get(url, timeout=10)",
+    "code": "from urllib.parse import urlencode\nprint(urlencode({\"city\": \"Moscow\", \"days\": 3}))",
+    "output": "city=Moscow&days=3",
+    "remarks": [
+     "404 — не найдено, 500 — сбой сервера.",
+     "Не храните токены в коде."
+    ],
+    "stdin": ""
+   },
+   "tasks": [
+    {
+     "id": "l5_02_t1",
+     "difficulty": "easy",
+     "kind": "write",
+     "title": "Категория статуса",
+     "prompt": "Напишите функцию `status_kind(code)`: 200–299 → `успех`, 300–399 → `перенаправление`, 400–499 → `ошибка клиента`, 500–599 → `ошибка сервера`, иначе `неизвестно`.",
+     "starter": "",
+     "hints": [
+      "Цепочка сравнений 200 <= code < 300."
+     ],
+     "solution": "def status_kind(code):\n    if 200 <= code < 300:\n        return \"успех\"\n    if 300 <= code < 400:\n        return \"перенаправление\"\n    if 400 <= code < 500:\n        return \"ошибка клиента\"\n    if 500 <= code < 600:\n        return \"ошибка сервера\"\n    return \"неизвестно\"",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert status_kind(200) == 'успех' and status_kind(201) == 'успех'",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert status_kind(404) == 'ошибка клиента'",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert status_kind(503) == 'ошибка сервера' and status_kind(301) == 'перенаправление'",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert status_kind(99) == 'неизвестно'",
+       "hidden": true
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l5_02_t2",
+     "difficulty": "medium",
+     "kind": "write",
+     "title": "Конструктор URL",
+     "prompt": "Напишите функцию `build_url(base, path, params)`, возвращающую URL: base + path + `?` + закодированные параметры (если params пуст — без `?`).",
+     "starter": "",
+     "hints": [
+      "urlencode(params)",
+      "Аккуратно со слэшами: rstrip/lstrip."
+     ],
+     "solution": "from urllib.parse import urlencode\n\ndef build_url(base, path, params):\n    url = base.rstrip(\"/\") + \"/\" + path.lstrip(\"/\")\n    if params:\n        url += \"?\" + urlencode(params)\n    return url",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert build_url('https://api.site.ru', '/users', {'page': 2}) == 'https://api.site.ru/users?page=2'",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert build_url('https://a.ru/', 'x', {}) == 'https://a.ru/x'",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert build_url('https://a.ru', 'q', {'s': 'кот пёс'}) == 'https://a.ru/q?s=%D0%BA%D0%BE%D1%82+%D0%BF%D1%91%D1%81'",
+       "hidden": true
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l5_02_t3",
+     "difficulty": "medium",
+     "kind": "write",
+     "title": "Разбор параметров",
+     "prompt": "Прочитайте URL и выведите все параметры запроса в формате `ключ=значение`, по одному на строку, в порядке появления. Используйте urlparse и parse_qsl.",
+     "starter": "",
+     "hints": [
+      "parse_qsl возвращает список пар и декодирует значения."
+     ],
+     "solution": "from urllib.parse import urlparse, parse_qsl\nfor k, v in parse_qsl(urlparse(input()).query):\n    print(f\"{k}={v}\")",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "https://x.ru/s?q=python&page=3",
+       "expected": "q=python\npage=3",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "https://x.ru/a?name=%D0%90%D0%BD%D1%8F",
+       "expected": "name=Аня",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "https://x.ru/",
+       "expected": "",
+       "assert": null,
+       "hidden": true
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l5_02_t4",
+     "difficulty": "medium",
+     "kind": "fix",
+     "title": "Запрос без тайм-аута и проверки",
+     "prompt": "Функция `fetch_json(opener, url)` получает функцию `opener(url, timeout)` (имитация urlopen) и должна: передавать timeout=10, проверять `response.status == 200` (иначе ValueError) и возвращать разобранный JSON. Исправьте.",
+     "starter": "import json\n\ndef fetch_json(opener, url):\n    response = opener(url)\n    return json.loads(response.body)",
+     "hints": [
+      "opener(url, timeout=10)",
+      "Проверьте response.status перед json.loads."
+     ],
+     "solution": "import json\n\ndef fetch_json(opener, url):\n    response = opener(url, timeout=10)\n    if response.status != 200:\n        raise ValueError(f'HTTP {response.status}')\n    return json.loads(response.body)",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "class R:\n    def __init__(self, s, b): self.status, self.body = s, b\ncalls = []\ndef op(url, timeout=None):\n    calls.append(timeout)\n    return R(200, '{\"ok\": true}')\nassert fetch_json(op, 'u') == {'ok': True}\nassert calls == [10], 'timeout=10 обязателен'",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "class R:\n    def __init__(self, s, b): self.status, self.body = s, b\ntry:\n    fetch_json(lambda url, timeout=None: R(404, 'Not found'), 'u')\n    assert False, 'Нужен ValueError при статусе не 200'\nexcept ValueError:\n    pass",
+       "hidden": false
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l5_02_t5",
+     "difficulty": "hard",
+     "kind": "practical",
+     "title": "Безопасный GET с повторами",
+     "prompt": "Напишите функцию `get_with_retry(opener, url, attempts=3)`. opener(url, timeout) может бросать `TimeoutError` или `ConnectionError`. Делайте до attempts попыток; при успехе возвращайте результат, после всех неудач возвращайте `None`. Другие исключения не перехватывайте.",
+     "starter": "",
+     "hints": [
+      "except (TimeoutError, ConnectionError):",
+      "return внутри try при успехе."
+     ],
+     "solution": "def get_with_retry(opener, url, attempts=3):\n    for _ in range(attempts):\n        try:\n            return opener(url, timeout=10)\n        except (TimeoutError, ConnectionError):\n            continue\n    return None",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "n = {'c': 0}\ndef op(url, timeout):\n    n['c'] += 1\n    if n['c'] < 3:\n        raise TimeoutError\n    return 'данные'\nassert get_with_retry(op, 'u') == 'данные' and n['c'] == 3",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "def bad(url, timeout):\n    raise ConnectionError\nassert get_with_retry(bad, 'u', attempts=2) is None",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "def boom(url, timeout):\n    raise KeyError('x')\ntry:\n    get_with_retry(boom, 'u')\n    assert False\nexcept KeyError:\n    pass",
+       "hidden": true
+      }
+     ],
+     "answer": null
+    }
+   ],
+   "quiz": [
+    {
+     "type": "choice",
+     "question": "Какой метод HTTP используется для получения данных?",
+     "code": null,
+     "options": [
+      "POST",
+      "GET",
+      "DELETE"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "GET — получить ресурс."
+    },
+    {
+     "type": "choice",
+     "question": "Что означает код 404?",
+     "code": null,
+     "options": [
+      "Успех",
+      "Не найдено",
+      "Ошибка сервера"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "404 Not Found."
+    },
+    {
+     "type": "choice",
+     "question": "Зачем указывать timeout?",
+     "code": null,
+     "options": [
+      "Ускорить запрос",
+      "Чтобы программа не зависла при проблемах сети",
+      "Это требование Python"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "Без тайм-аута запрос может ждать бесконечно."
+    },
+    {
+     "type": "choice",
+     "question": "Что такое ?q=python&page=2 в URL?",
+     "code": null,
+     "options": [
+      "Путь",
+      "Параметры запроса",
+      "Хост"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "Query string — параметры."
+    }
+   ],
+   "sources": [
+    {
+     "title": "urllib.request",
+     "url": "https://docs.python.org/3/library/urllib.request.html",
+     "license": "Документация Python © Python Software Foundation, PSF License; примеры кода — Zero-Clause BSD"
+    },
+    {
+     "title": "urllib.parse",
+     "url": "https://docs.python.org/3/library/urllib.parse.html",
+     "license": "Документация Python © Python Software Foundation, PSF License; примеры кода — Zero-Clause BSD"
+    },
+    {
+     "title": "MDN: HTTP response status codes",
+     "url": "https://developer.mozilla.org/ru/docs/Web/HTTP/Status",
+     "license": "CC-BY-SA 2.5, Mozilla Contributors"
+    }
+   ]
+  },
+  {
+   "id": "l5_03",
+   "title": "REST API",
+   "minutes": 20,
+   "summary": "Ресурсы, эндпоинты, CRUD и правила проектирования API.",
+   "isProject": false,
+   "theory": "## Что такое API\n**API** (Application Programming Interface) — способ, которым одна программа предоставляет свои возможности другой. Веб-API работает через HTTP.\n\n## REST\n**REST** — популярный стиль проектирования веб-API:\n- Всё — **ресурсы** с адресами: `/users`, `/users/42`, `/users/42/orders`.\n- Действие определяется **методом HTTP**, а не адресом.\n- Данные передаются обычно в **JSON**.\n- Сервер не хранит состояние клиента между запросами (stateless): каждый запрос самодостаточен.\n\n## CRUD через HTTP\n- **C**reate — `POST /tasks` → 201 Created\n- **R**ead — `GET /tasks`, `GET /tasks/5` → 200 OK\n- **U**pdate — `PUT /tasks/5` (целиком) или `PATCH /tasks/5` (частично)\n- **D**elete — `DELETE /tasks/5` → 204 No Content\n\n## Хорошие правила\n- Существительные во множественном числе: `/tasks`, а не `/getTasks`.\n- Фильтры и пагинация — параметрами: `/tasks?done=true&page=2`.\n- Понятные коды ошибок: 400 — неверные данные, 404 — нет ресурса, 401/403 — нет доступа.\n- Версия в адресе: `/api/v1/...`.\n\n## Аутентификация\nОбычно токен в заголовке: `Authorization: Bearer <токен>`. Токены **нельзя** хранить в коде, который публикуется (в том числе в мобильном приложении) — их держат на сервере или в переменных окружения.\n\n## Документация\nХорошие API описаны в документации (часто OpenAPI/Swagger): список эндпоинтов, параметры, примеры ответов, лимиты запросов.\n\n## Частые ошибки новичков\n! Глаголы в адресах: `/deleteUser?id=5` вместо `DELETE /users/5`.\n! Возвращать 200 с текстом «ошибка» вместо правильного кода статуса.",
+   "examples": [
+    {
+     "title": "Маршрутизация запросов",
+     "code": "def route(method, path):\n    parts = path.strip(\"/\").split(\"/\")\n    if parts[0] != \"tasks\":\n        return 404\n    if method == \"GET\":\n        return 200\n    if method == \"POST\" and len(parts) == 1:\n        return 201\n    if method == \"DELETE\" and len(parts) == 2:\n        return 204\n    return 405\n\nprint(route(\"GET\", \"/tasks\"), route(\"POST\", \"/tasks\"), route(\"DELETE\", \"/tasks/3\"), route(\"GET\", \"/users\"))",
+     "lines": [
+      "Функция определяет код ответа.",
+      "Разбиваем путь на части.",
+      "Неизвестный ресурс…",
+      "…404.",
+      "Чтение…",
+      "…200.",
+      "Создание в коллекции…",
+      "…201.",
+      "Удаление конкретной задачи…",
+      "…204.",
+      "Метод не поддерживается.",
+      "Проверяем разные запросы."
+     ],
+     "output": "200 201 204 404",
+     "why": "Так упрощённо работает маршрутизатор веб-фреймворка: метод + путь → обработчик и код ответа.",
+     "stdin": ""
+    },
+    {
+     "title": "Запрос к реальному REST API GitHub (нужен интернет)",
+     "code": "from urllib.request import urlopen, Request\nimport json\nurl = \"https://api.github.com/search/repositories?q=language:python&sort=stars&per_page=3\"\nreq = Request(url, headers={\"User-Agent\": \"PythonAcademy\", \"Accept\": \"application/vnd.github+json\"})\nwith urlopen(req, timeout=10) as r:\n    items = json.loads(r.read().decode())[\"items\"]\nfor repo in items:\n    print(repo[\"full_name\"])",
+     "lines": [
+      "Функции запросов.",
+      "JSON.",
+      "Эндпоинт поиска репозиториев с параметрами.",
+      "Заголовки: клиент и формат.",
+      "GET-запрос.",
+      "Список найденных репозиториев.",
+      "Перебираем…",
+      "…выводим названия."
+     ],
+     "output": "(названия трёх самых популярных Python-репозиториев)",
+     "why": "Это настоящий эндпоинт GitHub REST API. Без токена действует лимит 60 запросов в час.",
+     "stdin": "",
+     "noRun": true
+    }
+   ],
+   "note": {
+    "title": "REST API",
+    "definition": "REST — стиль веб-API, где ресурсы имеют адреса, а действия задаются методами HTTP.",
+    "rules": [
+     "Ресурсы — существительные: /tasks, /tasks/5.",
+     "POST — создать (201), GET — прочитать (200).",
+     "PUT/PATCH — изменить, DELETE — удалить (204).",
+     "Фильтры — параметры: ?done=true.",
+     "Токен — в заголовке Authorization, не в коде."
+    ],
+    "syntax": "МЕТОД /ресурс/id?параметры",
+    "code": "endpoints = {(\"GET\", \"/tasks\"): \"список\", (\"POST\", \"/tasks\"): \"создать\"}\nprint(endpoints[(\"POST\", \"/tasks\")])",
+    "output": "создать",
+    "remarks": [
+     "Не используйте глаголы в адресах.",
+     "Возвращайте правильные коды статуса."
+    ],
+    "stdin": ""
+   },
+   "tasks": [
+    {
+     "id": "l5_03_t1",
+     "difficulty": "easy",
+     "kind": "predict",
+     "title": "CRUD",
+     "prompt": "Что выведет этот код? Впишите вывод точно (каждая строка вывода — с новой строки).",
+     "starter": "crud = {'POST': 'C', 'GET': 'R', 'PUT': 'U', 'DELETE': 'D'}\nprint(''.join(crud[m] for m in ['GET', 'POST', 'DELETE']))",
+     "hints": [
+      "Сопоставьте методы буквам CRUD."
+     ],
+     "solution": "crud = {'POST': 'C', 'GET': 'R', 'PUT': 'U', 'DELETE': 'D'}\nprint(''.join(crud[m] for m in ['GET', 'POST', 'DELETE']))",
+     "explanation": "GET → R, POST → C, DELETE → D.",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": "RCD",
+       "assert": null,
+       "hidden": false
+      }
+     ],
+     "answer": "RCD"
+    },
+    {
+     "id": "l5_03_t2",
+     "difficulty": "medium",
+     "kind": "write",
+     "title": "Разбор эндпоинта",
+     "prompt": "Напишите функцию `parse_endpoint(path)`, возвращающую кортеж (ресурс, id): `/users/42` → `('users', 42)`, `/users` → `('users', None)`. id — число.",
+     "starter": "",
+     "hints": [
+      "strip(\"/\").split(\"/\")"
+     ],
+     "solution": "def parse_endpoint(path):\n    parts = path.strip(\"/\").split(\"/\")\n    resource = parts[0]\n    item_id = int(parts[1]) if len(parts) > 1 else None\n    return resource, item_id",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert parse_endpoint('/users/42') == ('users', 42)",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert parse_endpoint('/tasks') == ('tasks', None)",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert parse_endpoint('/orders/7/') == ('orders', 7)",
+       "hidden": true
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l5_03_t3",
+     "difficulty": "medium",
+     "kind": "write",
+     "title": "Хранилище задач (CRUD)",
+     "prompt": "Класс `TaskAPI` имитирует REST API в памяти. Метод `handle(method, path, body=None)` возвращает кортеж (код, данные):\n- `POST /tasks` с body `{\"title\": ...}` → (201, задача с новым id, начиная с 1, и `\"done\": False`);\n- `GET /tasks` → (200, список задач);\n- `GET /tasks/ID` → (200, задача) или (404, None);\n- `DELETE /tasks/ID` → (204, None) или (404, None).",
+     "starter": "",
+     "hints": [
+      "Храните задачи в словаре id → задача.",
+      "Разберите путь на части."
+     ],
+     "solution": "class TaskAPI:\n    def __init__(self):\n        self.tasks = {}\n        self.next_id = 1\n    def handle(self, method, path, body=None):\n        parts = path.strip(\"/\").split(\"/\")\n        if parts[0] != \"tasks\":\n            return 404, None\n        if len(parts) == 1:\n            if method == \"GET\":\n                return 200, list(self.tasks.values())\n            if method == \"POST\":\n                task = {\"id\": self.next_id, \"title\": body[\"title\"], \"done\": False}\n                self.tasks[self.next_id] = task\n                self.next_id += 1\n                return 201, task\n            return 405, None\n        tid = int(parts[1])\n        if tid not in self.tasks:\n            return 404, None\n        if method == \"GET\":\n            return 200, self.tasks[tid]\n        if method == \"DELETE\":\n            del self.tasks[tid]\n            return 204, None\n        return 405, None",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "api = TaskAPI()\ncode, t = api.handle('POST', '/tasks', {'title': 'Урок'})\nassert code == 201 and t == {'id': 1, 'title': 'Урок', 'done': False}\napi.handle('POST', '/tasks', {'title': 'Тест'})\ncode, items = api.handle('GET', '/tasks')\nassert code == 200 and len(items) == 2",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "api = TaskAPI()\napi.handle('POST', '/tasks', {'title': 'A'})\nassert api.handle('GET', '/tasks/1')[0] == 200\nassert api.handle('DELETE', '/tasks/1') == (204, None)\nassert api.handle('GET', '/tasks/1') == (404, None)\nassert api.handle('DELETE', '/tasks/9') == (404, None)",
+       "hidden": false
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l5_03_t4",
+     "difficulty": "medium",
+     "kind": "fix",
+     "title": "Глаголы в адресах",
+     "prompt": "Функция `endpoint_for(action, task_id)` возвращает пару (метод, путь) для действий `list`, `create`, `delete`. Сейчас адреса нарушают REST. Исправьте: list → (`GET`, `/tasks`), create → (`POST`, `/tasks`), delete → (`DELETE`, `/tasks/ID`).",
+     "starter": "def endpoint_for(action, task_id=None):\n    if action == \"list\":\n        return (\"GET\", \"/getTasks\")\n    if action == \"create\":\n        return (\"GET\", \"/createTask\")\n    if action == \"delete\":\n        return (\"GET\", f\"/deleteTask?id={task_id}\")",
+     "hints": [
+      "Действие — в методе, ресурс — в пути."
+     ],
+     "solution": "def endpoint_for(action, task_id=None):\n    if action == \"list\":\n        return (\"GET\", \"/tasks\")\n    if action == \"create\":\n        return (\"POST\", \"/tasks\")\n    if action == \"delete\":\n        return (\"DELETE\", f\"/tasks/{task_id}\")",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert endpoint_for('list') == ('GET', '/tasks')\nassert endpoint_for('create') == ('POST', '/tasks')\nassert endpoint_for('delete', 5) == ('DELETE', '/tasks/5')",
+       "hidden": false
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l5_03_t5",
+     "difficulty": "hard",
+     "kind": "practical",
+     "title": "Пагинация",
+     "prompt": "Напишите функцию `paginate(items, page, per_page)`, возвращающую словарь как в настоящем API:\n`{\"page\": page, \"per_page\": per_page, \"total\": N, \"pages\": число_страниц, \"items\": элементы_страницы}`.\nСтраницы нумеруются с 1. Если page вне диапазона — items пустой. pages для пустого списка — 0.",
+     "starter": "",
+     "hints": [
+      "Начало страницы: (page - 1) * per_page.",
+      "Число страниц: math.ceil(total / per_page)."
+     ],
+     "solution": "import math\n\ndef paginate(items, page, per_page):\n    total = len(items)\n    start = (page - 1) * per_page\n    chunk = items[start:start + per_page] if page >= 1 else []\n    return {\"page\": page, \"per_page\": per_page, \"total\": total, \"pages\": math.ceil(total / per_page), \"items\": chunk}",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "r = paginate(list(range(1, 11)), 2, 3)\nassert r == {'page': 2, 'per_page': 3, 'total': 10, 'pages': 4, 'items': [4, 5, 6]}, r",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert paginate(list(range(5)), 3, 2)['items'] == [4]",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert paginate([], 1, 10) == {'page': 1, 'per_page': 10, 'total': 0, 'pages': 0, 'items': []}",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert paginate([1, 2], 5, 2)['items'] == []",
+       "hidden": true
+      }
+     ],
+     "answer": null
+    }
+   ],
+   "quiz": [
+    {
+     "type": "choice",
+     "question": "Какой адрес соответствует REST?",
+     "code": null,
+     "options": [
+      "/getUsers",
+      "/users",
+      "/user_list_all"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "Ресурс — существительное, действие — метод."
+    },
+    {
+     "type": "choice",
+     "question": "Какой код вернуть при успешном создании ресурса?",
+     "code": null,
+     "options": [
+      "200",
+      "201",
+      "204"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "201 Created."
+    },
+    {
+     "type": "choice",
+     "question": "Где передают токен доступа?",
+     "code": null,
+     "options": [
+      "В адресе URL",
+      "В заголовке Authorization",
+      "В имени ресурса"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "Authorization: Bearer <токен>."
+    },
+    {
+     "type": "choice",
+     "question": "Что значит stateless в REST?",
+     "code": null,
+     "options": [
+      "Сервер не хранит данные",
+      "Каждый запрос самодостаточен",
+      "API без базы данных"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "Сервер не помнит состояние клиента между запросами."
+    }
+   ],
+   "sources": [
+    {
+     "title": "GitHub REST API documentation",
+     "url": "https://docs.github.com/en/rest",
+     "license": "© GitHub, документация CC-BY 4.0"
+    },
+    {
+     "title": "MDN: HTTP request methods",
+     "url": "https://developer.mozilla.org/ru/docs/Web/HTTP/Methods",
+     "license": "CC-BY-SA 2.5, Mozilla Contributors"
+    }
+   ]
+  },
+  {
+   "id": "l5_04",
+   "title": "Базы данных и SQLite",
+   "minutes": 20,
+   "summary": "Зачем нужны базы данных, таблицы и модуль sqlite3.",
+   "isProject": false,
+   "theory": "## Зачем нужна база данных\nФайлы JSON удобны для небольших данных. Но когда записей тысячи и нужно быстро искать, фильтровать, связывать таблицы и не терять данные при сбоях — используют **базы данных (БД)**.\n\n## Реляционная БД\nДанные хранятся в **таблицах**: строки — записи, столбцы — поля с типами.\n```\nusers\n| id | name | age |\n|----|------|-----|\n| 1  | Аня  | 20  |\n```\nТаблицы связываются через ключи: `orders.user_id → users.id`.\n\n## SQLite\n**SQLite** — встроенная БД в одном файле, без отдельного сервера. Модуль `sqlite3` есть в стандартной библиотеке. SQLite работает в каждом Android-телефоне — даже это приложение хранит ваш прогресс в SQLite (через библиотеку Room).\n\n## Работа из Python\n```\nimport sqlite3\nconn = sqlite3.connect(\"app.db\")    # или \":memory:\" — БД в памяти\ncur = conn.cursor()\ncur.execute(\"CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY, name TEXT, age INTEGER)\")\ncur.execute(\"INSERT INTO users (name, age) VALUES (?, ?)\", (\"Аня\", 20))\nconn.commit()                        # сохранить изменения\nprint(cur.execute(\"SELECT * FROM users\").fetchall())\nconn.close()\n```\n\n## Параметры запросов — защита от SQL-инъекций\n**Никогда** не вставляйте данные пользователя в SQL через f-строки. Используйте `?`:\n`cur.execute(\"SELECT * FROM users WHERE name = ?\", (name,))`.\n\n## Контекстный менеджер\n`with conn:` автоматически делает commit или rollback при ошибке.\n\n## Частые ошибки новичков\n! Забыть `conn.commit()` — изменения не сохранятся.\n! Склеивать SQL из строк — уязвимость SQL-инъекции.\n! `(name)` вместо `(name,)` — параметры передаются кортежем.",
+   "examples": [
+    {
+     "title": "Таблица в памяти",
+     "code": "import sqlite3\nconn = sqlite3.connect(\":memory:\")\nconn.execute(\"CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT, age INTEGER)\")\nconn.executemany(\"INSERT INTO users (name, age) VALUES (?, ?)\", [(\"Аня\", 20), (\"Ян\", 31)])\nconn.commit()\nfor row in conn.execute(\"SELECT id, name, age FROM users\"):\n    print(row)",
+     "lines": [
+      "Модуль SQLite.",
+      "БД в оперативной памяти.",
+      "Создаём таблицу.",
+      "Вставляем две строки с параметрами.",
+      "Сохраняем.",
+      "Читаем все строки…",
+      "…каждая — кортеж."
+     ],
+     "output": "(1, 'Аня', 20)\n(2, 'Ян', 31)",
+     "why": "INTEGER PRIMARY KEY автоматически нумерует записи. Каждая строка результата — кортеж.",
+     "stdin": ""
+    },
+    {
+     "title": "Безопасный поиск",
+     "code": "import sqlite3\nconn = sqlite3.connect(\":memory:\")\nconn.execute(\"CREATE TABLE users (name TEXT, age INTEGER)\")\nconn.execute(\"INSERT INTO users VALUES ('Аня', 20)\")\nname = \"Аня' OR '1'='1\"\nprint(conn.execute(\"SELECT * FROM users WHERE name = ?\", (name,)).fetchall())",
+     "lines": [
+      "Модуль.",
+      "БД в памяти.",
+      "Таблица.",
+      "Одна запись.",
+      "Злонамеренный ввод.",
+      "Параметр ? передаёт строку целиком как значение."
+     ],
+     "output": "[]",
+     "why": "С параметром ? Python ищет пользователя с буквальным именем «Аня' OR '1'='1» и не находит. Если бы мы склеили строку, условие стало бы всегда истинным.",
+     "stdin": ""
+    }
+   ],
+   "note": {
+    "title": "SQLite и sqlite3",
+    "definition": "SQLite — встроенная реляционная база данных в одном файле; sqlite3 — модуль Python для работы с ней.",
+    "rules": [
+     "conn = sqlite3.connect(\"file.db\").",
+     "conn.execute(SQL, параметры).",
+     "Параметры — через ?, кортежем: (x,).",
+     "conn.commit() — сохранить.",
+     "fetchall(), fetchone() — результаты."
+    ],
+    "syntax": "import sqlite3\nconn = sqlite3.connect(\"app.db\")\nconn.execute(\"INSERT INTO t VALUES (?)\", (x,))\nconn.commit()",
+    "code": "import sqlite3\nc = sqlite3.connect(\":memory:\")\nc.execute(\"CREATE TABLE t (x INTEGER)\")\nc.execute(\"INSERT INTO t VALUES (?)\", (5,))\nprint(c.execute(\"SELECT x * 2 FROM t\").fetchone())",
+    "output": "(10,)",
+    "remarks": [
+     "Никаких f-строк в SQL!",
+     "Без commit изменения потеряются."
+    ],
+    "stdin": ""
+   },
+   "tasks": [
+    {
+     "id": "l5_04_t1",
+     "difficulty": "easy",
+     "kind": "write",
+     "title": "Первая таблица",
+     "prompt": "Создайте в памяти таблицу `books (title TEXT, year INTEGER)`, добавьте две книги: `Python` 1991 и `SQL` 1974 и выведите количество строк в таблице (SELECT COUNT(*)).",
+     "starter": "",
+     "hints": [
+      "fetchone() возвращает кортеж — возьмите [0]."
+     ],
+     "solution": "import sqlite3\nconn = sqlite3.connect(\":memory:\")\nconn.execute(\"CREATE TABLE books (title TEXT, year INTEGER)\")\nconn.executemany(\"INSERT INTO books VALUES (?, ?)\", [(\"Python\", 1991), (\"SQL\", 1974)])\nprint(conn.execute(\"SELECT COUNT(*) FROM books\").fetchone()[0])",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": "2",
+       "assert": null,
+       "hidden": false
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l5_04_t2",
+     "difficulty": "medium",
+     "kind": "fix",
+     "title": "SQL-инъекция",
+     "prompt": "Функция `find_user(conn, name)` склеивает SQL из строки — это уязвимость. Перепишите её с параметром `?`. Функция возвращает список найденных строк.",
+     "starter": "def find_user(conn, name):\n    return conn.execute(f\"SELECT name FROM users WHERE name = '{name}'\").fetchall()",
+     "hints": [
+      "conn.execute(SQL, (name,))",
+      "Кортеж из одного элемента — с запятой."
+     ],
+     "solution": "def find_user(conn, name):\n    return conn.execute(\"SELECT name FROM users WHERE name = ?\", (name,)).fetchall()",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "import sqlite3\nc = sqlite3.connect(':memory:')\nc.execute('CREATE TABLE users (name TEXT)')\nc.executemany('INSERT INTO users VALUES (?)', [('Аня',), ('Ян',)])\nassert find_user(c, 'Аня') == [('Аня',)]\nassert find_user(c, \"x' OR '1'='1\") == [], 'Инъекция не должна сработать'",
+       "hidden": false
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l5_04_t3",
+     "difficulty": "medium",
+     "kind": "write",
+     "title": "Хранилище контактов",
+     "prompt": "Напишите функции:\n- `init(conn)` — создаёт таблицу `contacts (id INTEGER PRIMARY KEY, name TEXT NOT NULL, phone TEXT)`;\n- `add(conn, name, phone)` — добавляет контакт и возвращает его id (`cursor.lastrowid`);\n- `get_phone(conn, name)` — возвращает телефон или None.",
+     "starter": "",
+     "hints": [
+      "cursor.lastrowid — id последней вставленной строки.",
+      "fetchone() вернёт None, если строк нет."
+     ],
+     "solution": "def init(conn):\n    conn.execute(\"CREATE TABLE IF NOT EXISTS contacts (id INTEGER PRIMARY KEY, name TEXT NOT NULL, phone TEXT)\")\n\ndef add(conn, name, phone):\n    cur = conn.execute(\"INSERT INTO contacts (name, phone) VALUES (?, ?)\", (name, phone))\n    conn.commit()\n    return cur.lastrowid\n\ndef get_phone(conn, name):\n    row = conn.execute(\"SELECT phone FROM contacts WHERE name = ?\", (name,)).fetchone()\n    return row[0] if row else None",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "import sqlite3\nc = sqlite3.connect(':memory:')\ninit(c)\nassert add(c, 'Аня', '111') == 1\nassert add(c, 'Ян', '222') == 2\nassert get_phone(c, 'Ян') == '222'\nassert get_phone(c, 'Ли') is None",
+       "hidden": false
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l5_04_t4",
+     "difficulty": "medium",
+     "kind": "predict",
+     "title": "fetchone и fetchall",
+     "prompt": "Что выведет этот код? Впишите вывод точно (каждая строка вывода — с новой строки).",
+     "starter": "import sqlite3\nc = sqlite3.connect(':memory:')\nc.execute('CREATE TABLE t (n INTEGER)')\nc.executemany('INSERT INTO t VALUES (?)', [(3,), (1,), (2,)])\nprint(c.execute('SELECT n FROM t').fetchone())\nprint(len(c.execute('SELECT n FROM t').fetchall()))",
+     "hints": [
+      "fetchone — первая строка, fetchall — все."
+     ],
+     "solution": "import sqlite3\nc = sqlite3.connect(':memory:')\nc.execute('CREATE TABLE t (n INTEGER)')\nc.executemany('INSERT INTO t VALUES (?)', [(3,), (1,), (2,)])\nprint(c.execute('SELECT n FROM t').fetchone())\nprint(len(c.execute('SELECT n FROM t').fetchall()))",
+     "explanation": "Первая вставленная строка — (3,); всего строк 3.",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": "(3,)\n3",
+       "assert": null,
+       "hidden": false
+      }
+     ],
+     "answer": "(3,)\n3"
+    },
+    {
+     "id": "l5_04_t5",
+     "difficulty": "hard",
+     "kind": "practical",
+     "title": "Перевод с транзакцией",
+     "prompt": "Таблица `accounts (name TEXT PRIMARY KEY, balance INTEGER)`. Напишите `transfer(conn, src, dst, amount)`: списать у src и зачислить dst в одной транзакции (`with conn:`). Если у src не хватает денег или кого-то нет — вызвать ValueError, а балансы не должны измениться.",
+     "starter": "",
+     "hints": [
+      "with conn: — commit при успехе, rollback при исключении.",
+      "Проверьте существование обоих счетов и баланс."
+     ],
+     "solution": "def transfer(conn, src, dst, amount):\n    with conn:\n        row = conn.execute(\"SELECT balance FROM accounts WHERE name = ?\", (src,)).fetchone()\n        if row is None or conn.execute(\"SELECT 1 FROM accounts WHERE name = ?\", (dst,)).fetchone() is None:\n            raise ValueError(\"Нет такого счёта\")\n        if row[0] < amount:\n            raise ValueError(\"Недостаточно средств\")\n        conn.execute(\"UPDATE accounts SET balance = balance - ? WHERE name = ?\", (amount, src))\n        conn.execute(\"UPDATE accounts SET balance = balance + ? WHERE name = ?\", (amount, dst))",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "import sqlite3\nc = sqlite3.connect(':memory:')\nc.execute('CREATE TABLE accounts (name TEXT PRIMARY KEY, balance INTEGER)')\nc.executemany('INSERT INTO accounts VALUES (?, ?)', [('a', 100), ('b', 0)])\nc.commit()\ntransfer(c, 'a', 'b', 40)\nassert dict(c.execute('SELECT * FROM accounts')) == {'a': 60, 'b': 40}\nfor args in (('a', 'b', 1000), ('a', 'zzz', 1)):\n    try:\n        transfer(c, *args)\n        assert False\n    except ValueError:\n        pass\nassert dict(c.execute('SELECT * FROM accounts')) == {'a': 60, 'b': 40}",
+       "hidden": false
+      }
+     ],
+     "answer": null
+    }
+   ],
+   "quiz": [
+    {
+     "type": "choice",
+     "question": "Что такое SQLite?",
+     "code": null,
+     "options": [
+      "Облачная БД",
+      "Встроенная БД в одном файле",
+      "Язык программирования"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "SQLite не требует сервера."
+    },
+    {
+     "type": "choice",
+     "question": "Как правильно передать параметр в запрос?",
+     "code": null,
+     "options": [
+      "f\"... WHERE name = '{name}'\"",
+      "\"... WHERE name = ?\", (name,)",
+      "\"... WHERE name = \" + name"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "Только параметры ? защищают от инъекций."
+    },
+    {
+     "type": "choice",
+     "question": "Что произойдёт без conn.commit()?",
+     "code": null,
+     "options": [
+      "Изменения сохранятся",
+      "Изменения не сохранятся в файле",
+      "Ошибка"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "Транзакция не будет зафиксирована."
+    },
+    {
+     "type": "choice",
+     "question": "Что возвращает fetchone(), если строк нет?",
+     "code": null,
+     "options": [
+      "[]",
+      "None",
+      "0"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "fetchone возвращает None."
+    }
+   ],
+   "sources": [
+    {
+     "title": "sqlite3 — DB-API 2.0 interface for SQLite",
+     "url": "https://docs.python.org/3/library/sqlite3.html",
+     "license": "Документация Python © Python Software Foundation, PSF License; примеры кода — Zero-Clause BSD"
+    },
+    {
+     "title": "SQLite: About",
+     "url": "https://www.sqlite.org/about.html",
+     "license": "SQLite — public domain"
+    }
+   ]
+  },
+  {
+   "id": "l5_05",
+   "title": "Язык SQL",
+   "minutes": 25,
+   "summary": "SELECT, WHERE, ORDER BY, GROUP BY, JOIN, UPDATE, DELETE.",
+   "isProject": false,
+   "theory": "## Что такое SQL\n**SQL** — язык запросов к реляционным базам данных. Он декларативный: вы описываете, **что** нужно получить, а БД сама решает, как.\n\n## Создание и изменение данных\n```\nCREATE TABLE products (id INTEGER PRIMARY KEY, name TEXT, price REAL, category TEXT);\nINSERT INTO products (name, price, category) VALUES ('Чай', 120, 'напитки');\nUPDATE products SET price = 150 WHERE name = 'Чай';\nDELETE FROM products WHERE price > 1000;\n```\n! UPDATE и DELETE без WHERE изменят/удалят **все** строки.\n\n## Выборка\n```\nSELECT name, price FROM products\nWHERE category = 'напитки' AND price < 200\nORDER BY price DESC\nLIMIT 5;\n```\n- `WHERE` — фильтр: `=`, `<>`, `<`, `>`, `BETWEEN`, `IN (...)`, `LIKE 'Ч%'`, `IS NULL`.\n- `ORDER BY ... ASC/DESC` — сортировка.\n- `LIMIT` — ограничение количества.\n\n## Агрегация\n`COUNT(*)`, `SUM(x)`, `AVG(x)`, `MIN(x)`, `MAX(x)`.\n```\nSELECT category, COUNT(*), AVG(price) FROM products GROUP BY category HAVING COUNT(*) > 1;\n```\n`GROUP BY` группирует строки, `HAVING` фильтрует группы.\n\n## JOIN — соединение таблиц\n```\nSELECT users.name, orders.total\nFROM orders JOIN users ON orders.user_id = users.id;\n```\n`LEFT JOIN` сохраняет строки левой таблицы, даже если пары нет (поля справа будут NULL).\n\n## Частые ошибки новичков\n! Строки в SQL — в **одинарных** кавычках: `'Аня'`.\n! Путать WHERE (фильтр строк) и HAVING (фильтр групп).\n! Сравнивать с NULL через `=`: правильно `IS NULL`.",
+   "examples": [
+    {
+     "title": "Фильтр, сортировка, агрегация",
+     "code": "import sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"CREATE TABLE p (name TEXT, price INTEGER, cat TEXT)\")\ndb.executemany(\"INSERT INTO p VALUES (?, ?, ?)\", [(\"Чай\", 120, \"напитки\"), (\"Кофе\", 300, \"напитки\"), (\"Хлеб\", 50, \"еда\"), (\"Сыр\", 400, \"еда\")])\nprint(db.execute(\"SELECT name FROM p WHERE price < 200 ORDER BY price\").fetchall())\nprint(db.execute(\"SELECT cat, COUNT(*), SUM(price) FROM p GROUP BY cat ORDER BY cat\").fetchall())",
+     "lines": [
+      "Модуль.",
+      "БД в памяти.",
+      "Таблица товаров.",
+      "Четыре товара.",
+      "Дешевле 200 по возрастанию цены.",
+      "Количество и сумма по категориям."
+     ],
+     "output": "[('Хлеб',), ('Чай',)]\n[('еда', 2, 450), ('напитки', 2, 420)]",
+     "why": "WHERE отобрал два товара, ORDER BY упорядочил их. GROUP BY собрал строки по категориям.",
+     "stdin": ""
+    },
+    {
+     "title": "JOIN двух таблиц",
+     "code": "import sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT)\")\ndb.execute(\"CREATE TABLE orders (user_id INTEGER, total INTEGER)\")\ndb.executemany(\"INSERT INTO users (name) VALUES (?)\", [(\"Аня\",), (\"Ян\",)])\ndb.executemany(\"INSERT INTO orders VALUES (?, ?)\", [(1, 500), (1, 200), (2, 100)])\nq = \"SELECT u.name, SUM(o.total) FROM users u JOIN orders o ON o.user_id = u.id GROUP BY u.name ORDER BY 2 DESC\"\nprint(db.execute(q).fetchall())",
+     "lines": [
+      "Модуль.",
+      "БД.",
+      "Пользователи.",
+      "Заказы со ссылкой на пользователя.",
+      "Два пользователя.",
+      "Три заказа.",
+      "Соединяем, группируем, сортируем по сумме.",
+      "Результат."
+     ],
+     "output": "[('Аня', 700), ('Ян', 100)]",
+     "why": "JOIN связал каждый заказ с пользователем по user_id; u и o — короткие псевдонимы таблиц.",
+     "stdin": ""
+    }
+   ],
+   "note": {
+    "title": "SQL",
+    "definition": "SQL — язык запросов для создания, изменения и выборки данных в реляционных БД.",
+    "rules": [
+     "SELECT поля FROM таблица WHERE условие.",
+     "ORDER BY поле DESC, LIMIT n.",
+     "COUNT, SUM, AVG, MIN, MAX + GROUP BY.",
+     "HAVING — фильтр групп.",
+     "JOIN ... ON — соединение таблиц.",
+     "UPDATE/DELETE — всегда с WHERE!"
+    ],
+    "syntax": "SELECT cat, COUNT(*) FROM p\nWHERE price > 100\nGROUP BY cat\nORDER BY 2 DESC;",
+    "code": "import sqlite3\nd = sqlite3.connect(\":memory:\")\nd.execute(\"CREATE TABLE t (x INTEGER)\")\nd.executemany(\"INSERT INTO t VALUES (?)\", [(1,), (5,), (3,)])\nprint(d.execute(\"SELECT MAX(x), AVG(x) FROM t\").fetchone())",
+    "output": "(5, 3.0)",
+    "remarks": [
+     "Строки — в одинарных кавычках.",
+     "NULL проверяют через IS NULL."
+    ],
+    "stdin": ""
+   },
+   "tasks": [
+    {
+     "id": "l5_05_t1",
+     "difficulty": "easy",
+     "kind": "write",
+     "title": "Отличники",
+     "prompt": "Дана функция-подготовка (уже в коде). Напишите SQL-запрос в переменной `QUERY`, выбирающий имена студентов с баллом не меньше 90, отсортированные по имени.",
+     "starter": "QUERY = \"SELECT ...\"",
+     "hints": [
+      "WHERE score >= 90",
+      "ORDER BY name"
+     ],
+     "solution": "QUERY = \"SELECT name FROM students WHERE score >= 90 ORDER BY name\"",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "import sqlite3\nd = sqlite3.connect(':memory:')\nd.execute('CREATE TABLE students (name TEXT, score INTEGER)')\nd.executemany('INSERT INTO students VALUES (?, ?)', [('Ян', 95), ('Аня', 90), ('Ли', 70)])\nassert d.execute(QUERY).fetchall() == [('Аня',), ('Ян',)], d.execute(QUERY).fetchall()",
+       "hidden": false
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l5_05_t2",
+     "difficulty": "medium",
+     "kind": "write",
+     "title": "Статистика по категориям",
+     "prompt": "Напишите `QUERY`, возвращающий для каждой категории таблицы `products(name, price, category)` пары (категория, средняя цена), только для категорий, где больше одного товара, по алфавиту категорий.",
+     "starter": "QUERY = \"\"",
+     "hints": [
+      "GROUP BY category",
+      "HAVING COUNT(*) > 1"
+     ],
+     "solution": "QUERY = \"SELECT category, AVG(price) FROM products GROUP BY category HAVING COUNT(*) > 1 ORDER BY category\"",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "import sqlite3\nd = sqlite3.connect(':memory:')\nd.execute('CREATE TABLE products (name TEXT, price REAL, category TEXT)')\nd.executemany('INSERT INTO products VALUES (?, ?, ?)', [('a', 10, 'x'), ('b', 20, 'x'), ('c', 5, 'y'), ('d', 1, 'z'), ('e', 3, 'z')])\nassert d.execute(QUERY).fetchall() == [('x', 15.0), ('z', 2.0)], d.execute(QUERY).fetchall()",
+       "hidden": false
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l5_05_t3",
+     "difficulty": "medium",
+     "kind": "fix",
+     "title": "Опасный UPDATE",
+     "prompt": "Запрос должен поднять цену только чаю на 10%, но меняет цены всех товаров. Исправьте `QUERY`.",
+     "starter": "QUERY = \"UPDATE products SET price = price * 1.1\"",
+     "hints": [
+      "UPDATE без WHERE меняет все строки."
+     ],
+     "solution": "QUERY = \"UPDATE products SET price = price * 1.1 WHERE name = 'Чай'\"",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "import sqlite3\nd = sqlite3.connect(':memory:')\nd.execute('CREATE TABLE products (name TEXT, price REAL)')\nd.executemany('INSERT INTO products VALUES (?, ?)', [('Чай', 100), ('Кофе', 200)])\nd.execute(QUERY)\nassert [round(p) for (p,) in d.execute('SELECT price FROM products ORDER BY name DESC')] == [110, 200]",
+       "hidden": false
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l5_05_t4",
+     "difficulty": "hard",
+     "kind": "practical",
+     "title": "Покупатели без заказов",
+     "prompt": "Таблицы `users(id, name)` и `orders(id, user_id, total)`. Напишите `QUERY`, возвращающий имена пользователей, у которых нет ни одного заказа, по алфавиту. Используйте LEFT JOIN и IS NULL.",
+     "starter": "QUERY = \"\"",
+     "hints": [
+      "LEFT JOIN оставляет пользователей без пары; у них o.id будет NULL.",
+      "WHERE o.id IS NULL"
+     ],
+     "solution": "QUERY = \"SELECT u.name FROM users u LEFT JOIN orders o ON o.user_id = u.id WHERE o.id IS NULL ORDER BY u.name\"",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "import sqlite3\nd = sqlite3.connect(':memory:')\nd.execute('CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT)')\nd.execute('CREATE TABLE orders (id INTEGER PRIMARY KEY, user_id INTEGER, total INTEGER)')\nd.executemany('INSERT INTO users (name) VALUES (?)', [('Ян',), ('Аня',), ('Ли',), ('Боб',)])\nd.executemany('INSERT INTO orders (user_id, total) VALUES (?, ?)', [(1, 10), (1, 5), (3, 7)])\nassert d.execute(QUERY).fetchall() == [('Аня',), ('Боб',)], d.execute(QUERY).fetchall()",
+       "hidden": false
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l5_05_t5",
+     "difficulty": "hard",
+     "kind": "practical",
+     "title": "Топ клиентов",
+     "prompt": "Напишите `QUERY` по тем же таблицам: имя и сумма заказов каждого пользователя с заказами, только если сумма больше 100, сортировка по сумме по убыванию, максимум 3 строки.",
+     "starter": "QUERY = \"\"",
+     "hints": [
+      "JOIN + GROUP BY + HAVING + ORDER BY + LIMIT.",
+      "Псевдоним: SUM(o.total) AS s."
+     ],
+     "solution": "QUERY = \"SELECT u.name, SUM(o.total) AS s FROM users u JOIN orders o ON o.user_id = u.id GROUP BY u.id HAVING s > 100 ORDER BY s DESC LIMIT 3\"",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "import sqlite3\nd = sqlite3.connect(':memory:')\nd.execute('CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT)')\nd.execute('CREATE TABLE orders (id INTEGER PRIMARY KEY, user_id INTEGER, total INTEGER)')\nd.executemany('INSERT INTO users (name) VALUES (?)', [('a',), ('b',), ('c',), ('d',), ('e',)])\nd.executemany('INSERT INTO orders (user_id, total) VALUES (?, ?)', [(1, 50), (1, 70), (2, 500), (3, 90), (4, 200), (5, 101)])\nassert d.execute(QUERY).fetchall() == [('b', 500), ('d', 200), ('a', 120)], d.execute(QUERY).fetchall()",
+       "hidden": false
+      }
+     ],
+     "answer": null
+    }
+   ],
+   "quiz": [
+    {
+     "type": "choice",
+     "question": "Какая команда выбирает данные?",
+     "code": null,
+     "options": [
+      "GET",
+      "SELECT",
+      "FETCH"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "SELECT ... FROM ..."
+    },
+    {
+     "type": "choice",
+     "question": "Чем HAVING отличается от WHERE?",
+     "code": null,
+     "options": [
+      "Ничем",
+      "HAVING фильтрует группы после GROUP BY",
+      "HAVING сортирует"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "WHERE — строки, HAVING — группы."
+    },
+    {
+     "type": "choice",
+     "question": "Что сделает DELETE FROM users; без WHERE?",
+     "code": null,
+     "options": [
+      "Ничего",
+      "Удалит всех пользователей",
+      "Удалит таблицу"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "Удалятся все строки."
+    },
+    {
+     "type": "choice",
+     "question": "Как проверить, что значение отсутствует?",
+     "code": null,
+     "options": [
+      "= NULL",
+      "IS NULL",
+      "== None"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "С NULL сравнивают через IS NULL."
+    }
+   ],
+   "sources": [
+    {
+     "title": "SQLite SQL Language Reference",
+     "url": "https://www.sqlite.org/lang.html",
+     "license": "SQLite — public domain"
+    }
+   ]
+  },
+  {
+   "id": "l5_06",
+   "title": "Git и GitHub",
+   "minutes": 25,
+   "summary": "Контроль версий: commit, branch, merge, remote, pull request.",
+   "isProject": false,
+   "theory": "## Зачем нужен Git\n**Git** — система контроля версий. Она хранит историю изменений проекта: можно вернуться к любой версии, понять, кто и зачем изменил строку, работать в команде без «итоговая_версия_точно_последняя2.py».\n\n**GitHub** — сайт для хранения Git-репозиториев в облаке, совместной работы и публикации проектов (портфолио программиста!).\n\n## Основные понятия\n- **Репозиторий** — папка проекта с историей (`.git`).\n- **Коммит** — сохранённый снимок изменений с сообщением.\n- **Ветка** (branch) — независимая линия разработки.\n- **Remote** — удалённая копия (например, на GitHub).\n\n## Базовые команды (в терминале)\n```\ngit init                      # создать репозиторий\ngit status                    # что изменилось\ngit add main.py               # добавить файл в коммит (git add . — все)\ngit commit -m \"Добавил меню\"  # сохранить снимок\ngit log --oneline             # история\ngit diff                      # разница\n```\n\n## Ветки\n```\ngit switch -c feature-login   # создать ветку и перейти\ngit switch main               # вернуться\ngit merge feature-login       # влить изменения\n```\n\n## GitHub\n```\ngit remote add origin https://github.com/user/project.git\ngit push -u origin main       # отправить\ngit pull                      # получить чужие изменения\ngit clone URL                 # скачать проект\n```\n**Pull request** — предложение влить ветку в основную: коллеги просматривают код и оставляют комментарии.\n\n## .gitignore\nФайл со списком того, что **не** нужно хранить в Git: `__pycache__/`, `.venv/`, `.env` (секреты!), `*.log`.\n\n## Хорошие коммиты\nМаленькие и осмысленные, сообщение в повелительном наклонении: «Добавить проверку пароля», а не «изменения».\n\n## Частые ошибки новичков\n! Коммитить пароли и токены. Даже после удаления они остаются в истории.\n! Огромные коммиты «всё за неделю».\n! Забыть `git add` перед commit.",
+   "examples": [
+    {
+     "title": "Типичный рабочий цикл (команды терминала)",
+     "code": "commands = [\n    \"git switch -c add-quiz\",\n    \"git add quiz.py\",\n    'git commit -m \"Добавить викторину\"',\n    \"git push -u origin add-quiz\",\n]\nfor i, c in enumerate(commands, 1):\n    print(i, c)",
+     "lines": [
+      "Список команд…",
+      "…создать ветку…",
+      "…подготовить файл…",
+      "…сохранить снимок…",
+      "…отправить на GitHub.",
+      "Конец списка.",
+      "Выводим по шагам…",
+      "…с номерами."
+     ],
+     "output": "1 git switch -c add-quiz\n2 git add quiz.py\n3 git commit -m \"Добавить викторину\"\n4 git push -u origin add-quiz",
+     "why": "Эти команды выполняются в терминале компьютера, а не в Python. Здесь мы просто выводим шпаргалку. После push на GitHub можно открыть pull request.",
+     "stdin": ""
+    },
+    {
+     "title": "Как .gitignore выбирает файлы",
+     "code": "from fnmatch import fnmatch\npatterns = [\"*.log\", \".env\", \"__pycache__/*\"]\nfiles = [\"main.py\", \"debug.log\", \".env\", \"__pycache__/main.pyc\"]\nfor f in files:\n    ignored = any(fnmatch(f, p) for p in patterns)\n    print(f, \"— игнор\" if ignored else \"— в Git\")",
+     "lines": [
+      "Сопоставление по шаблонам.",
+      "Правила игнорирования.",
+      "Файлы проекта.",
+      "Для каждого файла…",
+      "…подходит ли под шаблон…",
+      "…выводим решение."
+     ],
+     "output": "main.py — в Git\ndebug.log — игнор\n.env — игнор\n__pycache__/main.pyc — игнор",
+     "why": "Git использует похожие шаблоны: * — любые символы. Так .env с секретами не попадёт в репозиторий.",
+     "stdin": ""
+    }
+   ],
+   "note": {
+    "title": "Git и GitHub",
+    "definition": "Git — система контроля версий; GitHub — облачный сервис для Git-репозиториев и совместной работы.",
+    "rules": [
+     "git init, status, add, commit -m.",
+     "git log --oneline, git diff.",
+     "git switch -c ветка, git merge.",
+     "git push, git pull, git clone.",
+     "Pull request — проверка и слияние кода.",
+     ".gitignore — что не хранить."
+    ],
+    "syntax": "git add .\ngit commit -m \"Сообщение\"\ngit push",
+    "code": "print(\"git add . && git commit -m 'Первый коммит'\")",
+    "output": "git add . && git commit -m 'Первый коммит'",
+    "remarks": [
+     "Никогда не коммитьте секреты.",
+     "Маленькие коммиты с понятными сообщениями."
+    ],
+    "stdin": ""
+   },
+   "tasks": [
+    {
+     "id": "l5_06_t1",
+     "difficulty": "easy",
+     "kind": "write",
+     "title": "Порядок команд",
+     "prompt": "Выведите (по одной на строку) команды в правильном порядке для первой публикации проекта: `git init`, `git add .`, `git commit -m \"init\"`, `git remote add origin URL`, `git push -u origin main`.",
+     "starter": "",
+     "hints": [
+      "Сначала репозиторий, потом add, commit, remote и push."
+     ],
+     "solution": "print(\"git init\")\nprint(\"git add .\")\nprint('git commit -m \"init\"')\nprint(\"git remote add origin URL\")\nprint(\"git push -u origin main\")",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": "git init\ngit add .\ngit commit -m \"init\"\ngit remote add origin URL\ngit push -u origin main",
+       "assert": null,
+       "hidden": false
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l5_06_t2",
+     "difficulty": "medium",
+     "kind": "write",
+     "title": "Проверка .gitignore",
+     "prompt": "Напишите функцию `is_ignored(path, patterns)`, возвращающую True, если путь подходит хотя бы под один шаблон (используйте fnmatch). Шаблон, оканчивающийся на `/`, означает папку: под него подходят все пути, начинающиеся с этой папки.",
+     "starter": "",
+     "hints": [
+      "fnmatch(имя, шаблон)",
+      "Для папки проверяйте вхождение 'папка/' в путь."
+     ],
+     "solution": "from fnmatch import fnmatch\n\ndef is_ignored(path, patterns):\n    for p in patterns:\n        if p.endswith('/'):\n            if path.startswith(p) or ('/' + p) in ('/' + path):\n                return True\n        elif fnmatch(path, p) or fnmatch(path.split('/')[-1], p):\n            return True\n    return False",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "pats = ['*.log', '.env', '.venv/', '__pycache__/']\nassert is_ignored('app.log', pats)\nassert is_ignored('.env', pats)\nassert is_ignored('.venv/lib/x.py', pats)\nassert is_ignored('src/__pycache__/a.pyc', pats)\nassert not is_ignored('main.py', pats)\nassert is_ignored('logs/today.log', pats)",
+       "hidden": false
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l5_06_t3",
+     "difficulty": "medium",
+     "kind": "write",
+     "title": "Хорошее сообщение коммита",
+     "prompt": "Напишите функцию `check_commit(msg)`, возвращающую список проблем (пустой, если всё хорошо):\n- `пусто`, если сообщение пустое (после strip);\n- `длинно`, если первая строка длиннее 72 символов;\n- `неинформативно`, если сообщение (без регистра) — одно из: `fix`, `update`, `изменения`, `правки`, `wip`.",
+     "starter": "",
+     "hints": [
+      "Проверяйте условия по порядку и добавляйте проблемы в список."
+     ],
+     "solution": "def check_commit(msg):\n    msg = msg.strip()\n    if not msg:\n        return ['пусто']\n    problems = []\n    first = msg.split('\\n')[0]\n    if len(first) > 72:\n        problems.append('длинно')\n    if msg.lower() in ('fix', 'update', 'изменения', 'правки', 'wip'):\n        problems.append('неинформативно')\n    return problems",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert check_commit('Добавить проверку пароля') == []",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert check_commit('   ') == ['пусто']",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert check_commit('Fix') == ['неинформативно']",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert check_commit('а' * 80) == ['длинно']",
+       "hidden": false
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l5_06_t4",
+     "difficulty": "medium",
+     "kind": "fix",
+     "title": "Секрет в репозитории",
+     "prompt": "Функция `make_gitignore(extra)` должна возвращать текст .gitignore: строки `__pycache__/`, `.venv/`, `.env` и затем элементы extra — каждая на своей строке. Сейчас `.env` забыт, и секреты попадут в Git. Исправьте.",
+     "starter": "def make_gitignore(extra):\n    lines = ['__pycache__/', '.venv/'] + list(extra)\n    return '\\n'.join(lines)",
+     "hints": [
+      "Добавьте .env в базовый список."
+     ],
+     "solution": "def make_gitignore(extra):\n    lines = ['__pycache__/', '.venv/', '.env'] + list(extra)\n    return '\\n'.join(lines)",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "t = make_gitignore(['*.log'])\nassert t.split('\\n') == ['__pycache__/', '.venv/', '.env', '*.log']",
+       "hidden": false
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l5_06_t5",
+     "difficulty": "hard",
+     "kind": "practical",
+     "title": "Мини-история версий",
+     "prompt": "Реализуйте класс `MiniGit`: `commit(content, message)` сохраняет снимок (строку) и возвращает номер коммита (с 1); `log()` — список строк `N: message` от новых к старым; `checkout(n)` — возвращает содержимое коммита n (KeyError для несуществующего); `diff(a, b)` — список строк, которые есть в b, но нет в a, с префиксом `+`, и строк из a, которых нет в b, с префиксом `-` (сначала `-`, потом `+`, в порядке появления).",
+     "starter": "",
+     "hints": [
+      "Храните коммиты списком кортежей (content, message).",
+      "reversed + enumerate для log."
+     ],
+     "solution": "class MiniGit:\n    def __init__(self):\n        self.commits = []\n    def commit(self, content, message):\n        self.commits.append((content, message))\n        return len(self.commits)\n    def log(self):\n        return [f'{i}: {m}' for i, (_, m) in reversed(list(enumerate(self.commits, 1)))]\n    def checkout(self, n):\n        if not 1 <= n <= len(self.commits):\n            raise KeyError(n)\n        return self.commits[n - 1][0]\n    def diff(self, a, b):\n        old = self.checkout(a).split('\\n')\n        new = self.checkout(b).split('\\n')\n        return ['-' + l for l in old if l not in new] + ['+' + l for l in new if l not in old]",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "g = MiniGit()\nassert g.commit('print(1)', 'Первый') == 1\nassert g.commit('print(1)\\nprint(2)', 'Добавить print(2)') == 2\nassert g.log() == ['2: Добавить print(2)', '1: Первый']\nassert g.checkout(1) == 'print(1)'\nassert g.diff(1, 2) == ['+print(2)']",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "g = MiniGit()\ng.commit('a\\nb', 'x'); g.commit('b\\nc', 'y')\nassert g.diff(1, 2) == ['-a', '+c']\ntry:\n    g.checkout(5)\n    assert False\nexcept KeyError:\n    pass",
+       "hidden": false
+      }
+     ],
+     "answer": null
+    }
+   ],
+   "quiz": [
+    {
+     "type": "choice",
+     "question": "Что делает git commit?",
+     "code": null,
+     "options": [
+      "Отправляет код на GitHub",
+      "Сохраняет снимок изменений в истории",
+      "Создаёт ветку"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "commit сохраняет изменения локально."
+    },
+    {
+     "type": "choice",
+     "question": "Какая команда отправляет коммиты на GitHub?",
+     "code": null,
+     "options": [
+      "git pull",
+      "git push",
+      "git send"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "push — отправить, pull — получить."
+    },
+    {
+     "type": "choice",
+     "question": "Зачем .gitignore?",
+     "code": null,
+     "options": [
+      "Удалить файлы",
+      "Исключить файлы из контроля версий",
+      "Скрыть проект"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "Например, .venv и .env."
+    },
+    {
+     "type": "choice",
+     "question": "Что такое pull request?",
+     "code": null,
+     "options": [
+      "Скачивание проекта",
+      "Предложение влить изменения ветки с обсуждением",
+      "Ошибка Git"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "PR — инструмент код-ревью."
+    }
+   ],
+   "sources": [
+    {
+     "title": "Pro Git book (на русском)",
+     "url": "https://git-scm.com/book/ru/v2",
+     "license": "CC BY-NC-SA 3.0, Scott Chacon & Ben Straub"
+    },
+    {
+     "title": "GitHub Docs: Hello World",
+     "url": "https://docs.github.com/en/get-started/start-your-journey/hello-world",
+     "license": "© GitHub, CC-BY 4.0"
+    }
+   ]
+  },
+  {
+   "id": "l5_07",
+   "title": "Виртуальные окружения, pip и установка библиотек",
+   "minutes": 20,
+   "summary": "venv, pip install, requirements.txt, версии пакетов.",
+   "isProject": false,
+   "theory": "## Зачем виртуальное окружение\nРазным проектам нужны разные версии библиотек: одному — Django 4, другому — Django 5. Если ставить всё в систему, проекты будут мешать друг другу. **Виртуальное окружение** (venv) — отдельная папка со своим набором библиотек для каждого проекта.\n\n## Создание и активация\n```\npython -m venv .venv               # создать\n.venv\\Scripts\\activate             # Windows\nsource .venv/bin/activate          # macOS / Linux\ndeactivate                         # выйти\n```\nПосле активации в начале строки терминала появляется `(.venv)`.\n\n## pip — менеджер пакетов\n**PyPI** (pypi.org) — каталог из сотен тысяч библиотек Python.\n```\npip install requests               # установить\npip install \"requests==2.32.3\"     # конкретную версию\npip install --upgrade requests     # обновить\npip uninstall requests             # удалить\npip list                           # что установлено\npip show requests                  # информация о пакете\n```\n\n## requirements.txt\nСписок зависимостей проекта, чтобы другой человек мог повторить окружение:\n```\npip freeze > requirements.txt      # сохранить\npip install -r requirements.txt    # установить всё\n```\nПример содержимого:\n```\nrequests==2.32.3\npython-dotenv>=1.0\n```\n\n## Версии (SemVer)\n`МАЖОР.МИНОР.ПАТЧ`: 2.32.3. Мажорная версия может ломать совместимость, минорная добавляет функции, патч исправляет ошибки.\n\n## Безопасность\nУстанавливайте пакеты только из проверенных источников, проверяйте название (злоумышленники публикуют пакеты с похожими именами: `reqeusts`).\n\n## В этом приложении\nВстроенный Python содержит стандартную библиотеку. Внешние пакеты через pip устанавливаются на компьютере — команды из урока выполняйте там.\n\n## Частые ошибки новичков\n! Ставить пакеты, не активировав окружение, — они попадают в систему.\n! Добавлять папку `.venv` в Git — её добавляют в .gitignore, а в Git кладут requirements.txt.",
+   "examples": [
+    {
+     "title": "Разбор requirements.txt",
+     "code": "text = \"requests==2.32.3\\npython-dotenv>=1.0\\n# комментарий\\nrich\"\nfor line in text.splitlines():\n    line = line.strip()\n    if not line or line.startswith(\"#\"):\n        continue\n    for op in (\"==\", \">=\"):\n        if op in line:\n            name, ver = line.split(op)\n            print(name, op, ver)\n            break\n    else:\n        print(line, \"любая версия\")",
+     "lines": [
+      "Содержимое файла.",
+      "Перебираем строки…",
+      "…убираем пробелы.",
+      "Пустые и комментарии…",
+      "…пропускаем.",
+      "Ищем оператор версии.",
+      "Если нашли…",
+      "…делим на имя и версию.",
+      "Выводим.",
+      "Выходим из внутреннего цикла.",
+      "Если оператора нет…",
+      "…версия не зафиксирована."
+     ],
+     "output": "requests == 2.32.3\npython-dotenv >= 1.0\nrich любая версия",
+     "why": "Так pip читает requirements.txt: имя пакета и ограничение версии.",
+     "stdin": ""
+    },
+    {
+     "title": "Сравнение версий",
+     "code": "def parse(v):\n    return tuple(int(x) for x in v.split(\".\"))\n\nprint(parse(\"2.10.0\") > parse(\"2.9.5\"))\nprint(\"2.10.0\" > \"2.9.5\")",
+     "lines": [
+      "Превращаем строку версии в кортеж чисел.",
+      "Каждая часть — число.",
+      "Сравниваем кортежи: (2, 10, 0) > (2, 9, 5).",
+      "Сравнение строк — посимвольное: '1' < '9'."
+     ],
+     "output": "True\nFalse",
+     "why": "Версии нельзя сравнивать как строки: «2.10» по алфавиту «меньше» «2.9». Кортежи чисел сравниваются правильно.",
+     "stdin": ""
+    }
+   ],
+   "note": {
+    "title": "venv и pip",
+    "definition": "venv — изолированное окружение проекта; pip — установщик пакетов из PyPI.",
+    "rules": [
+     "python -m venv .venv — создать.",
+     "activate / deactivate.",
+     "pip install пакет==версия.",
+     "pip freeze > requirements.txt.",
+     "pip install -r requirements.txt.",
+     ".venv — в .gitignore."
+    ],
+    "syntax": "python -m venv .venv\nsource .venv/bin/activate\npip install -r requirements.txt",
+    "code": "v = \"3.13.0\"\nmajor, minor, patch = map(int, v.split(\".\"))\nprint(major, minor + 1)",
+    "output": "3 14",
+    "remarks": [
+     "Проверяйте названия пакетов.",
+     "Версии сравнивайте как числа."
+    ],
+    "stdin": ""
+   },
+   "tasks": [
+    {
+     "id": "l5_07_t1",
+     "difficulty": "easy",
+     "kind": "write",
+     "title": "Команда установки",
+     "prompt": "Прочитайте имя пакета и версию (две строки) и выведите команду pip для установки именно этой версии: `pip install \"ИМЯ==ВЕРСИЯ\"`.",
+     "starter": "",
+     "hints": [
+      "f-строка с кавычками внутри."
+     ],
+     "solution": "name = input()\nver = input()\nprint(f'pip install \"{name}=={ver}\"')",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "requests\n2.32.3",
+       "expected": "pip install \"requests==2.32.3\"",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "rich\n13.0",
+       "expected": "pip install \"rich==13.0\"",
+       "assert": null,
+       "hidden": true
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l5_07_t2",
+     "difficulty": "medium",
+     "kind": "write",
+     "title": "Сравнение версий",
+     "prompt": "Напишите функцию `compare(a, b)`: возвращает -1, если версия a старше (меньше) b, 0 — если равны, 1 — если a новее. Версии вида `X.Y.Z` (могут иметь разное число частей: `1.2` == `1.2.0`).",
+     "starter": "",
+     "hints": [
+      "Дополните короткую версию нулями.",
+      "(a > b) - (a < b) даёт 1, 0 или -1."
+     ],
+     "solution": "def compare(a, b):\n    pa = [int(x) for x in a.split('.')]\n    pb = [int(x) for x in b.split('.')]\n    n = max(len(pa), len(pb))\n    pa += [0] * (n - len(pa))\n    pb += [0] * (n - len(pb))\n    return (pa > pb) - (pa < pb)",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert compare('2.10.0', '2.9.5') == 1",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert compare('1.0.0', '1.0.1') == -1",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert compare('1.2', '1.2.0') == 0",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert compare('10.0', '9.99.99') == 1",
+       "hidden": true
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l5_07_t3",
+     "difficulty": "medium",
+     "kind": "write",
+     "title": "Разбор requirements",
+     "prompt": "Функция `parse_requirements(text)` возвращает словарь пакет → версия для строк вида `name==ver`; строки с другими операторами или без версии дают значение None; комментарии и пустые строки пропускаются. Имена приводите к нижнему регистру.",
+     "starter": "",
+     "hints": [
+      "Отрежьте комментарий: line.split('#')[0].",
+      "Проверьте '==' в строке."
+     ],
+     "solution": "def parse_requirements(text):\n    res = {}\n    for line in text.splitlines():\n        line = line.split('#')[0].strip()\n        if not line:\n            continue\n        if '==' in line:\n            name, ver = line.split('==', 1)\n            res[name.strip().lower()] = ver.strip()\n        else:\n            for op in ('>=', '<=', '~=', '>', '<'):\n                line = line.split(op)[0]\n            res[line.strip().lower()] = None\n    return res",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "t = 'Requests==2.32.3\\n# c\\n\\nrich>=13\\nflask'\nassert parse_requirements(t) == {'requests': '2.32.3', 'rich': None, 'flask': None}, parse_requirements(t)",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert parse_requirements('numpy==2.1.0  # быстрый\\n') == {'numpy': '2.1.0'}",
+       "hidden": true
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l5_07_t4",
+     "difficulty": "medium",
+     "kind": "fix",
+     "title": "Опечатка в пакете",
+     "prompt": "Функция `suspicious(name, known)` должна возвращать True, если name не входит в known, но отличается от какого-то известного пакета ровно перестановкой двух соседних букв (как `reqeusts`). Сейчас она возвращает True для любого неизвестного имени. Исправьте.",
+     "starter": "def suspicious(name, known):\n    return name not in known",
+     "hints": [
+      "Перебирайте известные пакеты той же длины.",
+      "Меняйте местами соседние буквы i и i+1."
+     ],
+     "solution": "def suspicious(name, known):\n    if name in known:\n        return False\n    for k in known:\n        if len(k) == len(name):\n            for i in range(len(k) - 1):\n                swapped = k[:i] + k[i + 1] + k[i] + k[i + 2:]\n                if swapped == name:\n                    return True\n    return False",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "k = ['requests', 'numpy', 'django']\nassert suspicious('reqeusts', k) is True\nassert suspicious('requests', k) is False\nassert suspicious('flask', k) is False\nassert suspicious('nupmy', k) is True",
+       "hidden": false
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l5_07_t5",
+     "difficulty": "hard",
+     "kind": "practical",
+     "title": "Проверка совместимости",
+     "prompt": "Функция `satisfies(version, spec)` проверяет, подходит ли версия под ограничение. spec — строка из условий через запятую: `>=1.2, <2.0`, `==3.1.4`, `!=1.5`. Поддержите операторы `==, !=, >=, <=, >, <`. Версии сравнивайте как кортежи чисел (с дополнением нулями).",
+     "starter": "",
+     "hints": [
+      "Сначала проверяйте двухсимвольные операторы, потом > и <.",
+      "Все условия должны выполняться."
+     ],
+     "solution": "def _v(s):\n    return [int(x) for x in s.strip().split('.')]\n\ndef _cmp(a, b):\n    a, b = _v(a), _v(b)\n    n = max(len(a), len(b))\n    a += [0] * (n - len(a)); b += [0] * (n - len(b))\n    return (a > b) - (a < b)\n\ndef satisfies(version, spec):\n    ops = {'==': lambda c: c == 0, '!=': lambda c: c != 0, '>=': lambda c: c >= 0, '<=': lambda c: c <= 0, '>': lambda c: c > 0, '<': lambda c: c < 0}\n    for cond in spec.split(','):\n        cond = cond.strip()\n        for op in ('==', '!=', '>=', '<=', '>', '<'):\n            if cond.startswith(op):\n                if not ops[op](_cmp(version, cond[len(op):])):\n                    return False\n                break\n    return True",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert satisfies('1.5.0', '>=1.2, <2.0')",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert not satisfies('2.0', '>=1.2, <2.0')",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert satisfies('3.1.4', '==3.1.4') and not satisfies('3.1.5', '==3.1.4')",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert not satisfies('1.5', '!=1.5.0') and satisfies('1.10', '>1.9')",
+       "hidden": true
+      }
+     ],
+     "answer": null
+    }
+   ],
+   "quiz": [
+    {
+     "type": "choice",
+     "question": "Зачем нужно виртуальное окружение?",
+     "code": null,
+     "options": [
+      "Ускорить Python",
+      "Изолировать библиотеки проекта",
+      "Запускать Python без интернета"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "У каждого проекта — свои версии пакетов."
+    },
+    {
+     "type": "choice",
+     "question": "Какая команда устанавливает зависимости из файла?",
+     "code": null,
+     "options": [
+      "pip install requirements.txt",
+      "pip install -r requirements.txt",
+      "pip freeze"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "-r — читать список из файла."
+    },
+    {
+     "type": "choice",
+     "question": "Нужно ли добавлять папку .venv в Git?",
+     "code": null,
+     "options": [
+      "Да",
+      "Нет, её добавляют в .gitignore"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "В Git хранят requirements.txt."
+    },
+    {
+     "type": "text",
+     "question": "Какая версия новее: 2.9 или 2.10? Впишите.",
+     "code": null,
+     "options": [],
+     "correct": -1,
+     "answer": "2.10",
+     "explanation": "Сравниваются числа: 10 > 9.",
+     "verify": true
+    }
+   ],
+   "sources": [
+    {
+     "title": "Virtual Environments and Packages",
+     "url": "https://docs.python.org/3/tutorial/venv.html",
+     "license": "Документация Python © Python Software Foundation, PSF License; примеры кода — Zero-Clause BSD"
+    },
+    {
+     "title": "pip documentation",
+     "url": "https://pip.pypa.io/en/stable/user_guide/",
+     "license": "MIT License, PyPA"
+    },
+    {
+     "title": "Semantic Versioning",
+     "url": "https://semver.org/lang/ru/",
+     "license": "CC BY 3.0"
+    }
+   ]
+  },
+  {
+   "id": "l5_08",
+   "title": "Работа с внешними API",
+   "minutes": 25,
+   "summary": "Документация API, ключи, лимиты, обработка ответов и ошибок.",
+   "isProject": false,
+   "theory": "## Как начать работу с API\n1. **Прочитать документацию**: адреса, параметры, формат ответа, лимиты, условия использования.\n2. **Получить ключ**, если нужен (регистрация на сайте сервиса).\n3. Сделать тестовый запрос, посмотреть на JSON.\n4. Написать код с обработкой ошибок.\n\n## Ключи и секреты\n- Ключ — как пароль. **Не пишите его в коде** и не публикуйте на GitHub.\n- Храните в переменных окружения: `os.environ.get(\"WEATHER_API_KEY\")`, или в файле `.env` (добавленном в .gitignore).\n- В мобильных приложениях ключ из APK можно извлечь, поэтому платные ключи держат на своём сервере, а приложение обращается к нему.\n\n## Лимиты (rate limits)\nМногие API ограничивают число запросов: GitHub без токена — 60 в час. При превышении — код **429** или **403**. Решения: кэшировать ответы, делать паузы, повторять с увеличивающейся задержкой (exponential backoff).\n\n## Надёжный клиент\n- `timeout` у каждого запроса.\n- Проверка кода статуса.\n- Обработка `URLError`, `HTTPError`, `TimeoutError`, `json.JSONDecodeError`.\n- Проверка наличия полей: `data.get(\"main\", {}).get(\"temp\")`.\n- **Кэш** и **оффлайн-режим**: сохраняйте последний удачный ответ.\n\n## Примеры бесплатных API\n- GitHub REST API — репозитории, пользователи.\n- Open-Meteo — погода без ключа.\n- Frankfurter (ECB) — курсы валют без ключа.\n\n## Частые ошибки новичков\n! Ключ в коде, опубликованный на GitHub.\n! Нет обработки ошибок — приложение падает при пропаже сети.\n! Запрос в цикле без пауз — блокировка по лимиту.",
+   "examples": [
+    {
+     "title": "Ключ из переменной окружения",
+     "code": "import os\nkey = os.environ.get(\"WEATHER_API_KEY\")\nif key is None:\n    print(\"Ключ не задан: укажите переменную окружения WEATHER_API_KEY\")\nelse:\n    print(\"Ключ найден, длина\", len(key))",
+     "lines": [
+      "Модуль os.",
+      "Читаем ключ из окружения (не из кода!).",
+      "Если его нет…",
+      "…понятное сообщение.",
+      "Иначе…",
+      "…никогда не печатаем сам ключ."
+     ],
+     "output": "Ключ не задан: укажите переменную окружения WEATHER_API_KEY",
+     "why": "Код можно публиковать: ключа в нём нет. Сам ключ даже в логах не выводят целиком.",
+     "stdin": ""
+    },
+    {
+     "title": "Кэш ответов с временем жизни",
+     "code": "import time\n\nclass Cache:\n    def __init__(self, ttl):\n        self.ttl = ttl\n        self.data = {}\n    def get(self, key, now):\n        item = self.data.get(key)\n        if item and now - item[1] < self.ttl:\n            return item[0]\n        return None\n    def put(self, key, value, now):\n        self.data[key] = (value, now)\n\nc = Cache(ttl=60)\nc.put(\"/weather?city=Moscow\", {\"t\": -3}, now=1000)\nprint(c.get(\"/weather?city=Moscow\", now=1030), c.get(\"/weather?city=Moscow\", now=1100))",
+     "lines": [
+      "Модуль времени (в реальном коде now = time.time()).",
+      "Класс кэша.",
+      "Конструктор.",
+      "Время жизни записи в секундах.",
+      "Хранилище.",
+      "Чтение по ключу.",
+      "Достаём запись.",
+      "Если есть и не устарела…",
+      "…возвращаем значение.",
+      "Иначе — нет данных.",
+      "Запись.",
+      "Сохраняем значение и время.",
+      "Кэш на минуту.",
+      "Кладём ответ.",
+      "Через 30 с — из кэша, через 100 с — устарел."
+     ],
+     "output": "{'t': -3} None",
+     "why": "Кэш уменьшает число запросов к API и помогает работать без сети.",
+     "stdin": ""
+    }
+   ],
+   "note": {
+    "title": "Внешние API",
+    "definition": "Внешний API — сервис другой компании, к которому программа обращается по HTTP по правилам из документации.",
+    "rules": [
+     "Сначала документация и условия использования.",
+     "Ключи — в переменных окружения, не в коде.",
+     "Лимиты: 429 → пауза и повтор.",
+     "timeout + проверка статуса + обработка ошибок.",
+     "Кэш и оффлайн-режим."
+    ],
+    "syntax": "key = os.environ.get(\"API_KEY\")\ndata.get(\"поле\", значение_по_умолчанию)",
+    "code": "resp = {\"main\": {\"temp\": 21.5}}\nprint(resp.get(\"main\", {}).get(\"temp\"), resp.get(\"wind\", {}).get(\"speed\"))",
+    "output": "21.5 None",
+    "remarks": [
+     "Не публикуйте ключи.",
+     "Не делайте запросы в цикле без пауз."
+    ],
+    "stdin": ""
+   },
+   "tasks": [
+    {
+     "id": "l5_08_t1",
+     "difficulty": "easy",
+     "kind": "write",
+     "title": "Безопасное чтение полей",
+     "prompt": "Функция `temp_of(resp)` принимает словарь ответа погоды и возвращает `resp[\"current\"][\"temperature\"]`, а если каких-то ключей нет — None (без исключений).",
+     "starter": "",
+     "hints": [
+      "Цепочка get с {} по умолчанию."
+     ],
+     "solution": "def temp_of(resp):\n    return resp.get(\"current\", {}).get(\"temperature\")",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert temp_of({'current': {'temperature': -2.5}}) == -2.5",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert temp_of({}) is None",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert temp_of({'current': {}}) is None",
+       "hidden": false
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l5_08_t2",
+     "difficulty": "medium",
+     "kind": "write",
+     "title": "Экспоненциальная задержка",
+     "prompt": "Напишите функцию `backoff_delays(attempts, base=1, cap=30)`, возвращающую список задержек перед повторами: base, base·2, base·4, … но не больше cap.",
+     "starter": "",
+     "hints": [
+      "base * 2 ** i",
+      "min(cap, ...)"
+     ],
+     "solution": "def backoff_delays(attempts, base=1, cap=30):\n    return [min(cap, base * 2 ** i) for i in range(attempts)]",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert backoff_delays(5) == [1, 2, 4, 8, 16]",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert backoff_delays(7) == [1, 2, 4, 8, 16, 30, 30]",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert backoff_delays(3, base=0.5) == [0.5, 1.0, 2.0]",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert backoff_delays(0) == []",
+       "hidden": true
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l5_08_t3",
+     "difficulty": "medium",
+     "kind": "fix",
+     "title": "Ключ в коде",
+     "prompt": "Функция `auth_headers()` содержит ключ прямо в коде. Перепишите её: брать ключ из `os.environ['SERVICE_TOKEN']`, а если переменной нет — вызывать RuntimeError с понятным сообщением. Возвращать `{\"Authorization\": \"Bearer <ключ>\"}`.",
+     "starter": "def auth_headers():\n    return {\"Authorization\": \"Bearer sk_live_123456SECRET\"}",
+     "hints": [
+      "os.environ.get(\"SERVICE_TOKEN\")"
+     ],
+     "solution": "import os\n\ndef auth_headers():\n    token = os.environ.get(\"SERVICE_TOKEN\")\n    if not token:\n        raise RuntimeError(\"Задайте переменную окружения SERVICE_TOKEN\")\n    return {\"Authorization\": f\"Bearer {token}\"}",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "import os\nos.environ['SERVICE_TOKEN'] = 'abc'\nassert auth_headers() == {'Authorization': 'Bearer abc'}",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "import os\nos.environ.pop('SERVICE_TOKEN', None)\ntry:\n    auth_headers()\n    assert False, 'Нужен RuntimeError'\nexcept RuntimeError:\n    pass",
+       "hidden": false
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l5_08_t4",
+     "difficulty": "hard",
+     "kind": "practical",
+     "title": "Клиент с кэшем и оффлайн-режимом",
+     "prompt": "Класс `ApiClient(fetch, ttl)`: fetch(url) — функция запроса (может бросить ConnectionError). Метод `get(url, now)`:\n- если в кэше есть свежий ответ (моложе ttl) — вернуть его, не вызывая fetch;\n- иначе вызвать fetch, сохранить ответ и время, вернуть ответ;\n- если fetch упал с ConnectionError, а в кэше есть хоть какой-то (даже устаревший) ответ — вернуть его; иначе пробросить ошибку.",
+     "starter": "",
+     "hints": [
+      "Кэш: url → (значение, время).",
+      "raise без аргументов пробрасывает текущее исключение."
+     ],
+     "solution": "class ApiClient:\n    def __init__(self, fetch, ttl):\n        self.fetch = fetch\n        self.ttl = ttl\n        self.cache = {}\n    def get(self, url, now):\n        cached = self.cache.get(url)\n        if cached and now - cached[1] < self.ttl:\n            return cached[0]\n        try:\n            value = self.fetch(url)\n        except ConnectionError:\n            if cached:\n                return cached[0]\n            raise\n        self.cache[url] = (value, now)\n        return value",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "calls = []\ndef f(url):\n    calls.append(url)\n    return {'n': len(calls)}\nc = ApiClient(f, ttl=60)\nassert c.get('/a', 0) == {'n': 1}\nassert c.get('/a', 30) == {'n': 1} and len(calls) == 1\nassert c.get('/a', 100) == {'n': 2}",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "state = {'online': True}\ndef f(url):\n    if not state['online']:\n        raise ConnectionError\n    return 'свежие данные'\nc = ApiClient(f, ttl=10)\nc.get('/x', 0)\nstate['online'] = False\nassert c.get('/x', 500) == 'свежие данные'\ntry:\n    c.get('/новый', 500)\n    assert False\nexcept ConnectionError:\n    pass",
+       "hidden": false
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l5_08_t5",
+     "difficulty": "medium",
+     "kind": "write",
+     "title": "Курс валют из ответа",
+     "prompt": "Ответ API курсов: `{\"base\": \"USD\", \"rates\": {\"RUB\": 80.5, \"EUR\": 0.9}}`. Напишите `convert(resp, amount, to)`: сумму в базовой валюте перевести в валюту to (округлить до 2 знаков). Если валюты нет — ValueError.",
+     "starter": "",
+     "hints": [
+      "resp.get(\"rates\", {}).get(to)"
+     ],
+     "solution": "def convert(resp, amount, to):\n    rate = resp.get(\"rates\", {}).get(to)\n    if rate is None:\n        raise ValueError(f\"Нет курса для {to}\")\n    return round(amount * rate, 2)",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "r = {'base': 'USD', 'rates': {'RUB': 80.5, 'EUR': 0.9}}\nassert convert(r, 10, 'RUB') == 805.0\nassert convert(r, 3, 'EUR') == 2.7",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "try:\n    convert({'rates': {}}, 1, 'JPY')\n    assert False\nexcept ValueError:\n    pass",
+       "hidden": false
+      }
+     ],
+     "answer": null
+    }
+   ],
+   "quiz": [
+    {
+     "type": "choice",
+     "question": "Где хранить ключ API?",
+     "code": null,
+     "options": [
+      "В коде программы",
+      "В переменной окружения или .env вне Git",
+      "В имени файла"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "Ключ — секрет."
+    },
+    {
+     "type": "choice",
+     "question": "Что означает код 429?",
+     "code": null,
+     "options": [
+      "Не найдено",
+      "Слишком много запросов",
+      "Успех"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "Превышен лимит запросов."
+    },
+    {
+     "type": "choice",
+     "question": "Зачем кэшировать ответы API?",
+     "code": null,
+     "options": [
+      "Чтобы обойти лицензию",
+      "Меньше запросов и работа без сети",
+      "Это обязательно"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "Кэш экономит лимиты и помогает оффлайн."
+    },
+    {
+     "type": "choice",
+     "question": "Что делать в первую очередь при работе с новым API?",
+     "code": null,
+     "options": [
+      "Писать код",
+      "Читать документацию и условия использования",
+      "Искать ключ в интернете"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "Документация — основа."
+    }
+   ],
+   "sources": [
+    {
+     "title": "Open-Meteo API (без ключа)",
+     "url": "https://open-meteo.com/en/docs",
+     "license": "CC BY 4.0"
+    },
+    {
+     "title": "Frankfurter — курсы валют ЕЦБ",
+     "url": "https://frankfurter.dev/",
+     "license": "Открытый API"
+    },
+    {
+     "title": "GitHub REST API: rate limits",
+     "url": "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api",
+     "license": "© GitHub, CC-BY 4.0"
+    }
+   ]
+  },
+  {
+   "id": "l5_09",
+   "title": "Основы тестирования",
+   "minutes": 25,
+   "summary": "assert, unittest, тестовые случаи, граничные значения.",
+   "isProject": false,
+   "theory": "## Зачем тесты\n**Тест** — код, который проверяет другой код. Тесты ловят ошибки раньше пользователя и позволяют менять программу без страха что-то сломать. Проверка заданий в этом приложении — тоже тесты!\n\n## assert\nПростейшая проверка: если условие ложно — AssertionError.\n```\nassert add(2, 3) == 5, \"2 + 3 должно быть 5\"\n```\n\n## Модуль unittest\n```\nimport unittest\n\nclass TestMath(unittest.TestCase):\n    def test_add(self):\n        self.assertEqual(add(2, 3), 5)\n    def test_negative(self):\n        self.assertEqual(add(-1, -1), -2)\n    def test_type_error(self):\n        with self.assertRaises(TypeError):\n            add(\"a\", 1)\n\nunittest.main()\n```\nМетоды проверки: `assertEqual`, `assertTrue`, `assertFalse`, `assertIn`, `assertIsNone`, `assertRaises`, `assertAlmostEqual` (для float).\n\nНа компьютере популярен **pytest**: тесты — обычные функции `test_...` с assert.\n\n## Что проверять\n- **Обычные случаи**: типичные входные данные.\n- **Граничные значения**: 0, 1, пустой список, максимальное значение, отрицательные числа.\n- **Ошибочный ввод**: функция должна вызывать правильное исключение.\n- **Разные входные данные**: несколько разных примеров, а не один.\n\n## Структура теста: Arrange — Act — Assert\n1. Подготовить данные. 2. Вызвать функцию. 3. Проверить результат.\n\n## TDD\nTest-Driven Development: сначала пишут тест, потом код, который его проходит.\n\n## Частые ошибки новичков\n! Тестировать только «хороший» случай.\n! Сравнивать float через `==`: используйте `assertAlmostEqual` или `round`.\n! Тесты, зависящие друг от друга или от порядка запуска.",
+   "examples": [
+    {
+     "title": "unittest в действии",
+     "code": "import unittest\n\ndef is_even(n):\n    return n % 2 == 0\n\nclass TestEven(unittest.TestCase):\n    def test_even(self):\n        self.assertTrue(is_even(4))\n    def test_odd(self):\n        self.assertFalse(is_even(7))\n    def test_zero_and_negative(self):\n        self.assertTrue(is_even(0))\n        self.assertTrue(is_even(-2))\n\nsuite = unittest.defaultTestLoader.loadTestsFromTestCase(TestEven)\nresult = unittest.TextTestRunner(stream=open(\"test.log\", \"w\"), verbosity=0).run(suite)\nprint(\"Тестов:\", result.testsRun, \"ошибок:\", len(result.failures))",
+     "lines": [
+      "Модуль тестирования.",
+      "Тестируемая функция.",
+      "Чётность.",
+      "Класс тестов.",
+      "Тест обычного случая…",
+      "…ожидаем True.",
+      "Нечётное…",
+      "…ожидаем False.",
+      "Граничные значения…",
+      "…ноль…",
+      "…и отрицательное.",
+      "Собираем тесты класса.",
+      "Запускаем (подробный отчёт пишется в файл).",
+      "Итог."
+     ],
+     "output": "Тестов: 3 ошибок: 0",
+     "why": "Каждый метод test_… — отдельный тест. В обычном проекте пишут просто unittest.main().",
+     "stdin": ""
+    },
+    {
+     "title": "Табличные тесты",
+     "code": "def grade(score):\n    if score >= 90:\n        return 5\n    if score >= 75:\n        return 4\n    if score >= 60:\n        return 3\n    return 2\n\ncases = [(100, 5), (90, 5), (89, 4), (75, 4), (60, 3), (59, 2), (0, 2)]\nfailed = [(s, e, grade(s)) for s, e in cases if grade(s) != e]\nprint(\"Провалено:\", failed)",
+     "lines": [
+      "Функция выставления оценки.",
+      "Порог 90…",
+      "…пять.",
+      "Порог 75…",
+      "…четыре.",
+      "Порог 60…",
+      "…три.",
+      "Иначе два.",
+      "Пары (вход, ожидаемое) — включая границы 90/89, 75, 60/59.",
+      "Собираем провалы.",
+      "Пустой список — все тесты прошли."
+     ],
+     "output": "Провалено: []",
+     "why": "Граничные значения (90 и 89, 60 и 59) ловят самые частые ошибки: > вместо >=.",
+     "stdin": ""
+    }
+   ],
+   "note": {
+    "title": "Тестирование",
+    "definition": "Тест — код, автоматически проверяющий правильность другого кода.",
+    "rules": [
+     "assert условие, \"сообщение\".",
+     "unittest.TestCase, методы test_…",
+     "assertEqual, assertTrue, assertRaises.",
+     "Проверяйте границы: 0, 1, пусто, отрицательные.",
+     "Arrange — Act — Assert."
+    ],
+    "syntax": "class TestX(unittest.TestCase):\n    def test_case(self):\n        self.assertEqual(f(1), 2)",
+    "code": "def double(x):\n    return x * 2\nassert double(0) == 0\nassert double(-3) == -6\nprint(\"все проверки прошли\")",
+    "output": "все проверки прошли",
+    "remarks": [
+     "float — через assertAlmostEqual.",
+     "Тесты должны быть независимыми."
+    ],
+    "stdin": ""
+   },
+   "tasks": [
+    {
+     "id": "l5_09_t1",
+     "difficulty": "easy",
+     "kind": "write",
+     "title": "Напишите тесты",
+     "prompt": "Дана функция `absolute(x)` (уже в коде). Допишите минимум 4 проверки `assert`: положительное, отрицательное, ноль и дробное число. Программа должна вывести `OK` после всех assert.",
+     "starter": "def absolute(x):\n    return x if x >= 0 else -x\n\n# ваши assert\nprint('OK')",
+     "hints": [
+      "assert absolute(-5) == 5"
+     ],
+     "solution": "def absolute(x):\n    return x if x >= 0 else -x\n\nassert absolute(5) == 5\nassert absolute(-5) == 5\nassert absolute(0) == 0\nassert absolute(-2.5) == 2.5\nprint('OK')",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": "OK",
+       "assert": null,
+       "hidden": false
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l5_09_t2",
+     "difficulty": "medium",
+     "kind": "write",
+     "title": "unittest для палиндрома",
+     "prompt": "Напишите функцию `is_palindrome(s)` (без учёта регистра и пробелов) и класс `TestPalindrome(unittest.TestCase)` минимум с тремя тестами. Проверка запустит ваши тесты и функцию.",
+     "starter": "",
+     "hints": [
+      "Класс наследует unittest.TestCase.",
+      "Методы называются test_..."
+     ],
+     "solution": "import unittest\n\ndef is_palindrome(s):\n    t = s.replace(' ', '').lower()\n    return t == t[::-1]\n\nclass TestPalindrome(unittest.TestCase):\n    def test_simple(self):\n        self.assertTrue(is_palindrome('шалаш'))\n    def test_phrase(self):\n        self.assertTrue(is_palindrome('А роза упала на лапу Азора'))\n    def test_not(self):\n        self.assertFalse(is_palindrome('python'))",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "import unittest, io\nsuite = unittest.defaultTestLoader.loadTestsFromTestCase(TestPalindrome)\nassert suite.countTestCases() >= 3, 'Нужно минимум 3 теста'\nr = unittest.TextTestRunner(stream=io.StringIO()).run(suite)\nassert r.wasSuccessful(), 'Ваши тесты не проходят'\nassert is_palindrome('Казак') and is_palindrome('') and not is_palindrome('ab')",
+       "hidden": false
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l5_09_t3",
+     "difficulty": "medium",
+     "kind": "fix",
+     "title": "Тест ловит ошибку",
+     "prompt": "Тест показывает, что функция `count_vowels` неверно считает гласные в словах с заглавными буквами. Исправьте функцию.",
+     "starter": "def count_vowels(s):\n    return sum(1 for ch in s if ch in 'аеёиоуыэюя')\n\nassert count_vowels('Мама') == 2\nassert count_vowels('ОКНО') == 2\nprint('тесты пройдены')",
+     "hints": [
+      "Заглавные гласные не находятся в строке 'аеёиоуыэюя'.",
+      "Приведите строку к нижнему регистру."
+     ],
+     "solution": "def count_vowels(s):\n    return sum(1 for ch in s.lower() if ch in 'аеёиоуыэюя')\n\nassert count_vowels('Мама') == 2\nassert count_vowels('ОКНО') == 2\nprint('тесты пройдены')",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": "тесты пройдены",
+       "assert": null,
+       "hidden": false
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l5_09_t4",
+     "difficulty": "hard",
+     "kind": "practical",
+     "title": "Найди баг тестами",
+     "prompt": "Функция `median(nums)` (дана) содержит ошибку для одного из случаев. Напишите функцию `find_bug()`, которая возвращает список (входные данные), на котором median возвращает неправильный ответ. Подсказка: проверьте списки разной длины и неотсортированные.\nЗатем исправьте median и сохраните исправленную версию под именем `median_fixed`.",
+     "starter": "def median(nums):\n    nums = sorted(nums)\n    n = len(nums)\n    return nums[n // 2]\n\ndef find_bug():\n    return []\n\ndef median_fixed(nums):\n    pass",
+     "hints": [
+      "Для чётного количества медиана — среднее двух центральных.",
+      "Начните с [1, 2, 3, 4]."
+     ],
+     "solution": "def median(nums):\n    nums = sorted(nums)\n    n = len(nums)\n    return nums[n // 2]\n\ndef find_bug():\n    return [1, 2, 3, 4]\n\ndef median_fixed(nums):\n    nums = sorted(nums)\n    n = len(nums)\n    if n % 2:\n        return nums[n // 2]\n    return (nums[n // 2 - 1] + nums[n // 2]) / 2",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "import statistics\nb = find_bug()\nassert median(b) != statistics.median(b), 'На этих данных median работает правильно — ищите дальше'",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "import statistics\nfor data in ([3, 1, 2], [4, 1, 3, 2], [5], [1, 1, 2, 2], [10, -1]):\n    assert median_fixed(data) == statistics.median(data), data",
+       "hidden": false
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l5_09_t5",
+     "difficulty": "easy",
+     "kind": "predict",
+     "title": "Что поймает assert",
+     "prompt": "Что выведет этот код? Впишите вывод точно (каждая строка вывода — с новой строки).",
+     "starter": "def area(w, h):\n    return w * h\n\nchecks = [area(2, 3) == 6, area(0, 5) == 0, area(-1, 2) == 2]\nprint(checks)",
+     "hints": [
+      "Посчитайте каждую площадь."
+     ],
+     "solution": "def area(w, h):\n    return w * h\n\nchecks = [area(2, 3) == 6, area(0, 5) == 0, area(-1, 2) == 2]\nprint(checks)",
+     "explanation": "area(-1, 2) = -2, а не 2 — тест с отрицательным значением нашёл бы проблему с проверкой данных.",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": "[True, True, False]",
+       "assert": null,
+       "hidden": false
+      }
+     ],
+     "answer": "[True, True, False]"
+    }
+   ],
+   "quiz": [
+    {
+     "type": "choice",
+     "question": "Что делает assert, если условие ложно?",
+     "code": null,
+     "options": [
+      "Ничего",
+      "Вызывает AssertionError",
+      "Возвращает False"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "assert прерывает выполнение."
+    },
+    {
+     "type": "choice",
+     "question": "Как называются методы-тесты в unittest?",
+     "code": null,
+     "options": [
+      "check_…",
+      "test_…",
+      "любое имя"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "unittest ищет методы, начинающиеся с test."
+    },
+    {
+     "type": "choice",
+     "question": "Что такое граничные значения?",
+     "code": null,
+     "options": [
+      "Случайные данные",
+      "Значения на краях диапазона: 0, пустой список, порог",
+      "Только большие числа"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "Ошибки чаще всего на границах."
+    },
+    {
+     "type": "choice",
+     "question": "Какой метод проверяет, что вызвано исключение?",
+     "code": null,
+     "options": [
+      "assertEqual",
+      "assertRaises",
+      "assertError"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "with self.assertRaises(TypeError): ..."
+    }
+   ],
+   "sources": [
+    {
+     "title": "unittest — Unit testing framework",
+     "url": "https://docs.python.org/3/library/unittest.html",
+     "license": "Документация Python © Python Software Foundation, PSF License; примеры кода — Zero-Clause BSD"
+    },
+    {
+     "title": "pytest documentation",
+     "url": "https://docs.pytest.org/",
+     "license": "MIT License"
+    }
+   ]
+  },
+  {
+   "id": "l5_10",
+   "title": "Отладка кода",
+   "minutes": 20,
+   "summary": "Поиск ошибок: чтение traceback, print-отладка, logging, pdb.",
+   "isProject": false,
+   "theory": "## Что такое отладка\n**Отладка (debugging)** — поиск и исправление ошибок (багов). Программисты тратят на это больше времени, чем на написание кода, поэтому важно делать это системно.\n\n## Алгоритм отладки\n1. **Воспроизвести** ошибку: найти входные данные, на которых она появляется.\n2. **Прочитать сообщение**: traceback снизу вверх — тип ошибки и строка.\n3. **Сузить место**: где значения перестают быть такими, как вы ожидаете?\n4. **Выдвинуть гипотезу** и проверить её.\n5. **Исправить** и написать тест, чтобы ошибка не вернулась.\n\n## print-отладка\nСамый простой способ — выводить промежуточные значения:\n```\nprint(f\"DEBUG: i={i}, total={total}\")\n```\nf-строка с `=` выводит имя и значение: `print(f\"{total=}\")` → `total=15`.\n\n## logging — «умный print»\n```\nimport logging\nlogging.basicConfig(level=logging.DEBUG)\nlogging.debug(\"подробности\")\nlogging.warning(\"что-то странное\")\n```\nУровни: DEBUG, INFO, WARNING, ERROR, CRITICAL. Отладочные сообщения можно отключить одной настройкой, не удаляя код.\n\n## Отладчик\n`breakpoint()` останавливает программу (на компьютере), и можно пошагово выполнять код и смотреть переменные (pdb, или отладчик в VS Code/PyCharm).\n\n## Метод «резиновой уточки»\nОбъясните код построчно вслух (хоть игрушке). Часто ошибка находится в процессе объяснения.\n\n## Типичные логические ошибки\n- Off-by-one: `range(1, n)` вместо `range(1, n + 1)`.\n- Неправильный отступ: строка внутри цикла вместо после.\n- `=` и `==`, `and` и `or`.\n- Изменение списка во время перебора.\n- Целочисленное деление `//` вместо `/`.\n\n## Частые ошибки новичков\n! Менять код наугад, не понимая причины.\n! Исправлять много мест сразу — потом непонятно, что помогло.",
+   "examples": [
+    {
+     "title": "Отладочный вывод с =",
+     "code": "def average(nums):\n    total = 0\n    for n in nums:\n        total += n\n    print(f\"{total=} {len(nums)=}\")\n    return total / len(nums)\n\nprint(average([2, 4, 9]))",
+     "lines": [
+      "Функция среднего.",
+      "Сумма.",
+      "Перебор.",
+      "Накопление.",
+      "Отладочный вывод: имя и значение.",
+      "Результат.",
+      "Вызов."
+     ],
+     "output": "total=15 len(nums)=3\n5.0",
+     "why": "f\"{x=}\" выводит выражение и его значение — удобно, чтобы быстро проверить гипотезу.",
+     "stdin": ""
+    },
+    {
+     "title": "Поиск off-by-one",
+     "code": "def sum_to(n):\n    return sum(range(1, n))\n\nfor n, expected in [(1, 1), (3, 6), (4, 10)]:\n    got = sum_to(n)\n    mark = \"OK\" if got == expected else \"ОШИБКА\"\n    print(n, expected, got, mark)",
+     "lines": [
+      "Функция с ошибкой.",
+      "range не включает n.",
+      "Проверяем несколько случаев…",
+      "…получаем результат…",
+      "…сравниваем с ожиданием…",
+      "…выводим."
+     ],
+     "output": "1 1 0 ОШИБКА\n3 6 3 ОШИБКА\n4 10 6 ОШИБКА",
+     "why": "Результат всегда меньше ровно на n — значит, последнее число не включается. Исправление: range(1, n + 1).",
+     "stdin": ""
+    }
+   ],
+   "note": {
+    "title": "Отладка",
+    "definition": "Отладка — систематический поиск и исправление ошибок в программе.",
+    "rules": [
+     "Воспроизвести → прочитать traceback → сузить → гипотеза → исправить → тест.",
+     "print(f\"{x=}\") — имя и значение.",
+     "logging.debug/info/warning/error.",
+     "breakpoint() — отладчик.",
+     "Off-by-one, отступы, = и ==."
+    ],
+    "syntax": "import logging\nlogging.basicConfig(level=logging.DEBUG)\nlogging.debug(\"x=%s\", x)",
+    "code": "x = [1, 2, 3]\nprint(f\"{len(x)=}, {x[-1]=}\")",
+    "output": "len(x)=3, x[-1]=3",
+    "remarks": [
+     "Меняйте одно место за раз.",
+     "После исправления — тест."
+    ],
+    "stdin": ""
+   },
+   "tasks": [
+    {
+     "id": "l5_10_t1",
+     "difficulty": "easy",
+     "kind": "fix",
+     "title": "Off-by-one",
+     "prompt": "Функция `squares_up_to(n)` должна возвращать квадраты от 1 до n включительно. Исправьте ошибку.",
+     "starter": "def squares_up_to(n):\n    return [i * i for i in range(1, n)]",
+     "hints": [
+      "range не включает конец."
+     ],
+     "solution": "def squares_up_to(n):\n    return [i * i for i in range(1, n + 1)]",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert squares_up_to(3) == [1, 4, 9]",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert squares_up_to(1) == [1]",
+       "hidden": false
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l5_10_t2",
+     "difficulty": "medium",
+     "kind": "fix",
+     "title": "Ошибка отступа",
+     "prompt": "Функция `count_positive(nums)` должна считать положительные числа, но возвращает результат после первой итерации. Исправьте.",
+     "starter": "def count_positive(nums):\n    count = 0\n    for n in nums:\n        if n > 0:\n            count += 1\n        return count",
+     "hints": [
+      "Где стоит return относительно цикла?"
+     ],
+     "solution": "def count_positive(nums):\n    count = 0\n    for n in nums:\n        if n > 0:\n            count += 1\n    return count",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert count_positive([1, -2, 3, 4]) == 3",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert count_positive([]) == 0",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert count_positive([-1, 5]) == 1",
+       "hidden": false
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l5_10_t3",
+     "difficulty": "medium",
+     "kind": "fix",
+     "title": "Удаление во время перебора",
+     "prompt": "Функция `remove_short(words)` должна удалять из списка слова короче 3 букв и возвращать список, но пропускает некоторые. Исправьте (верните новый список).",
+     "starter": "def remove_short(words):\n    for w in words:\n        if len(w) < 3:\n            words.remove(w)\n    return words",
+     "hints": [
+      "Изменять список во время for нельзя.",
+      "Создайте новый список."
+     ],
+     "solution": "def remove_short(words):\n    return [w for w in words if len(w) >= 3]",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert remove_short(['я', 'ты', 'кот', 'он', 'собака']) == ['кот', 'собака']",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert remove_short(['a', 'b']) == []",
+       "hidden": false
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l5_10_t4",
+     "difficulty": "hard",
+     "kind": "fix",
+     "title": "Три бага",
+     "prompt": "Функция `stats(text)` должна возвращать словарь: `words` — число слов, `longest` — самое длинное слово (первое из самых длинных), `avg` — средняя длина слова, округлённая до 2 знаков. Для пустого текста: `{\"words\": 0, \"longest\": \"\", \"avg\": 0}`. В коде три ошибки — найдите их.",
+     "starter": "def stats(text):\n    words = text.split(\" \")\n    longest = words[0]\n    for w in words:\n        if len(w) >= len(longest):\n            longest = w\n    avg = round(sum(len(w) for w in words) / len(text), 2)\n    return {\"words\": len(words), \"longest\": longest, \"avg\": avg}",
+     "hints": [
+      "Проверьте пустой текст.",
+      "Сравнение >= заменяет первое самое длинное слово.",
+      "Среднее — сумма длин, делённая на количество слов, а не символов."
+     ],
+     "solution": "def stats(text):\n    words = text.split()\n    if not words:\n        return {\"words\": 0, \"longest\": \"\", \"avg\": 0}\n    longest = words[0]\n    for w in words:\n        if len(w) > len(longest):\n            longest = w\n    avg = round(sum(len(w) for w in words) / len(words), 2)\n    return {\"words\": len(words), \"longest\": longest, \"avg\": avg}",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert stats('я учу python') == {'words': 3, 'longest': 'python', 'avg': 3.33}, stats('я учу python')",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert stats('') == {'words': 0, 'longest': '', 'avg': 0}",
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert stats('ab cd') == {'words': 2, 'longest': 'ab', 'avg': 2.0}",
+       "hidden": false
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l5_10_t5",
+     "difficulty": "easy",
+     "kind": "predict",
+     "title": "Отладочный вывод",
+     "prompt": "Что выведет этот код? Впишите вывод точно (каждая строка вывода — с новой строки).",
+     "starter": "x = 7\ny = x // 2\nprint(f'{x=} {y=} {x % 2=}')",
+     "hints": [
+      "f\"{выражение=}\" выводит само выражение и значение."
+     ],
+     "solution": "x = 7\ny = x // 2\nprint(f'{x=} {y=} {x % 2=}')",
+     "explanation": "7 // 2 = 3, 7 % 2 = 1.",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": "x=7 y=3 x % 2=1",
+       "assert": null,
+       "hidden": false
+      }
+     ],
+     "answer": "x=7 y=3 x % 2=1"
+    }
+   ],
+   "quiz": [
+    {
+     "type": "choice",
+     "question": "С чего начинать отладку?",
+     "code": null,
+     "options": [
+      "Переписать код",
+      "Воспроизвести ошибку и прочитать сообщение",
+      "Удалить строку с ошибкой"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "Сначала понять, где и когда возникает ошибка."
+    },
+    {
+     "type": "choice",
+     "question": "Что выведет print(f'{a=}') при a = 5?",
+     "code": null,
+     "options": [
+      "5",
+      "a=5",
+      "{a=}"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "Спецификатор = выводит имя и значение."
+    },
+    {
+     "type": "choice",
+     "question": "Чем logging лучше print для отладки?",
+     "code": null,
+     "options": [
+      "Быстрее",
+      "Уровни сообщений, можно отключить без удаления кода",
+      "Ничем"
+     ],
+     "correct": 1,
+     "answer": null,
+     "explanation": "Уровень DEBUG можно выключить настройкой."
+    },
+    {
+     "type": "choice",
+     "question": "Что такое off-by-one?",
+     "code": null,
+     "options": [
+      "Ошибка на единицу в границах цикла или индекса",
+      "Ошибка памяти",
+      "Синтаксическая ошибка"
+     ],
+     "correct": 0,
+     "answer": null,
+     "explanation": "Например, range(1, n) вместо range(1, n + 1)."
+    }
+   ],
+   "sources": [
+    {
+     "title": "pdb — The Python Debugger",
+     "url": "https://docs.python.org/3/library/pdb.html",
+     "license": "Документация Python © Python Software Foundation, PSF License; примеры кода — Zero-Clause BSD"
+    },
+    {
+     "title": "Logging HOWTO",
+     "url": "https://docs.python.org/3/howto/logging.html",
+     "license": "Документация Python © Python Software Foundation, PSF License; примеры кода — Zero-Clause BSD"
+    }
+   ]
+  }
+ ]
+}
