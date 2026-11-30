@@ -17,6 +17,8 @@ class PythonAcademyApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        // В процессе :python работает только интерпретатор — база, виджеты и фоновые задачи там не нужны.
+        if (isPythonProcess()) return
         container = AppContainer(this)
         container.progress.onChanged = { WidgetUpdater.updateAll(this) }
         Notifications.createChannels(this)
@@ -25,6 +27,15 @@ class PythonAcademyApp : Application() {
             container.progress.maintainStreak()
             WorkScheduler.scheduleAll(this@PythonAcademyApp, container.settings.current())
         }
+    }
+
+    private fun isPythonProcess(): Boolean {
+        val name = if (android.os.Build.VERSION.SDK_INT >= 28) {
+            getProcessName()
+        } else {
+            runCatching { java.io.File("/proc/self/cmdline").readText().trim(Char(0)) }.getOrDefault("")
+        }
+        return name.endsWith(":python")
     }
 }
 

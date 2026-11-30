@@ -6,10 +6,13 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
+import java.io.File
 
 /**
  * Загружает курс из assets/course. Курс поставляется вместе с приложением,
- * поэтому полностью доступен офлайн.
+ * поэтому полностью доступен офлайн. Если загружено обновление курса
+ * (см. [CourseUpdater]) и его версия новее встроенной, используется оно;
+ * при любой ошибке чтения — встроенный курс.
  */
 class ContentRepository(private val context: Context) {
 
@@ -21,13 +24,33 @@ class ContentRepository(private val context: Context) {
         cache ?: withContext(Dispatchers.IO) { load() }.also { cache = it }
     }
 
+    @Volatile var loadedVersion: Int = 0
+        private set
+    @Volatile var fromUpdate: Boolean = false
+        private set
+
     private fun read(name: String): String =
         context.assets.open("course/$name").bufferedReader(Charsets.UTF_8).use { it.readText() }
 
+    fun bundledIndex(): CourseIndex = json.decodeFromString(CourseIndex.serializer(), read("index.json"))
+
     private fun load(): Course {
-        val index = json.decodeFromString(CourseIndex.serializer(), read("index.json"))
-        val levels = index.levels.map { json.decodeFromString(Level.serializer(), read(it.file)) }
-        return Course(levels)
+        val bundled = bundledIndex()
+        val dir = File(context.filesDir, CourseUpdater.DIR)
+        val updated = runCatching {
+            val indexText = File(dir, "index.json").readText()
+            val idx = json.decodeFromString(CourseIndex.serializer(), indexText)
+            if (idx.version <= bundled.version || idx.format > CourseUpdater.SUPPORTED_FORMAT) null
+            else parse(indexText) { File(dir, it).readText() }.also { CourseUpdater.validate(it) } to idx.version
+        }.getOrNull()
+        if (updated != null) {
+            loadedVersion = updated.second
+            fromUpdate = true
+            return updated.first
+        }
+        loadedVersion = bundled.version
+        fromUpdate = false
+        return Course(bundled.levels.map { json.decodeFromString(Level.serializer(), read(it.file)) })
     }
 
     companion object {

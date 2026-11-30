@@ -11,6 +11,10 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
+import com.pythonacademy.app.data.content.ContentRepository
+import com.pythonacademy.app.data.content.CourseUpdateResult
+import com.pythonacademy.app.data.content.CourseUpdater
+import java.io.File
 import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import retrofit2.http.GET
@@ -50,7 +54,12 @@ interface EndOfLifeApi {
     suspend fun python(): List<PythonCycle>
 }
 
-data class SyncReport(val added: Int, val errors: List<String>, val latestPython: String?)
+data class SyncReport(
+    val added: Int,
+    val errors: List<String>,
+    val latestPython: String?,
+    val course: CourseUpdateResult? = null,
+)
 
 /**
  * Синхронизация дополнительных материалов из открытых источников.
@@ -58,7 +67,7 @@ data class SyncReport(val added: Int, val errors: List<String>, val latestPython
  * добавляет актуальный список разделов официальной документации со ссылками
  * на оригинал. Если сеть недоступна, используется сохранённый список и встроенный каталог.
  */
-class SyncRepository(private val db: AppDatabase) {
+class SyncRepository(private val db: AppDatabase, private val content: ContentRepository, filesDir: File) {
     private val json = Json { ignoreUnknownKeys = true }
     private val client = OkHttpClient.Builder()
         .connectTimeout(15, TimeUnit.SECONDS)
@@ -85,7 +94,10 @@ class SyncRepository(private val db: AppDatabase) {
         .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
         .build().create(EndOfLifeApi::class.java)
 
+    private val courseUpdater by lazy { CourseUpdater(filesDir, client) }
+
     fun observe() = db.resources().observeAll()
+    fun observeCoursePending() = db.meta().observe(KEY_COURSE_PENDING)
     fun observeLastSync() = db.meta().observe(KEY_LAST_SYNC)
     fun observeLatestPython() = db.meta().observe(KEY_LATEST_PY)
 
@@ -133,13 +145,19 @@ class SyncRepository(private val db: AppDatabase) {
         } catch (t: Throwable) {
             errors += "endoflife.date: ${t.message ?: t.javaClass.simpleName}"
         }
+        // Новые и исправленные уроки из репозитория приложения.
+        val installed = content.course().let { content.bundledIndex().copy(version = content.loadedVersion) }
+        val course = courseUpdater.check(installed)
+        course.error?.let { errors += "обновление курса: $it" }
+        if (course.downloaded) db.meta().put(MetaEntity(KEY_COURSE_PENDING, course.remoteVersion.toString()))
         if (added > 0 || latest != null) db.meta().put(MetaEntity(KEY_LAST_SYNC, now.toString()))
-        SyncReport(added, errors, latest)
+        SyncReport(added, errors, latest, course)
     }
 
     companion object {
         const val KEY_LAST_SYNC = "sync_last"
         const val KEY_LATEST_PY = "sync_latest_python"
+        const val KEY_COURSE_PENDING = "course_update_pending"
         const val SOURCE_BUILTIN = "builtin"
         const val SOURCE_GITHUB = "github"
         const val DOCS_LICENSE = "© Python Software Foundation. Документация Python, лицензия PSF. Открывается оригинал на docs.python.org"

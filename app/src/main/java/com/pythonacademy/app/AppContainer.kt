@@ -56,6 +56,6 @@ class AppContainer(context: Context) {
 
     val progress = ProgressRepository(db, content, clock)
     val daily = DailyRepository(db, content, progress)
-    val sync = SyncRepository(db)
+    val sync = SyncRepository(db, content, app.filesDir)
     val backup = BackupManager(app, db, settings)
 }

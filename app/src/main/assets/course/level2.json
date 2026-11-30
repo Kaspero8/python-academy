@@ -240,6 +240,29 @@
       }
      ],
      "answer": null
+    },
+    {
+     "id": "l2_01_t7",
+     "difficulty": "easy",
+     "kind": "complete",
+     "title": "Список покупок",
+     "prompt": "Допишите код: создайте список из трёх покупок `хлеб`, `молоко`, `сыр` и выведите его длину и первый элемент.\n\nЗамените каждый `___` на нужный код. Остальные строки менять не нужно.",
+     "starter": "items = ___\nprint(len(items))\nprint(items[___])",
+     "hints": [
+      "Список записывается в квадратных скобках через запятую.",
+      "Индексы начинаются с 0."
+     ],
+     "solution": "items = [\"хлеб\", \"молоко\", \"сыр\"]\nprint(len(items))\nprint(items[0])",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": "3\nхлеб",
+       "assert": null,
+       "hidden": false
+      }
+     ],
+     "answer": null
     }
    ],
    "quiz": [
@@ -516,6 +539,29 @@
        "expected": "1 2\n2 3\n2",
        "assert": null,
        "hidden": true
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l2_02_t6",
+     "difficulty": "medium",
+     "kind": "complete",
+     "title": "Срезы строки",
+     "prompt": "Допишите срезы для строки `Python Academy`: первая строка вывода — `Python`, вторая — `Academy`, третья — строка задом наперёд.\n\nЗамените каждый `___` на нужный код. Остальные строки менять не нужно.",
+     "starter": "s = \"Python Academy\"\nprint(s[___])\nprint(s[___])\nprint(s[___])",
+     "hints": [
+      "s[:6] — первые 6 символов.",
+      "Шаг -1 проходит строку с конца: s[::-1]."
+     ],
+     "solution": "s = \"Python Academy\"\nprint(s[:6])\nprint(s[7:])\nprint(s[::-1])",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": "Python\nAcademy\nymedacA nohtyP",
+       "assert": null,
+       "hidden": false
       }
      ],
      "answer": null
@@ -835,6 +881,35 @@
       {
        "stdin": "+ a\n-\n-\n+ b\nконец",
        "expected": "a\nпусто\nb",
+       "assert": null,
+       "hidden": true
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l2_03_t7",
+     "difficulty": "medium",
+     "kind": "complete",
+     "title": "Сортировка оценок",
+     "prompt": "Программа читает строку оценок через пробел. Допишите методы: добавьте в конец оценку 5, отсортируйте список по возрастанию и выведите его.\n\nЗамените каждый `___` на нужный код. Остальные строки менять не нужно.",
+     "starter": "marks = [int(x) for x in input().split()]\nmarks.___(5)\nmarks.___()\nprint(marks)",
+     "hints": [
+      "Добавить в конец — append().",
+      "Отсортировать на месте — sort()."
+     ],
+     "solution": "marks = [int(x) for x in input().split()]\nmarks.append(5)\nmarks.sort()\nprint(marks)",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "4 3 5",
+       "expected": "[3, 4, 5, 5]",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "2",
+       "expected": "[2, 5]",
        "assert": null,
        "hidden": true
       }
@@ -1183,6 +1258,41 @@
       }
      ],
      "answer": null
+    },
+    {
+     "id": "l2_04_t7",
+     "difficulty": "medium",
+     "kind": "complete",
+     "title": "Аккуратное имя",
+     "prompt": "Пользователь вводит имя с лишними пробелами и в любом регистре, например `  иВАН  `. Допишите методы строк, чтобы вывелось `Иван`.\n\nЗамените каждый `___` на нужный код. Остальные строки менять не нужно.",
+     "starter": "name = input()\nprint(name.___().___())",
+     "hints": [
+      "strip() убирает пробелы по краям.",
+      "capitalize() делает первую букву заглавной, остальные — строчными."
+     ],
+     "solution": "name = input()\nprint(name.strip().capitalize())",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "иВАН  ",
+       "expected": "Иван",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "мария",
+       "expected": "Мария",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "ОЛЕГ",
+       "expected": "Олег",
+       "assert": null,
+       "hidden": true
+      }
+     ],
+     "answer": null
     }
    ],
    "quiz": [
@@ -1442,6 +1552,28 @@
        "expected": "b",
        "assert": null,
        "hidden": true
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l2_05_t6",
+     "difficulty": "easy",
+     "kind": "complete",
+     "title": "Распаковка кортежа",
+     "prompt": "Функция вернула координаты в кортеже. Допишите распаковку, чтобы вывелось `x = 3, y = 7`.\n\nЗамените каждый `___` на нужный код. Остальные строки менять не нужно.",
+     "starter": "point = (3, 7)\n___ = point\nprint(f\"x = {x}, y = {y}\")",
+     "hints": [
+      "Слева от = можно перечислить несколько имён через запятую."
+     ],
+     "solution": "point = (3, 7)\nx, y = point\nprint(f\"x = {x}, y = {y}\")",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": "x = 3, y = 7",
+       "assert": null,
+       "hidden": false
       }
      ],
      "answer": null
@@ -1721,6 +1853,29 @@
       }
      ],
      "answer": null
+    },
+    {
+     "id": "l2_06_t6",
+     "difficulty": "medium",
+     "kind": "complete",
+     "title": "Общие друзья",
+     "prompt": "Даны два множества друзей. Допишите операции: выведите отсортированный список общих друзей и количество всех разных людей.\n\nЗамените каждый `___` на нужный код. Остальные строки менять не нужно.",
+     "starter": "a = {\"Аня\", \"Борис\", \"Вика\"}\nb = {\"Вика\", \"Гена\", \"Аня\"}\nprint(sorted(a ___ b))\nprint(len(a ___ b))",
+     "hints": [
+      "Пересечение множеств — &.",
+      "Объединение — |."
+     ],
+     "solution": "a = {\"Аня\", \"Борис\", \"Вика\"}\nb = {\"Вика\", \"Гена\", \"Аня\"}\nprint(sorted(a & b))\nprint(len(a | b))",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": "['Аня', 'Вика']\n4",
+       "assert": null,
+       "hidden": false
+      }
+     ],
+     "answer": null
     }
    ],
    "quiz": [
@@ -1989,6 +2144,41 @@
       {
        "stdin": "a 4\nb 4\nконец",
        "expected": "a 4.00",
+       "assert": null,
+       "hidden": true
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l2_07_t6",
+     "difficulty": "medium",
+     "kind": "complete",
+     "title": "Телефонная книга",
+     "prompt": "Допишите код: добавьте в словарь номер для `Вика` и выведите номер человека, имя которого ввели. Если имени нет, выводится `не найден`.\n\nЗамените каждый `___` на нужный код. Остальные строки менять не нужно.",
+     "starter": "book = {\"Аня\": \"111\", \"Борис\": \"222\"}\nbook[___] = \"333\"\nname = input()\nprint(book.___(name, \"не найден\"))",
+     "hints": [
+      "Новый ключ добавляется через квадратные скобки.",
+      "get(ключ, запасное_значение) не падает, если ключа нет."
+     ],
+     "solution": "book = {\"Аня\": \"111\", \"Борис\": \"222\"}\nbook[\"Вика\"] = \"333\"\nname = input()\nprint(book.get(name, \"не найден\"))",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "Вика",
+       "expected": "333",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "Аня",
+       "expected": "111",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "Гена",
+       "expected": "не найден",
        "assert": null,
        "hidden": true
       }
@@ -2291,6 +2481,35 @@
       }
      ],
      "answer": null
+    },
+    {
+     "id": "l2_08_t7",
+     "difficulty": "medium",
+     "kind": "complete",
+     "title": "Частота слов",
+     "prompt": "Допишите подсчёт: программа читает строку и выводит, сколько раз встретилось каждое слово, в порядке первого появления.\n\nЗамените каждый `___` на нужный код. Остальные строки менять не нужно.",
+     "starter": "counts = {}\nfor w in input().split():\n    counts[w] = counts.___(w, 0) + 1\nfor w, n in counts.___():\n    print(w, n)",
+     "hints": [
+      "get(w, 0) вернёт 0 для нового слова.",
+      "Пары ключ–значение перебирает items()."
+     ],
+     "solution": "counts = {}\nfor w in input().split():\n    counts[w] = counts.get(w, 0) + 1\nfor w, n in counts.items():\n    print(w, n)",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "кот пёс кот",
+       "expected": "кот 2\nпёс 1",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "a b a b a",
+       "expected": "a 3\nb 2",
+       "assert": null,
+       "hidden": true
+      }
+     ],
+     "answer": null
     }
    ],
    "quiz": [
@@ -2543,6 +2762,29 @@
        "expected": "a: 1 товаров, сумма 1\nx (1)",
        "assert": null,
        "hidden": true
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l2_09_t6",
+     "difficulty": "hard",
+     "kind": "complete",
+     "title": "Средний балл класса",
+     "prompt": "Оценки учеников хранятся в словаре списков. Допишите код, чтобы вывести средний балл каждого ученика с одним знаком после запятой.\n\nЗамените каждый `___` на нужный код. Остальные строки менять не нужно.",
+     "starter": "grades = {\"Аня\": [5, 4, 5], \"Борис\": [3, 4], \"Вика\": [5]}\nfor name, marks in grades.___():\n    avg = ___(marks) / len(marks)\n    print(f\"{name}: {avg:.1f}\")",
+     "hints": [
+      "Перебираем пары имя–список через items().",
+      "Сумму элементов списка считает sum()."
+     ],
+     "solution": "grades = {\"Аня\": [5, 4, 5], \"Борис\": [3, 4], \"Вика\": [5]}\nfor name, marks in grades.items():\n    avg = sum(marks) / len(marks)\n    print(f\"{name}: {avg:.1f}\")",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": "Аня: 4.7\nБорис: 3.5\nВика: 5.0",
+       "assert": null,
+       "hidden": false
       }
      ],
      "answer": null

@@ -141,3 +141,25 @@ data class ResourceEntity(
     val license: String,
     val fetchedAt: Long,
 )
+
+/**
+ * Элемент интервального повторения: вопрос теста с ошибкой или задача,
+ * решённая с подсказкой решения. Возвращается через 1, 3 и 7 дней.
+ */
+@Serializable
+@Entity(tableName = "review_items", indices = [Index("dueDay")])
+data class ReviewItemEntity(
+    /** "quiz:<lessonId>:<номер вопроса>" или "task:<taskId>". */
+    @PrimaryKey val key: String,
+    /** "quiz" или "task". */
+    val kind: String,
+    val lessonId: String,
+    /** Для задачи — id задачи, для вопроса — номер вопроса в тесте урока. */
+    val ref: String,
+    /** 0 — повтор через 1 день, 1 — через 3 дня, 2 — через 7 дней. */
+    val stage: Int = 0,
+    val dueDay: Long,
+    val createdAt: Long,
+    val lastReviewedDay: Long? = null,
+    val done: Boolean = false,
+)

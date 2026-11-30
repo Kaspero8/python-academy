@@ -11,3 +11,5 @@ __pycache__/
 *.apk
 *.keystore
 *.jks
+keystore.properties
+signing/

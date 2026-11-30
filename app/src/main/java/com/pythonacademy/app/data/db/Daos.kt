@@ -127,3 +127,15 @@ interface ResourceDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun insertAll(items: List<ResourceEntity>)
     @Query("DELETE FROM resources WHERE sourceName = :source") suspend fun deleteSource(source: String)
 }
+
+@Dao
+interface ReviewDao {
+    @Query("SELECT * FROM review_items WHERE done = 0 AND dueDay <= :day ORDER BY dueDay, createdAt") fun observeDue(day: Long): Flow<List<ReviewItemEntity>>
+    @Query("SELECT * FROM review_items WHERE done = 0 AND dueDay <= :day ORDER BY dueDay, createdAt") suspend fun due(day: Long): List<ReviewItemEntity>
+    @Query("SELECT COUNT(*) FROM review_items WHERE done = 0") fun observeActiveCount(): Flow<Int>
+    @Query("SELECT * FROM review_items WHERE `key` = :key") suspend fun get(key: String): ReviewItemEntity?
+    @Upsert suspend fun upsert(e: ReviewItemEntity)
+    @Query("SELECT * FROM review_items") suspend fun all(): List<ReviewItemEntity>
+    @Query("DELETE FROM review_items") suspend fun clear()
+    @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun insertAll(items: List<ReviewItemEntity>)
+}

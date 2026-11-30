@@ -12,6 +12,7 @@ import com.pythonacademy.app.data.db.LessonProgressEntity
 import com.pythonacademy.app.data.db.MetaEntity
 import com.pythonacademy.app.data.db.NoteProgressEntity
 import com.pythonacademy.app.data.db.QuizResultEntity
+import com.pythonacademy.app.data.db.ReviewItemEntity
 import com.pythonacademy.app.data.db.SavedProgramEntity
 import com.pythonacademy.app.data.db.TaskProgressEntity
 import com.pythonacademy.app.data.settings.SettingsRepository
@@ -24,7 +25,7 @@ import kotlinx.serialization.json.Json
 @Serializable
 data class Backup(
     val format: String = "python-academy-backup",
-    val version: Int = 1,
+    val version: Int = 2,
     val createdAt: Long,
     val settings: UserSettings,
     val lessons: List<LessonProgressEntity>,
@@ -37,6 +38,8 @@ data class Backup(
     val programs: List<SavedProgramEntity>,
     val daily: List<DailyEntity>,
     val meta: List<MetaEntity>,
+    /** С версии 2 (приложение 1.1.0). В старых копиях отсутствует. */
+    val reviews: List<ReviewItemEntity> = emptyList(),
 )
 
 /** Резервная копия прогресса в JSON-файл (через системный выбор файла — без разрешений на хранилище). */
@@ -52,6 +55,7 @@ class BackupManager(private val context: Context, private val db: AppDatabase, p
             achievements = db.achievements().all(), programs = db.programs().all(), daily = db.daily().all(),
             // Доверенное время не переносим: оно привязано к конкретному устройству.
             meta = db.meta().all().filter { !it.key.startsWith("clock_") },
+            reviews = db.reviews().all(),
         )
         json.encodeToString(Backup.serializer(), b)
     }
@@ -85,6 +89,7 @@ class BackupManager(private val context: Context, private val db: AppDatabase, p
             db.achievements().clear(); db.achievements().insertAll(b.achievements)
             db.programs().clear(); db.programs().insertAll(b.programs)
             db.daily().clear(); db.daily().insertAll(b.daily)
+            db.reviews().clear(); db.reviews().insertAll(b.reviews)
             val clock = db.meta().all().filter { it.key.startsWith("clock_") }
             db.meta().clear(); db.meta().insertAll(b.meta.filter { !it.key.startsWith("clock_") } + clock)
         }

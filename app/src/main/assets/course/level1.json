@@ -188,6 +188,29 @@
       }
      ],
      "answer": null
+    },
+    {
+     "id": "l1_01_t7",
+     "difficulty": "easy",
+     "kind": "complete",
+     "title": "Алгоритм по шагам",
+     "prompt": "Программа — это шаги, которые выполняются по порядку. Допишите третий шаг, чтобы вывелись строки `Шаг 1: взять чашку`, `Шаг 2: налить чай`, `Шаг 3: выпить чай`.\n\nЗамените каждый `___` на нужный код. Остальные строки менять не нужно.",
+     "starter": "print(\"Шаг 1: взять чашку\")\nprint(\"Шаг 2: налить чай\")\n___",
+     "hints": [
+      "Третий шаг — ещё один print.",
+      "print(\"Шаг 3: выпить чай\")"
+     ],
+     "solution": "print(\"Шаг 1: взять чашку\")\nprint(\"Шаг 2: налить чай\")\nprint(\"Шаг 3: выпить чай\")",
+     "explanation": "Команды выполняются сверху вниз, поэтому третья строка выводится последней.",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": "Шаг 1: взять чашку\nШаг 2: налить чай\nШаг 3: выпить чай",
+       "assert": null,
+       "hidden": false
+      }
+     ],
+     "answer": null
     }
    ],
    "quiz": [
@@ -405,6 +428,29 @@
       {
        "stdin": "",
        "expected": "==========\nЦель: Backend\nМинут в день: 30\n==========",
+       "assert": null,
+       "hidden": false
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l1_02_t6",
+     "difficulty": "easy",
+     "kind": "complete",
+     "title": "Версия Python",
+     "prompt": "Модуль `sys` знает версию интерпретатора. Допишите код, чтобы программа вывела `Python 3` (первое число версии).\n\nЗамените каждый `___` на нужный код. Остальные строки менять не нужно.",
+     "starter": "import sys\nprint(\"Python\", sys.version_info.___)",
+     "hints": [
+      "У version_info есть поля major, minor, micro.",
+      "Первое число версии — major."
+     ],
+     "solution": "import sys\nprint(\"Python\", sys.version_info.major)",
+     "explanation": "sys.version_info.major — главный номер версии: для Python 3.13 это 3.",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": "Python 3",
        "assert": null,
        "hidden": false
       }
@@ -634,6 +680,28 @@
       {
        "stdin": "",
        "expected": "1) python --version\n2) python hello.py\n3) exit()",
+       "assert": null,
+       "hidden": false
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l1_03_t6",
+     "difficulty": "easy",
+     "kind": "complete",
+     "title": "Комментарий и запуск",
+     "prompt": "Строка, начинающаяся с `#`, — комментарий: Python её пропускает. Допишите код так, чтобы первая строка стала комментарием, а программа вывела только `Работает!`.\n\nЗамените каждый `___` на нужный код. Остальные строки менять не нужно.",
+     "starter": "___ Эта строка — пояснение для человека\nprint(\"Работает!\")",
+     "hints": [
+      "Комментарий начинается с символа решётки."
+     ],
+     "solution": "# Эта строка — пояснение для человека\nprint(\"Работает!\")",
+     "explanation": "После # до конца строки идёт комментарий, интерпретатор его не выполняет.",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": "Работает!",
        "assert": null,
        "hidden": false
       }
@@ -1182,6 +1250,35 @@
       {
        "stdin": "Ян\n0",
        "expected": "Ян, через 10 лет тебе будет 10",
+       "assert": null,
+       "hidden": true
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l1_05_t6",
+     "difficulty": "easy",
+     "kind": "complete",
+     "title": "Приветствие по имени",
+     "prompt": "Допишите программу: она спрашивает имя через input() и здоровается: `Привет, Аня!`.\n\nЗамените каждый `___` на нужный код. Остальные строки менять не нужно.",
+     "starter": "name = ___\nprint(\"Привет, \" + name + \"!\")",
+     "hints": [
+      "Строку с клавиатуры читает input().",
+      "name = input()"
+     ],
+     "solution": "name = input()\nprint(\"Привет, \" + name + \"!\")",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "Аня",
+       "expected": "Привет, Аня!",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "Борис",
+       "expected": "Привет, Борис!",
        "assert": null,
        "hidden": true
       }
@@ -1757,6 +1854,29 @@
       }
      ],
      "answer": null
+    },
+    {
+     "id": "l1_07_t7",
+     "difficulty": "easy",
+     "kind": "complete",
+     "title": "Узнай тип",
+     "prompt": "Допишите код, чтобы программа вывела типы значений: `<class 'int'>`, `<class 'float'>`, `<class 'str'>`, `<class 'bool'>`.\n\nЗамените каждый `___` на нужный код. Остальные строки менять не нужно.",
+     "starter": "print(___(42))\nprint(type(3.14))\nprint(type(___))\nprint(type(True))",
+     "hints": [
+      "Тип значения возвращает функция type().",
+      "Во втором пропуске нужна любая строка в кавычках."
+     ],
+     "solution": "print(type(42))\nprint(type(3.14))\nprint(type(\"текст\"))\nprint(type(True))",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": "<class 'int'>\n<class 'float'>\n<class 'str'>\n<class 'bool'>",
+       "assert": null,
+       "hidden": false
+      }
+     ],
+     "answer": null
     }
    ],
    "quiz": [
@@ -2058,6 +2178,35 @@
       {
        "stdin": "36.6",
        "expected": "36.6°C = 97.9°F",
+       "assert": null,
+       "hidden": true
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l1_08_t7",
+     "difficulty": "medium",
+     "kind": "complete",
+     "title": "Сумма двух чисел",
+     "prompt": "input() всегда возвращает строку. Допишите преобразование, чтобы программа сложила два введённых целых числа.\n\nЗамените каждый `___` на нужный код. Остальные строки менять не нужно.",
+     "starter": "a = ___(input())\nb = ___(input())\nprint(a + b)",
+     "hints": [
+      "Без преобразования '2' + '3' даст '23'.",
+      "Строку в целое число превращает int()."
+     ],
+     "solution": "a = int(input())\nb = int(input())\nprint(a + b)",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "2\n3",
+       "expected": "5",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "10\n-4",
+       "expected": "6",
        "assert": null,
        "hidden": true
       }
@@ -2399,6 +2548,40 @@
       }
      ],
      "answer": null
+    },
+    {
+     "id": "l1_09_t7",
+     "difficulty": "medium",
+     "kind": "complete",
+     "title": "Часы и минуты",
+     "prompt": "Пользователь вводит количество минут. Допишите операции, чтобы вывелось, сколько это полных часов и сколько минут осталось: для 135 — `2 ч 15 мин`.\n\nЗамените каждый `___` на нужный код. Остальные строки менять не нужно.",
+     "starter": "m = int(input())\nprint(m ___ 60, \"ч\", m ___ 60, \"мин\")",
+     "hints": [
+      "// — целочисленное деление, % — остаток от деления."
+     ],
+     "solution": "m = int(input())\nprint(m // 60, \"ч\", m % 60, \"мин\")",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "135",
+       "expected": "2 ч 15 мин",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "59",
+       "expected": "0 ч 59 мин",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "600",
+       "expected": "10 ч 0 мин",
+       "assert": null,
+       "hidden": true
+      }
+     ],
+     "answer": null
     }
    ],
    "quiz": [
@@ -2673,6 +2856,41 @@
       {
        "stdin": "-2\n0",
        "expected": "a чётное: True\na > b: False\nравны: False",
+       "assert": null,
+       "hidden": true
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l1_10_t6",
+     "difficulty": "easy",
+     "kind": "complete",
+     "title": "Совершеннолетие",
+     "prompt": "Допишите сравнение: программа выводит `True`, если введённый возраст не меньше 18, иначе `False`.\n\nЗамените каждый `___` на нужный код. Остальные строки менять не нужно.",
+     "starter": "age = int(input())\nprint(age ___ 18)",
+     "hints": [
+      "«Не меньше» — значит больше или равно.",
+      "Оператор >="
+     ],
+     "solution": "age = int(input())\nprint(age >= 18)",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "18",
+       "expected": "True",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "17",
+       "expected": "False",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "40",
+       "expected": "True",
        "assert": null,
        "hidden": true
       }
@@ -2977,6 +3195,47 @@
       {
        "stdin": "2100",
        "expected": "False",
+       "assert": null,
+       "hidden": true
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l1_11_t6",
+     "difficulty": "medium",
+     "kind": "complete",
+     "title": "Рабочее время",
+     "prompt": "Магазин открыт с 9 до 21 часа (21 уже закрыто). Допишите условие, чтобы программа выводила `True`, если в введённый час магазин открыт.\n\nЗамените каждый `___` на нужный код. Остальные строки менять не нужно.",
+     "starter": "h = int(input())\nprint(h >= 9 ___ h ___ 21)",
+     "hints": [
+      "Оба условия должны выполняться одновременно — нужен and.",
+      "Час 21 уже не подходит: строгое сравнение <."
+     ],
+     "solution": "h = int(input())\nprint(h >= 9 and h < 21)",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "9",
+       "expected": "True",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "21",
+       "expected": "False",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "8",
+       "expected": "False",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "15",
+       "expected": "True",
        "assert": null,
        "hidden": true
       }
@@ -3343,6 +3602,47 @@
       }
      ],
      "answer": null
+    },
+    {
+     "id": "l1_12_t7",
+     "difficulty": "medium",
+     "kind": "complete",
+     "title": "Оценка за тест",
+     "prompt": "Допишите ветки: 90 и выше — `Отлично`, от 70 до 89 — `Хорошо`, ниже 70 — `Нужно повторить`.\n\nЗамените каждый `___` на нужный код. Остальные строки менять не нужно.",
+     "starter": "score = int(input())\nif score >= 90:\n    print(\"Отлично\")\n___ score >= 70:\n    print(\"Хорошо\")\n___:\n    print(\"Нужно повторить\")",
+     "hints": [
+      "Второе условие проверяется через elif.",
+      "Ветка «во всех остальных случаях» — else."
+     ],
+     "solution": "score = int(input())\nif score >= 90:\n    print(\"Отлично\")\nelif score >= 70:\n    print(\"Хорошо\")\nelse:\n    print(\"Нужно повторить\")",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "95",
+       "expected": "Отлично",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "70",
+       "expected": "Хорошо",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "69",
+       "expected": "Нужно повторить",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "90",
+       "expected": "Отлично",
+       "assert": null,
+       "hidden": true
+      }
+     ],
+     "answer": null
     }
    ],
    "quiz": [
@@ -3654,6 +3954,29 @@
        "expected": "2550\n33",
        "assert": null,
        "hidden": true
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l1_13_t7",
+     "difficulty": "easy",
+     "kind": "complete",
+     "title": "Таблица умножения на 7",
+     "prompt": "Допишите цикл, чтобы вывелись строки от `7 x 1 = 7` до `7 x 10 = 70`.\n\nЗамените каждый `___` на нужный код. Остальные строки менять не нужно.",
+     "starter": "for i in range(___, ___):\n    print(\"7 x\", i, \"=\", 7 * i)",
+     "hints": [
+      "range(a, b) не включает b.",
+      "Чтобы дойти до 10, вторая граница — 11."
+     ],
+     "solution": "for i in range(1, 11):\n    print(\"7 x\", i, \"=\", 7 * i)",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": "7 x 1 = 7\n7 x 2 = 14\n7 x 3 = 21\n7 x 4 = 28\n7 x 5 = 35\n7 x 6 = 42\n7 x 7 = 49\n7 x 8 = 56\n7 x 9 = 63\n7 x 10 = 70",
+       "assert": null,
+       "hidden": false
       }
      ],
      "answer": null
@@ -3992,6 +4315,35 @@
       }
      ],
      "answer": null
+    },
+    {
+     "id": "l1_14_t7",
+     "difficulty": "medium",
+     "kind": "complete",
+     "title": "Обратный отсчёт",
+     "prompt": "Допишите цикл while: программа выводит числа от введённого n до 1, а затем `Старт!`.\n\nЗамените каждый `___` на нужный код. Остальные строки менять не нужно.",
+     "starter": "n = int(input())\nwhile ___:\n    print(n)\n    ___\nprint(\"Старт!\")",
+     "hints": [
+      "Цикл идёт, пока n больше нуля.",
+      "Не забудьте уменьшать n, иначе цикл станет бесконечным."
+     ],
+     "solution": "n = int(input())\nwhile n > 0:\n    print(n)\n    n -= 1\nprint(\"Старт!\")",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "3",
+       "expected": "3\n2\n1\nСтарт!",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "1",
+       "expected": "1\nСтарт!",
+       "assert": null,
+       "hidden": true
+      }
+     ],
+     "answer": null
     }
    ],
    "quiz": [
@@ -4319,6 +4671,40 @@
       {
        "stdin": "1\n100\n41\n43\n42",
        "expected": "Больше\nМеньше\nБольше\nМеньше\nУгадал за 5 попыток",
+       "assert": null,
+       "hidden": true
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l1_15_t7",
+     "difficulty": "medium",
+     "kind": "complete",
+     "title": "Первое отрицательное",
+     "prompt": "Программа читает 5 чисел и должна вывести первое отрицательное, после чего сразу остановиться. Если отрицательных нет, выводится `нет`. Допишите пропуски.\n\nЗамените каждый `___` на нужный код. Остальные строки менять не нужно.",
+     "starter": "found = False\nfor _ in range(5):\n    x = int(input())\n    if x < 0:\n        print(x)\n        found = True\n        ___\nif not found:\n    print(\"нет\")",
+     "hints": [
+      "Досрочно выйти из цикла помогает break."
+     ],
+     "solution": "found = False\nfor _ in range(5):\n    x = int(input())\n    if x < 0:\n        print(x)\n        found = True\n        break\nif not found:\n    print(\"нет\")",
+     "explanation": "break прекращает цикл, поэтому остальные числа не читаются и -7 не выводится.",
+     "tests": [
+      {
+       "stdin": "4\n-2\n-7\n1\n0",
+       "expected": "-2",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "1\n2\n3\n4\n5",
+       "expected": "нет",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "-1\n2\n3\n4\n5",
+       "expected": "-1",
        "assert": null,
        "hidden": true
       }

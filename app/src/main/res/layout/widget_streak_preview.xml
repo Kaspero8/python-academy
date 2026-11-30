@@ -1,9 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="match_parent"
-    android:orientation="vertical" android:gravity="center" android:background="@drawable/widget_bg">
+    android:orientation="vertical" android:gravity="center" android:padding="14dp"
+    android:background="@drawable/widget_bg">
+    <ImageView android:layout_width="46dp" android:layout_height="46dp"
+        android:src="@drawable/emoji_fire" android:contentDescription="@null" />
     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-        android:text="🔥 7" android:textSize="30sp" android:textStyle="bold" android:textColor="#FF7A1A" />
+        android:text="7" android:textSize="30sp" android:textStyle="bold" android:textColor="#FF6B1A" />
     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-        android:text="ДНЕЙ ПОДРЯД" android:textStyle="bold" android:textSize="11sp" />
+        android:text="дней подряд" android:textSize="11sp" android:textColor="#8E8E93" />
 </LinearLayout>

@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -7,6 +9,17 @@ plugins {
     alias(libs.plugins.chaquopy)
 }
 
+// Ключ подписи релизов. Берётся из keystore.properties в корне проекта (файл не в git)
+// или из переменных окружения CI: PA_KEYSTORE_FILE, PA_KEYSTORE_PASSWORD, PA_KEY_ALIAS, PA_KEY_PASSWORD.
+// Обновления устанавливаются поверх только при подписи тем же ключом — храните его надёжно.
+val keystoreProps = Properties().apply {
+    val f = rootProject.file("keystore.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
+}
+fun signingValue(prop: String, env: String): String? =
+    keystoreProps.getProperty(prop)?.takeIf { it.isNotBlank() } ?: System.getenv(env)?.takeIf { it.isNotBlank() }
+val releaseStore: File? = signingValue("storeFile", "PA_KEYSTORE_FILE")?.let { rootProject.file(it) }?.takeIf { it.exists() }
+
 android {
     namespace = "com.pythonacademy.app"
     compileSdk = 36
@@ -15,19 +28,34 @@ android {
         applicationId = "com.pythonacademy.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.1.0"
         ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    signingConfigs {
+        if (releaseStore != null) {
+            create("release") {
+                storeFile = releaseStore
+                storePassword = signingValue("storePassword", "PA_KEYSTORE_PASSWORD")
+                keyAlias = signingValue("keyAlias", "PA_KEY_ALIAS")
+                keyPassword = signingValue("keyPassword", "PA_KEY_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            // Подписываем release debug-ключом, чтобы APK можно было сразу установить.
-            // Для публикации замените на собственный keystore (см. README).
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = if (releaseStore != null) {
+                signingConfigs.getByName("release")
+            } else {
+                // Без ключа (например, в форке) собираем с debug-ключом, чтобы сборка не падала.
+                logger.warn("Python Academy: ключ подписи не найден, release подписывается debug-ключом")
+                signingConfigs.getByName("debug")
+            }
         }
     }
     compileOptions {
@@ -39,6 +67,9 @@ android {
         buildConfig = true
     }
     testOptions { unitTests.isIncludeAndroidResources = true }
+    // Схемы базы данных для теста миграций (MigrationTest, Robolectric читает assets debug-сборки).
+    // В release они не попадают.
+    sourceSets.getByName("debug").assets.srcDir("$projectDir/schemas")
 }
 
 kotlin {
@@ -83,4 +114,8 @@ dependencies {
     testImplementation(libs.robolectric)
     testImplementation(libs.androidx.test.core)
     testImplementation(libs.androidx.room.testing)
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation(libs.androidx.compose.ui.test.junit4)
+    testImplementation(libs.androidx.glance.appwidget.testing)
+    debugImplementation(libs.androidx.compose.ui.test.manifest)
 }

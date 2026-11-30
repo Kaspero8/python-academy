@@ -1,5 +1,6 @@
 package com.pythonacademy.app.work
 
+import com.pythonacademy.app.R
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -94,12 +95,12 @@ class ReminderWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
             val st = sum.streak
             if (!st.todayDone) {
                 val (title, text) = when (st.status) {
-                    StreakStatus.AT_RISK -> "🔥 Серия ${st.current} ${StreakCalculator.daysWord(st.current)} под угрозой" to
+                    StreakStatus.AT_RISK -> "Серия ${st.current} ${StreakCalculator.daysWord(st.current)} под угрозой" to
                         "Решите одну задачу или пройдите урок, чтобы сохранить серию. Сегодня по плану: ${s.minutesPerDay} мин."
                     StreakStatus.BROKEN -> "Начнём новую серию?" to "Серия прервалась, но рекорд ${st.longest} ${StreakCalculator.daysWord(st.longest)} остаётся. Одна задача — и серия снова идёт."
-                    else -> "Время для Python 🐍" to "Продолжите урок «${sum.currentLesson.title}». Это займёт ${s.minutesPerDay} минут."
+                    else -> "Время для Python" to "Продолжите урок «${sum.currentLesson.title}». Это займёт ${s.minutesPerDay} минут."
                 }
-                Notifications.showReminder(applicationContext, title, text)
+                Notifications.showReminder(applicationContext, title, text, if (st.status == StreakStatus.AT_RISK) R.drawable.emoji_fire else R.drawable.emoji_snake)
             }
         }
         WorkScheduler.scheduleReminder(applicationContext, s)

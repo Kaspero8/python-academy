@@ -15,7 +15,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
+import com.pythonacademy.app.ui.components.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -46,6 +46,8 @@ import com.pythonacademy.app.ui.screens.ProfileScreen
 import com.pythonacademy.app.ui.screens.QuizResultScreen
 import com.pythonacademy.app.ui.screens.QuizScreen
 import com.pythonacademy.app.ui.screens.ResourcesScreen
+import com.pythonacademy.app.ui.screens.ReviewScreen
+import com.pythonacademy.app.ui.screens.SearchScreen
 import com.pythonacademy.app.ui.screens.SettingsScreen
 import com.pythonacademy.app.ui.screens.StatsScreen
 import com.pythonacademy.app.ui.screens.StreakScreen
@@ -68,6 +70,8 @@ object Routes {
     const val STREAK = "streak"
     const val SETTINGS = "settings"
     const val RESOURCES = "resources"
+    const val REVIEW = "review"
+    const val SEARCH = "search"
     fun lesson(id: String) = "lesson/$id"
     fun theory(id: String) = "theory/$id"
     fun note(id: String) = "note/$id"
@@ -126,7 +130,12 @@ fun AppRoot(vm: AppViewModel, deepLinks: Flow<DeepLink>) {
         // Клавиатура не перекрывает кнопки «Запустить» и «Проверить».
         contentWindowInsets = androidx.compose.material3.ScaffoldDefaults.contentWindowInsets
             .union(androidx.compose.foundation.layout.WindowInsets.ime),
-        snackbarHost = { SnackbarHost(snackbar) },
+        snackbarHost = {
+            SnackbarHost(snackbar) { data ->
+                // Своя плашка, чтобы эмодзи наград рисовались картинками Fluent 3D.
+                androidx.compose.material3.Snackbar(shape = androidx.compose.material3.MaterialTheme.shapes.medium) { Text(data.visuals.message) }
+            }
+        },
         bottomBar = {
             if (tabs.any { it.route == route }) {
                 NavigationBar {
@@ -166,6 +175,8 @@ fun AppRoot(vm: AppViewModel, deepLinks: Flow<DeepLink>) {
             composable(Routes.STREAK) { StreakScreen(vm, nav) }
             composable(Routes.SETTINGS) { SettingsScreen(vm, nav) }
             composable(Routes.RESOURCES) { ResourcesScreen(vm, nav) }
+            composable(Routes.REVIEW) { ReviewScreen(vm, nav) }
+            composable(Routes.SEARCH) { SearchScreen(vm, nav) }
             composable("lesson/{id}", listOf(navArgument("id") { type = NavType.StringType })) {
                 LessonScreen(vm, nav, it.arguments!!.getString("id")!!)
             }

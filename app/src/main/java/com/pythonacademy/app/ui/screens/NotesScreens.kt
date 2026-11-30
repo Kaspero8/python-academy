@@ -20,7 +20,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
+import com.pythonacademy.app.ui.components.Text
+import com.pythonacademy.app.ui.components.NotePrinter
+import androidx.compose.material.icons.filled.Print
+import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -117,6 +120,7 @@ fun NoteScreen(vm: AppViewModel, nav: NavHostController, lessonId: String) {
     val status = progress?.status ?: 0
     val scope = rememberCoroutineScope()
     val fmt = SimpleDateFormat("d MMMM yyyy, HH:mm", Locale("ru"))
+    val context = androidx.compose.ui.platform.LocalContext.current
     var elapsed by rememberSaveable { mutableLongStateOf(0L) }
     LaunchedEffect(status) {
         while (status == 1) {
@@ -126,7 +130,11 @@ fun NoteScreen(vm: AppViewModel, nav: NavHostController, lessonId: String) {
         }
     }
 
-    Scaffold(contentWindowInsets = androidx.compose.foundation.layout.WindowInsets(0, 0, 0, 0), topBar = { BackTopBar("Конспект", { nav.popBackStack() }) }) { pad ->
+    Scaffold(contentWindowInsets = androidx.compose.foundation.layout.WindowInsets(0, 0, 0, 0), topBar = {
+        BackTopBar("Конспект", { nav.popBackStack() }) {
+            IconButton(onClick = { NotePrinter.print(context, lesson) }) { Icon(Icons.Default.Print, "Печать или PDF") }
+        }
+    }) { pad ->
         ScrollColumn(Modifier.padding(pad)) {
             Text("Уровень ${lesson.levelId} • урок «${lesson.title}»", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
             // Конспект оформлен как страница тетради: заголовок, определение, правила, синтаксис, код, вывод, замечания.

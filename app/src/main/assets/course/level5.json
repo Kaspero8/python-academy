@@ -198,6 +198,29 @@
       }
      ],
      "answer": null
+    },
+    {
+     "id": "l5_01_t6",
+     "difficulty": "easy",
+     "kind": "complete",
+     "title": "Из JSON в Python",
+     "prompt": "Допишите функции модуля json: разберите строку ответа сервера и обратно превратите словарь в JSON.\n\nЗамените каждый `___` на нужный код. Остальные строки менять не нужно.",
+     "starter": "import json\ntext = '{\"name\": \"Аня\", \"age\": 20}'\ndata = json.___(text)\nprint(data[\"name\"], data[\"age\"] + 1)\nprint(json.___({\"ok\": True}))",
+     "hints": [
+      "Строку JSON разбирает json.loads().",
+      "В строку JSON превращает json.dumps()."
+     ],
+     "solution": "import json\ntext = '{\"name\": \"Аня\", \"age\": 20}'\ndata = json.loads(text)\nprint(data[\"name\"], data[\"age\"] + 1)\nprint(json.dumps({\"ok\": True}))",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": "Аня 21\n{\"ok\": true}",
+       "assert": null,
+       "hidden": false
+      }
+     ],
+     "answer": null
     }
    ],
    "quiz": [
@@ -497,6 +520,29 @@
       }
      ],
      "answer": null
+    },
+    {
+     "id": "l5_02_t6",
+     "difficulty": "medium",
+     "kind": "complete",
+     "title": "Адрес запроса",
+     "prompt": "Перед HTTP-запросом параметры добавляют в адрес. Допишите код, чтобы получить `https://api.example.com/search?q=python&page=2`.\n\nЗамените каждый `___` на нужный код. Остальные строки менять не нужно.",
+     "starter": "from urllib.parse import ___\nparams = {\"q\": \"python\", \"page\": 2}\nurl = \"https://api.example.com/search\" + ___ + urlencode(params)\nprint(url)",
+     "hints": [
+      "Параметры в строку вида a=1&b=2 превращает urlencode.",
+      "Параметры отделяются от адреса знаком ?."
+     ],
+     "solution": "from urllib.parse import urlencode\nparams = {\"q\": \"python\", \"page\": 2}\nurl = \"https://api.example.com/search\" + \"?\" + urlencode(params)\nprint(url)",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": "https://api.example.com/search?q=python&page=2",
+       "assert": null,
+       "hidden": false
+      }
+     ],
+     "answer": null
     }
    ],
    "quiz": [
@@ -786,6 +832,35 @@
       }
      ],
      "answer": null
+    },
+    {
+     "id": "l5_03_t6",
+     "difficulty": "medium",
+     "kind": "complete",
+     "title": "Ответ REST API",
+     "prompt": "Сервер вернул код ответа и JSON. Допишите проверку: код 200 означает успех — выводим названия задач, иначе `Ошибка: <код>`.\n\nЗамените каждый `___` на нужный код. Остальные строки менять не нужно.",
+     "starter": "import json\nstatus = int(input())\nbody = '[{\"id\": 1, \"title\": \"Купить хлеб\"}, {\"id\": 2, \"title\": \"Учить Python\"}]'\nif status ___ 200:\n    for item in json.loads(body):\n        print(item[___])\nelse:\n    print(\"Ошибка:\", status)",
+     "hints": [
+      "Сравнение на равенство — ==.",
+      "Название лежит по ключу \"title\"."
+     ],
+     "solution": "import json\nstatus = int(input())\nbody = '[{\"id\": 1, \"title\": \"Купить хлеб\"}, {\"id\": 2, \"title\": \"Учить Python\"}]'\nif status == 200:\n    for item in json.loads(body):\n        print(item[\"title\"])\nelse:\n    print(\"Ошибка:\", status)",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "200",
+       "expected": "Купить хлеб\nУчить Python",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "404",
+       "expected": "Ошибка: 404",
+       "assert": null,
+       "hidden": false
+      }
+     ],
+     "answer": null
     }
    ],
    "quiz": [
@@ -1023,6 +1098,29 @@
        "stdin": "",
        "expected": null,
        "assert": "import sqlite3\nc = sqlite3.connect(':memory:')\nc.execute('CREATE TABLE accounts (name TEXT PRIMARY KEY, balance INTEGER)')\nc.executemany('INSERT INTO accounts VALUES (?, ?)', [('a', 100), ('b', 0)])\nc.commit()\ntransfer(c, 'a', 'b', 40)\nassert dict(c.execute('SELECT * FROM accounts')) == {'a': 60, 'b': 40}\nfor args in (('a', 'b', 1000), ('a', 'zzz', 1)):\n    try:\n        transfer(c, *args)\n        assert False\n    except ValueError:\n        pass\nassert dict(c.execute('SELECT * FROM accounts')) == {'a': 60, 'b': 40}",
+       "hidden": false
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l5_04_t6",
+     "difficulty": "medium",
+     "kind": "complete",
+     "title": "Таблица в SQLite",
+     "prompt": "Допишите SQL-команды: создайте таблицу, добавьте запись и прочитайте её. База создаётся в памяти.\n\nЗамените каждый `___` на нужный код. Остальные строки менять не нужно.",
+     "starter": "import sqlite3\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"___ TABLE users (name TEXT, age INTEGER)\")\ncon.execute(\"INSERT INTO users VALUES (?, ?)\", (\"Аня\", 20))\nfor row in con.execute(\"___ name, age FROM users\"):\n    print(row)",
+     "hints": [
+      "Таблица создаётся командой CREATE TABLE.",
+      "Данные читает SELECT."
+     ],
+     "solution": "import sqlite3\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE users (name TEXT, age INTEGER)\")\ncon.execute(\"INSERT INTO users VALUES (?, ?)\", (\"Аня\", 20))\nfor row in con.execute(\"SELECT name, age FROM users\"):\n    print(row)",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": "('Аня', 20)",
+       "assert": null,
        "hidden": false
       }
      ],
@@ -1267,6 +1365,29 @@
        "stdin": "",
        "expected": null,
        "assert": "import sqlite3\nd = sqlite3.connect(':memory:')\nd.execute('CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT)')\nd.execute('CREATE TABLE orders (id INTEGER PRIMARY KEY, user_id INTEGER, total INTEGER)')\nd.executemany('INSERT INTO users (name) VALUES (?)', [('a',), ('b',), ('c',), ('d',), ('e',)])\nd.executemany('INSERT INTO orders (user_id, total) VALUES (?, ?)', [(1, 50), (1, 70), (2, 500), (3, 90), (4, 200), (5, 101)])\nassert d.execute(QUERY).fetchall() == [('b', 500), ('d', 200), ('a', 120)], d.execute(QUERY).fetchall()",
+       "hidden": false
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l5_05_t6",
+     "difficulty": "hard",
+     "kind": "complete",
+     "title": "Фильтр и сортировка в SQL",
+     "prompt": "Допишите запрос: выведите имена пользователей старше 18 лет, отсортированные по возрасту по убыванию.\n\nЗамените каждый `___` на нужный код. Остальные строки менять не нужно.",
+     "starter": "import sqlite3\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE users (name TEXT, age INTEGER)\")\ncon.executemany(\"INSERT INTO users VALUES (?, ?)\", [(\"Аня\", 20), (\"Борис\", 16), (\"Вика\", 35)])\nq = \"SELECT name FROM users ___ age > 18 ___ BY age DESC\"\nfor (name,) in con.execute(q):\n    print(name)",
+     "hints": [
+      "Условие отбора пишется после WHERE.",
+      "Сортировка — ORDER BY ... DESC."
+     ],
+     "solution": "import sqlite3\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE users (name TEXT, age INTEGER)\")\ncon.executemany(\"INSERT INTO users VALUES (?, ?)\", [(\"Аня\", 20), (\"Борис\", 16), (\"Вика\", 35)])\nq = \"SELECT name FROM users WHERE age > 18 ORDER BY age DESC\"\nfor (name,) in con.execute(q):\n    print(name)",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": "Вика\nАня",
+       "assert": null,
        "hidden": false
       }
      ],
@@ -1528,6 +1649,29 @@
        "stdin": "",
        "expected": null,
        "assert": "g = MiniGit()\ng.commit('a\\nb', 'x'); g.commit('b\\nc', 'y')\nassert g.diff(1, 2) == ['-a', '+c']\ntry:\n    g.checkout(5)\n    assert False\nexcept KeyError:\n    pass",
+       "hidden": false
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l5_06_t6",
+     "difficulty": "medium",
+     "kind": "complete",
+     "title": "Разбор git status",
+     "prompt": "Программа получила короткий вывод `git status --short`. Допишите код: выведите только изменённые файлы (строки, начинающиеся с `M`).\n\nЗамените каждый `___` на нужный код. Остальные строки менять не нужно.",
+     "starter": "status = \"M  main.py\\nA  utils.py\\nM  README.md\\n?? notes.txt\"\nfor line in status.___(\"\\n\"):\n    if line.___(\"M\"):\n        print(line[3:])",
+     "hints": [
+      "Строки разделяет split(\"\\n\").",
+      "Проверка начала строки — startswith()."
+     ],
+     "solution": "status = \"M  main.py\\nA  utils.py\\nM  README.md\\n?? notes.txt\"\nfor line in status.split(\"\\n\"):\n    if line.startswith(\"M\"):\n        print(line[3:])",
+     "explanation": "M — изменён, A — добавлен, ?? — ещё не отслеживается git.",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": "main.py\nREADME.md",
+       "assert": null,
        "hidden": false
       }
      ],
@@ -1823,6 +1967,29 @@
        "expected": null,
        "assert": "assert not satisfies('1.5', '!=1.5.0') and satisfies('1.10', '>1.9')",
        "hidden": true
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l5_07_t6",
+     "difficulty": "medium",
+     "kind": "complete",
+     "title": "Файл requirements.txt",
+     "prompt": "Допишите разбор файла зависимостей: выведите название и версию каждого пакета, пропуская комментарии.\n\nЗамените каждый `___` на нужный код. Остальные строки менять не нужно.",
+     "starter": "req = \"# зависимости проекта\\nrequests==2.32.3\\nflask==3.1.0\"\nfor line in req.splitlines():\n    if line.___(\"#\"):\n        continue\n    name, version = line.split(___)\n    print(name, version)",
+     "hints": [
+      "Комментарий начинается с #.",
+      "Название и версия разделены строкой \"==\"."
+     ],
+     "solution": "req = \"# зависимости проекта\\nrequests==2.32.3\\nflask==3.1.0\"\nfor line in req.splitlines():\n    if line.startswith(\"#\"):\n        continue\n    name, version = line.split(\"==\")\n    print(name, version)",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": "requests 2.32.3\nflask 3.1.0",
+       "assert": null,
+       "hidden": false
       }
      ],
      "answer": null
@@ -2123,6 +2290,34 @@
       }
      ],
      "answer": null
+    },
+    {
+     "id": "l5_08_t6",
+     "difficulty": "medium",
+     "kind": "complete",
+     "title": "Курс из ответа API",
+     "prompt": "Внешний API вернул курсы валют в JSON. Допишите код: переведите введённую сумму в евро из рублей по курсу из ответа (округление до 2 знаков).\n\nЗамените каждый `___` на нужный код. Остальные строки менять не нужно.",
+     "starter": "import json\nresponse = '{\"base\": \"RUB\", \"rates\": {\"EUR\": 0.0105, \"USD\": 0.0112}}'\namount = float(input())\nrate = json.loads(response)[___][___]\nprint(round(amount * rate, 2))",
+     "hints": [
+      "Сначала ключ \"rates\", внутри — \"EUR\"."
+     ],
+     "solution": "import json\nresponse = '{\"base\": \"RUB\", \"rates\": {\"EUR\": 0.0105, \"USD\": 0.0112}}'\namount = float(input())\nrate = json.loads(response)[\"rates\"][\"EUR\"]\nprint(round(amount * rate, 2))",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "1000",
+       "expected": "10.5",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "200",
+       "expected": "2.1",
+       "assert": null,
+       "hidden": true
+      }
+     ],
+     "answer": null
     }
    ],
    "quiz": [
@@ -2387,6 +2582,29 @@
       }
      ],
      "answer": "[True, True, False]"
+    },
+    {
+     "id": "l5_09_t6",
+     "difficulty": "medium",
+     "kind": "complete",
+     "title": "Тест функции",
+     "prompt": "Допишите проверки assert для функции `is_even`: 4 — чётное, 7 — нет. Если всё верно, выводится `Тесты пройдены`.\n\nЗамените каждый `___` на нужный код. Остальные строки менять не нужно.",
+     "starter": "def is_even(n):\n    return n % 2 == 0\n\n___ is_even(4)\nassert ___ is_even(7)\nprint(\"Тесты пройдены\")",
+     "hints": [
+      "Проверка записывается словом assert.",
+      "Ожидаем False — используйте not."
+     ],
+     "solution": "def is_even(n):\n    return n % 2 == 0\n\nassert is_even(4)\nassert not is_even(7)\nprint(\"Тесты пройдены\")",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": "Тесты пройдены",
+       "assert": null,
+       "hidden": false
+      }
+     ],
+     "answer": null
     }
    ],
    "quiz": [
@@ -2664,6 +2882,29 @@
       }
      ],
      "answer": "x=7 y=3 x % 2=1"
+    },
+    {
+     "id": "l5_10_t6",
+     "difficulty": "medium",
+     "kind": "complete",
+     "title": "Отладочный вывод",
+     "prompt": "Функция считает среднее неправильно. Допишите отладочный print с f-строкой `=` (выводит имя и значение), найдите ошибку и исправьте вычисление.\n\nЗамените каждый `___` на нужный код. Остальные строки менять не нужно.",
+     "starter": "def average(nums):\n    total = sum(nums)\n    print(f\"{total___}\")\n    return total / ___\n\nprint(average([2, 4, 6]))",
+     "hints": [
+      "В f-строке {total=} выводит `total=значение`.",
+      "Делить нужно на количество элементов: len(nums)."
+     ],
+     "solution": "def average(nums):\n    total = sum(nums)\n    print(f\"{total=}\")\n    return total / len(nums)\n\nprint(average([2, 4, 6]))",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": "total=12\n4.0",
+       "assert": null,
+       "hidden": false
+      }
+     ],
+     "answer": null
     }
    ],
    "quiz": [

@@ -6,6 +6,8 @@ object Xp {
     const val QUIZ_PERFECT = 20
     const val NOTE_REWRITTEN = 15
     const val DAILY_QUESTION = 5
+    /** Верный ответ при интервальном повторении (за каждый этап один раз). */
+    const val REVIEW = 5
     const val DAILY_TASK = 25
     const val PASS_PERCENT = 60
 

@@ -1,5 +1,5 @@
 <resources>
-    <color name="window_background">#FAF9FD</color>
+    <color name="window_background">#F5F5F7</color>
     <color name="python_blue">#3776AB</color>
     <color name="python_yellow">#FFD43B</color>
     <color name="ic_launcher_background">#1F4E79</color>

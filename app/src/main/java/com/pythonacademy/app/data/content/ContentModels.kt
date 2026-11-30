@@ -4,7 +4,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class CourseIndex(val version: Int, val levels: List<LevelRef>)
+data class CourseIndex(val version: Int, val levels: List<LevelRef>, val format: Int = 1)
 
 @Serializable
 data class LevelRef(val id: Int, val title: String, val file: String, val lessons: Int)

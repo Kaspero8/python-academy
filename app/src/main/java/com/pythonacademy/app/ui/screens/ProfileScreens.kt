@@ -32,7 +32,7 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
-import androidx.compose.material3.Text
+import com.pythonacademy.app.ui.components.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -265,6 +265,7 @@ fun ResourcesScreen(vm: AppViewModel, nav: NavHostController) {
     val items by vm.c.sync.observe().collectAsState(initial = emptyList())
     val last by vm.c.sync.observeLastSync().collectAsState(initial = null)
     val latest by vm.c.sync.observeLatestPython().collectAsState(initial = null)
+    val pending by vm.c.sync.observeCoursePending().collectAsState(initial = null)
     val scope = rememberCoroutineScope()
     var syncing by remember { mutableStateOf(false) }
     var report by remember { mutableStateOf<String?>(null) }
@@ -275,12 +276,26 @@ fun ResourcesScreen(vm: AppViewModel, nav: NavHostController) {
             SectionCard {
                 Text("Последнее обновление: " + (last?.toLongOrNull()?.let { fmt.format(Date(it)) } ?: "ещё не было"), style = MaterialTheme.typography.bodyMedium)
                 latest?.let { Text("Актуальная версия Python: $it (по данным endoflife.date)", style = MaterialTheme.typography.bodyMedium) }
+                Text(
+                    "Версия курса: ${vm.c.content.loadedVersion}" + if (vm.c.content.fromUpdate) " (обновлена из интернета)" else " (встроенная)",
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                val pendingVersion = pending?.toIntOrNull()
+                if (pendingVersion != null && pendingVersion > vm.c.content.loadedVersion) {
+                    Text("✨ Загружена версия курса $pendingVersion. Она включится при следующем запуске приложения.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
+                }
                 Button(enabled = !syncing, onClick = {
                     syncing = true
                     scope.launch {
                         val r = vm.c.sync.sync(vm.c.clock.nowMs())
                         report = buildString {
                             append(if (r.added > 0) "Получено разделов: ${r.added}." else "Новых данных не получено.")
+                            r.course?.let { cu ->
+                                when {
+                                    cu.downloaded -> append("\nЗагружена новая версия курса ${cu.remoteVersion}: она включится после перезапуска.")
+                                    cu.remoteVersion != null -> append("\nКурс актуален (версия ${cu.installedVersion}).")
+                                }
+                            }
                             if (r.errors.isNotEmpty()) append("\nНе удалось связаться: ").append(r.errors.joinToString("; "))
                             if (r.errors.isNotEmpty()) append("\nСохранённые материалы по-прежнему доступны.")
                         }

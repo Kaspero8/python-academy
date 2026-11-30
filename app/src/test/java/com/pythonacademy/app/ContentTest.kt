@@ -19,6 +19,7 @@ class ContentTest {
         assertEquals(taskIds.size, taskIds.toSet().size)
         course.lessons.forEach { l ->
             assertTrue("${l.id}: задач 5–10", l.tasks.size in 5..10)
+            if (l.isProject) assertEquals("${l.id}: проект из 8 шагов", 8, l.tasks.size)
             assertTrue("${l.id}: тест", l.quiz.isNotEmpty())
             assertTrue("${l.id}: теория", l.theory.length > 200)
             assertTrue("${l.id}: конспект", l.note.definition.isNotBlank())
@@ -31,6 +32,16 @@ class ContentTest {
             l.quiz.forEach { q -> if (!q.isText) assertTrue("${l.id}: correct", q.correct in q.options.indices) }
         }
         assertTrue(course.lessons.filter { it.levelId == 6 }.all { it.isProject })
+    }
+
+    /** Версия курса 2: в каждом уроке уровней 1–5 есть задача «Допиши код» с пропусками ___. */
+    @Test fun completeTasksEverywhere() {
+        course.lessons.filter { it.levelId <= 5 }.forEach { l ->
+            val c = l.tasks.filter { it.kind == "complete" }
+            assertTrue("${l.id}: нет задачи «Допиши код»", c.isNotEmpty())
+            c.forEach { t -> assertTrue("${t.id}: заготовка", t.starter.isNotBlank()) }
+        }
+        assertTrue(Regex("\\\"version\\\":\\s*(\\d+)").find(File(dir, "index.json").readText())!!.groupValues[1].toInt() >= 2)
     }
 
     @Test fun difficultyMix() {

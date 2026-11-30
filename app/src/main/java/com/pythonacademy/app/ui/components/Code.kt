@@ -25,7 +25,6 @@ import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -73,7 +72,14 @@ fun CodeBlock(code: String, modifier: Modifier = Modifier, showLineNumbers: Bool
 
 /** Область вывода программы. */
 @Composable
-fun OutputBlock(output: String, error: PyError?, modifier: Modifier = Modifier, running: Boolean = false, durationMs: Long? = null) {
+fun OutputBlock(
+    output: String,
+    error: PyError?,
+    modifier: Modifier = Modifier,
+    running: Boolean = false,
+    durationMs: Long? = null,
+    inputSlot: (@Composable () -> Unit)? = null,
+) {
     val c = LocalCodeColors.current
     Column(
         modifier.fillMaxWidth().background(c.background, RoundedCornerShape(12.dp))
@@ -91,6 +97,7 @@ fun OutputBlock(output: String, error: PyError?, modifier: Modifier = Modifier, 
                 style = TextStyle(fontFamily = Mono, fontSize = 13.sp, lineHeight = 19.sp, color = if (output.isEmpty()) c.lineNumber else c.output),
             )
         }
+        inputSlot?.invoke()
         if (error != null) ErrorExplanation(error)
     }
 }
@@ -152,7 +159,7 @@ fun CodeEditor(
         Box(Modifier.weight(1f).horizontalScroll(rememberScrollState())) {
             BasicTextField(
                 value = value,
-                onValueChange = { onValueChange(autoIndent(value, it)) },
+                onValueChange = { onValueChange(autoIndent(value, autoClose(value, it))) },
                 textStyle = style,
                 cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
                 visualTransformation = transformation,
@@ -181,6 +188,34 @@ fun autoIndent(old: TextFieldValue, new: TextFieldValue): TextFieldValue {
     if (indent.isEmpty()) return new
     val text = n.substring(0, pos) + indent + n.substring(pos)
     return TextFieldValue(text, TextRange(pos + indent.length))
+}
+
+private val CLOSING = mapOf('(' to ')', '[' to ']', '{' to '}', '"' to '"', '\'' to '\'')
+
+/**
+ * Автозакрытие скобок и кавычек: после «(» сразу появляется «)», курсор — между ними.
+ * Если следующий символ уже такая же закрывающая скобка, она «перешагивается».
+ */
+fun autoClose(old: TextFieldValue, new: TextFieldValue): TextFieldValue {
+    val o = old.text
+    val n = new.text
+    if (n.length != o.length + 1 || !new.selection.collapsed || !old.selection.collapsed) return new
+    val pos = new.selection.start
+    if (pos < 1 || old.selection.start != pos - 1) return new
+    if (n.substring(0, pos - 1) != o.substring(0, pos - 1) || n.substring(pos) != o.substring(pos - 1)) return new
+    val ch = n[pos - 1]
+    val next = n.getOrNull(pos)
+    // Перешагиваем уже стоящую закрывающую скобку или кавычку.
+    if (ch in CLOSING.values && next == ch) {
+        return TextFieldValue(o, TextRange(pos))
+    }
+    val close = CLOSING[ch] ?: return new
+    if (next != null && (next.isLetterOrDigit() || next == '_')) return new
+    if (ch == '"' || ch == '\'') {
+        val prev = n.getOrNull(pos - 2)
+        if (prev != null && (prev.isLetterOrDigit() || prev == ch)) return new // f"…", it's, """
+    }
+    return TextFieldValue(n.substring(0, pos) + close + n.substring(pos), TextRange(pos))
 }
 
 /** Вставка текста в позицию курсора (для панели символов). */

@@ -12,6 +12,7 @@ import com.pythonacademy.app.data.db.LessonProgressEntity
 import com.pythonacademy.app.data.db.MetaEntity
 import com.pythonacademy.app.data.db.NoteProgressEntity
 import com.pythonacademy.app.data.db.QuizResultEntity
+import com.pythonacademy.app.data.db.ReviewItemEntity
 import com.pythonacademy.app.data.db.TaskProgressEntity
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -156,6 +157,11 @@ class ProgressRepository(
         )
         if (!passed) return Reward()
         var reward = Reward()
+        // Задача из списка повторения решена заново — следующий повтор позже.
+        db.reviews().get(Spaced.taskKey(taskId))?.let { item ->
+            val today = clock.today()
+            if (Spaced.isDue(item, today)) reward += reviewAnswered(item, true, today)
+        }
         if (!wasSolved) {
             reward += event("task:$taskId", "task", Xp.task(task.difficulty), true) { it.copy(tasks = it.tasks + 1) } ?: Reward()
         }
@@ -178,13 +184,48 @@ class ProgressRepository(
     suspend fun recordSolutionShown(taskId: String, lessonId: String) {
         val cur = db.tasks().get(taskId) ?: TaskProgressEntity(taskId, lessonId)
         db.tasks().upsert(cur.copy(solutionShown = true))
+        // Задачу, которую пришлось подсмотреть, стоит решить заново самостоятельно.
+        addReview(Spaced.taskKey(taskId), "task", lessonId, taskId)
+    }
+
+    // ------------------------------------------------------------------ повторение
+
+    fun observeDueReviews(today: Long) = db.reviews().observeDue(today)
+    fun observeActiveReviewCount() = db.reviews().observeActiveCount()
+
+    private suspend fun addReview(key: String, kind: String, lessonId: String, ref: String) {
+        val now = clock.nowMs()
+        db.reviews().upsert(Spaced.added(db.reviews().get(key), key, kind, lessonId, ref, clock.today(), now))
+    }
+
+    /** Ответ на вопрос в разделе «Повторение». */
+    suspend fun answerReview(key: String, correct: Boolean): Reward {
+        val item = db.reviews().get(key) ?: return Reward()
+        val r = reviewAnswered(item, correct, clock.today())
+        return finish(r)
+    }
+
+    private suspend fun reviewAnswered(item: ReviewItemEntity, correct: Boolean, today: Long): Reward {
+        db.reviews().upsert(Spaced.answered(item, correct, today))
+        if (!correct) return Reward()
+        return event("review:${item.key}:${item.stage}", "review", Xp.REVIEW, false) { it } ?: Reward()
     }
 
     // ------------------------------------------------------------------ тесты
 
     /** Сохраняет результат теста. Тест от 60% завершает урок. */
-    suspend fun submitQuiz(lesson: Lesson, correct: Int, total: Int, answersJson: String): Pair<Long, Reward> {
+    suspend fun submitQuiz(lesson: Lesson, correct: Int, total: Int, answersJson: String, wrong: Set<Int> = emptySet()): Pair<Long, Reward> {
         val now = clock.nowMs()
+        val today = clock.today()
+        var reviewReward = Reward()
+        for (i in lesson.quiz.indices) {
+            val key = Spaced.quizKey(lesson.id, i)
+            if (i in wrong) {
+                addReview(key, "quiz", lesson.id, i.toString())
+            } else {
+                db.reviews().get(key)?.takeIf { Spaced.isDue(it, today) }?.let { reviewReward += reviewAnswered(it, true, today) }
+            }
+        }
         val id = db.quizzes().insert(QuizResultEntity(lessonId = lesson.id, correct = correct, total = total, takenAt = now, answersJson = answersJson))
         val percent = if (total == 0) 0 else correct * 100 / total
         val cur = db.lessons().get(lesson.id) ?: LessonProgressEntity(lesson.id, lesson.levelId)
@@ -197,7 +238,7 @@ class ProgressRepository(
                 theoryRead = true,
             ),
         )
-        var reward = Reward()
+        var reward = reviewReward
         if (passed) {
             reward += event("quiz:${lesson.id}", "quiz", Xp.QUIZ_PASSED, true) { it.copy(quizzes = it.quizzes + 1) } ?: Reward()
             val l = event("lesson:${lesson.id}", "lesson", Xp.LESSON, true) { it.copy(lessons = it.lessons + 1) }

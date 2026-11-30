@@ -4,9 +4,14 @@ Python Academy — исполнитель пользовательского к�
 Код действительно выполняется интерпретатором CPython (через Chaquopy на Android).
 Модуль отвечает за:
   * перехват stdout/stderr и ограничение объёма вывода;
-  * подстановку входных данных для input();
-  * ограничение времени выполнения и кнопку «Стоп» (через sys.settrace);
-  * ограничение файловых операций рабочей папкой-песочницей;
+  * подстановку входных данных для input() — заранее заданных или интерактивных
+    (через «мост» к интерфейсу: программа ждёт, пока пользователь введёт строку);
+  * потоковую передачу вывода в интерфейс во время работы программы;
+  * ограничение времени выполнения и кнопку «Стоп» (через sys.settrace).
+    Долгие операции внутри C-кода (например, sum(range(10**11))) settrace не прерывает:
+    на Android код выполняется в отдельном процессе, который приложение завершает
+    принудительно, если программа не остановилась сама;
+  * ограничение изменения файлов рабочей папкой-песочницей (open, os, shutil, pathlib);
   * запрет опасных модулей (subprocess, ctypes, ...);
   * понятные объяснения ошибок на русском языке;
   * проверку решений по тестовым случаям.
@@ -30,6 +35,8 @@ DEFAULT_TIMEOUT = 5.0
 BLOCKED_MODULES = {
     "subprocess", "ctypes", "multiprocessing", "signal", "pty", "socketserver_unsafe",
     "_posixsubprocess", "resource", "java", "com.chaquo",
+    # Низкоуровневые модули, через которые можно обойти песочницу файлов.
+    "posix", "nt", "_io", "_ctypes", "_posixshmem", "mmap",
 }
 
 _state = threading.local()
@@ -67,8 +74,12 @@ def request_stop(run_id):
 
 
 class _LimitedWriter(io.TextIOBase):
-    def __init__(self, sink):
+    def __init__(self, sink, bridge=None):
         self.sink = sink
+        self.bridge = bridge
+        self.pending = []
+        self.pending_len = 0
+        self.last_flush = time.monotonic()
 
     def writable(self):
         return True
@@ -78,18 +89,35 @@ class _LimitedWriter(io.TextIOBase):
             raise TypeError("write() argument must be str")
         total = _state.out_len + len(s)
         if total > MAX_OUTPUT_CHARS:
-            self.sink.append(s[: max(0, MAX_OUTPUT_CHARS - _state.out_len)])
+            self._add(s[: max(0, MAX_OUTPUT_CHARS - _state.out_len)])
             _state.out_len = MAX_OUTPUT_CHARS
+            self.flush()
             raise OutputLimitExceeded()
         _state.out_len = total
-        self.sink.append(s)
+        self._add(s)
         return len(s)
 
+    def _add(self, s):
+        self.sink.append(s)
+        if self.bridge is not None and s:
+            self.pending.append(s)
+            self.pending_len += len(s)
+            now = time.monotonic()
+            if self.pending_len >= 2048 or now - self.last_flush >= 0.1:
+                self.flush()
+
     def flush(self):
-        pass
+        """Передаёт накопленный вывод в интерфейс (если программа запущена с мостом)."""
+        if self.bridge is not None and self.pending:
+            chunk = "".join(self.pending)
+            self.pending = []
+            self.pending_len = 0
+            self.last_flush = time.monotonic()
+            self.bridge.output(chunk)
 
 
 def _make_tracer(run_id, deadline):
+    """deadline — список из одного числа: его продлевает ожидание ввода от пользователя."""
     key = str(run_id)
     counter = [0]
 
@@ -98,7 +126,7 @@ def _make_tracer(run_id, deadline):
         if counter[0] & 63 == 0 or event == "call":
             if _stop_flags.get(key):
                 raise StopExecution()
-            if time.monotonic() > deadline:
+            if time.monotonic() > deadline[0]:
                 raise ExecutionTimeout()
         return tracer
 
@@ -122,6 +150,146 @@ def _safe_open_factory(original_open):
     return safe_open
 
 
+def _inside_sandbox(path):
+    """True, если путь (с учётом текущей папки и ссылок) лежит внутри песочницы."""
+    base = _sandbox_dir
+    if not base:
+        return True
+    try:
+        full = os.path.realpath(os.fspath(path))
+    except (TypeError, ValueError):
+        return False
+    return full == base or full.startswith(base + os.sep)
+
+
+def _deny(what, path):
+    raise PermissionError(
+        "%s запрещено вне рабочей папки программы: %s" % (what, path))
+
+
+_WRITE_MODE_CHARS = set("wax+")
+
+# Функции os, которые изменяют файловую систему: (имя, сколько первых аргументов — пути).
+_OS_PATH_FUNCS = [
+    ("remove", 1), ("unlink", 1), ("rmdir", 1), ("removedirs", 1), ("mkdir", 1),
+    ("makedirs", 1), ("rename", 2), ("renames", 2), ("replace", 2), ("chmod", 1),
+    ("chown", 1), ("lchown", 1), ("utime", 1), ("truncate", 1), ("link", 2),
+    ("symlink", 2), ("mkfifo", 1), ("mknod", 1), ("chdir", 1), ("listdir", 1),
+    ("scandir", 1),
+]
+# Запуск других программ и управление процессами недоступны полностью.
+_OS_FORBIDDEN = [
+    "system", "popen", "fork", "forkpty", "kill", "killpg", "execl", "execle", "execlp",
+    "execlpe", "execv", "execve", "execvp", "execvpe", "spawnl", "spawnle", "spawnlp",
+    "spawnlpe", "spawnv", "spawnve", "spawnvp", "spawnvpe", "posix_spawn", "posix_spawnp",
+    "_exit", "abort", "setuid", "setgid", "chroot", "fchdir", "fchmod", "fchown",
+]
+
+
+class _FsGuard:
+    """
+    На время выполнения программы подменяет функции os/io/builtins так, что изменять
+    файлы можно только внутри песочницы. Чтение стандартной библиотеки не ограничено.
+    """
+
+    def __init__(self):
+        self.saved = []
+
+    def _patch(self, obj, name, value):
+        if hasattr(obj, name):
+            self.saved.append((obj, name, getattr(obj, name)))
+            setattr(obj, name, value)
+
+    def __enter__(self):
+        if not _sandbox_dir:
+            return self
+        for name, npaths in _OS_PATH_FUNCS:
+            orig = getattr(os, name, None)
+            if orig is None:
+                continue
+            self._patch(os, name, self._wrap_paths(name, orig, npaths))
+        for name in _OS_FORBIDDEN:
+            if hasattr(os, name):
+                self._patch(os, name, self._forbidden(name))
+        orig_os_open = os.open
+
+        def guarded_os_open(path, flags, *args, **kwargs):
+            writing = flags & (os.O_WRONLY | os.O_RDWR | os.O_CREAT | os.O_TRUNC | os.O_APPEND)
+            if writing and not _inside_sandbox(path):
+                _deny("os.open", path)
+            return orig_os_open(path, flags, *args, **kwargs)
+
+        self._patch(os, "open", guarded_os_open)
+        orig_open = builtins.open
+
+        def guarded_open(file, mode="r", *args, **kwargs):
+            if isinstance(file, int):
+                raise PermissionError("Работа с файловыми дескрипторами запрещена в песочнице")
+            if _WRITE_MODE_CHARS & set(str(mode)) and not _inside_sandbox(file):
+                _deny("open", file)
+            return orig_open(file, mode, *args, **kwargs)
+
+        # Стандартная библиотека (shutil, pathlib, json.dump и т.д.) вызывает именно их.
+        self._patch(builtins, "open", guarded_open)
+        self._patch(io, "open", guarded_open)
+        orig_fileio = io.FileIO
+
+        class GuardedFileIO(orig_fileio):
+            def __init__(self, file, mode="r", *args, **kwargs):
+                if isinstance(file, int):
+                    raise PermissionError("Работа с файловыми дескрипторами запрещена в песочнице")
+                if _WRITE_MODE_CHARS & set(str(mode)) and not _inside_sandbox(file):
+                    _deny("FileIO", file)
+                super().__init__(file, mode, *args, **kwargs)
+
+        self._patch(io, "FileIO", GuardedFileIO)
+        import shutil
+        orig_rmtree = shutil.rmtree
+
+        def guarded_rmtree(path, *args, **kwargs):
+            if not _inside_sandbox(path):
+                _deny("shutil.rmtree", path)
+            return orig_rmtree(path, *args, **kwargs)
+
+        self._patch(shutil, "rmtree", guarded_rmtree)
+        return self
+
+    @staticmethod
+    def _wrap_paths(name, orig, npaths):
+        def wrapper(*args, **kwargs):
+            paths = list(args[:npaths])
+            for key in ("path", "src", "dst", "name", "target"):
+                if key in kwargs:
+                    paths.append(kwargs[key])
+            if name in ("listdir", "scandir") and not args and "path" not in kwargs:
+                paths.append(".")
+            for p in paths:
+                if isinstance(p, int):
+                    if name in ("listdir", "scandir"):
+                        continue  # так работает shutil.rmtree внутри песочницы
+                    raise PermissionError("Работа с файловыми дескрипторами запрещена в песочнице")
+                if not _inside_sandbox(p):
+                    _deny("os." + name, p)
+            return orig(*args, **kwargs)
+
+        wrapper.__name__ = name
+        return wrapper
+
+    @staticmethod
+    def _forbidden(name):
+        def wrapper(*args, **kwargs):
+            raise PermissionError("os.%s недоступна в учебной песочнице Python Academy" % name)
+
+        wrapper.__name__ = name
+        return wrapper
+
+    def __exit__(self, *exc):
+        for obj, name, value in reversed(self.saved):
+            setattr(obj, name, value)
+        self.saved = []
+        return False
+
+
 def _safe_import_factory(original_import):
     def safe_import(name, globals=None, locals=None, fromlist=(), level=0):
         root = name.split(".")[0]
@@ -133,7 +301,7 @@ def _safe_import_factory(original_import):
     return safe_import
 
 
-def _make_builtins(stdin_lines, echo_input, out_sink):
+def _make_builtins(stdin_lines, echo_input, out_sink, bridge=None, writer=None, deadline=None):
     b = dict(builtins.__dict__)
     lines = list(stdin_lines)
 
@@ -141,10 +309,22 @@ def _make_builtins(stdin_lines, echo_input, out_sink):
         prompt = str(prompt)
         if echo_input and prompt:
             sys.stdout.write(prompt)
-        if not lines:
+        if lines:
+            value = lines.pop(0)
+        elif bridge is not None:
+            # Интерактивный режим: показываем вывод и ждём строку от пользователя.
+            if writer is not None:
+                writer.flush()
+            started = time.monotonic()
+            value = bridge.readLine(prompt)
+            if deadline is not None:
+                deadline[0] += time.monotonic() - started  # ожидание ввода не считается
+            if value is None:
+                raise StopExecution()
+            value = str(value)
+        else:
             raise InputExhausted(
                 "input() ждёт данные, но входные данные закончились")
-        value = lines.pop(0)
         if echo_input:
             sys.stdout.write(value + "\n")
         return value
@@ -289,18 +469,21 @@ def _format_error(exc, code_lines):
 # Выполнение
 # ---------------------------------------------------------------------------
 
-def _execute(code, stdin_text, timeout, run_id, echo_input, extra_code=None):
+def _execute(code, stdin_text, timeout, run_id, echo_input, extra_code=None, bridge=None):
     out = []
     _state.out_len = 0
     stdin_lines = stdin_text.split("\n") if stdin_text else []
     if stdin_lines and stdin_lines[-1] == "":
         stdin_lines.pop()
-    g = {"__name__": "__main__", "__builtins__": _make_builtins(stdin_lines, echo_input, out)}
+    started = time.monotonic()
+    deadline = [started + timeout]
+    writer = _LimitedWriter(out, bridge)
+    g = {"__name__": "__main__",
+         "__builtins__": _make_builtins(stdin_lines, echo_input, out, bridge, writer, deadline)}
     old_out, old_err, old_trace = sys.stdout, sys.stderr, sys.gettrace()
     old_cwd = os.getcwd()
-    writer = _LimitedWriter(out)
+    guard = _FsGuard()
     err = None
-    started = time.monotonic()
     code_lines = code.split("\n")
     try:
         compiled = compile(code, "<main.py>", "exec")
@@ -312,15 +495,15 @@ def _execute(code, stdin_text, timeout, run_id, echo_input, extra_code=None):
             os.chdir(_sandbox_dir)
         sys.stdout = writer
         sys.stderr = writer
-        sys.settrace(_make_tracer(run_id, started + timeout))
+        sys.settrace(_make_tracer(run_id, deadline))
         try:
-            exec(compiled, g)
-            if extra is not None:
-                exec(extra, g)
+            with guard:
+                exec(compiled, g)
+                if extra is not None:
+                    exec(extra, g)
         except SystemExit as e:
             if e.code not in (None, 0):
-                writer_safe = str(e.code)
-                out.append(writer_safe + "\n")
+                writer.write(str(e.code) + "\n")
         finally:
             sys.settrace(old_trace)
     except BaseException as e:  # noqa: B902 — пользовательский код может бросить что угодно
@@ -332,6 +515,10 @@ def _execute(code, stdin_text, timeout, run_id, echo_input, extra_code=None):
             if tb and tb[-1].filename == "<check>":
                 err["fromCheck"] = True
     finally:
+        try:
+            writer.flush()
+        except BaseException:  # noqa: B902 — мост мог закрыться вместе с интерфейсом
+            pass
         sys.stdout, sys.stderr = old_out, old_err
         try:
             os.chdir(old_cwd)
@@ -346,9 +533,13 @@ def _execute(code, stdin_text, timeout, run_id, echo_input, extra_code=None):
     }
 
 
-def run(code, stdin_text="", timeout=DEFAULT_TIMEOUT, run_id="0"):
-    """Запуск программы в редакторе. Возвращает JSON."""
-    res = _execute(code, stdin_text or "", float(timeout), run_id, echo_input=True)
+def run(code, stdin_text="", timeout=DEFAULT_TIMEOUT, run_id="0", bridge=None):
+    """
+    Запуск программы в редакторе. Возвращает JSON.
+    bridge — необязательный объект с методами output(text) и readLine(prompt) -> str | None:
+    через него вывод передаётся по мере появления, а input() спрашивает пользователя.
+    """
+    res = _execute(code, stdin_text or "", float(timeout), run_id, echo_input=True, bridge=bridge)
     return json.dumps(res, ensure_ascii=False)
 
 

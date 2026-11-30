@@ -1,6 +1,31 @@
 package com.pythonacademy.app.ui.screens
 
 import android.app.Application
+import android.content.Intent
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.automirrored.filled.Redo
+import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.automirrored.filled.Undo
+import androidx.compose.material.icons.filled.FileDownload
+import androidx.compose.material.icons.filled.Keyboard
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.ui.text.input.ImeAction
+import com.pythonacademy.app.data.python.RunListener
+import com.pythonacademy.app.ui.components.CodeSearch
+import com.pythonacademy.app.ui.components.EditHistory
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -22,7 +47,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
+import com.pythonacademy.app.ui.components.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -62,22 +87,56 @@ private const val DEFAULT_CODE = "# Пишите здесь свой код на
 class EditorViewModel(app: Application) : AndroidViewModel(app) {
     private val c = app.container
     val code = MutableStateFlow(TextFieldValue(DEFAULT_CODE))
-    val stdin = MutableStateFlow("Аня")
+    /** Необязательный заранее подготовленный ввод; когда строки кончаются, input() спрашивает в консоли. */
+    val stdin = MutableStateFlow("")
     val running = MutableStateFlow(false)
     val result = MutableStateFlow<RunResult?>(null)
+    /** Вывод программы по мере появления (консоль). */
+    val console = MutableStateFlow("")
+    /** Подсказка input(), если программа сейчас ждёт строку; иначе null. */
+    val waitingPrompt = MutableStateFlow<String?>(null)
     val programId = MutableStateFlow<Long?>(null)
     val title = MutableStateFlow("Новая программа")
     val programs = c.db.programs().observeAll()
+    val history = EditHistory()
+    val historyVersion = MutableStateFlow(0)
+
+    fun edit(new: TextFieldValue) {
+        history.record(code.value, new, System.currentTimeMillis())
+        code.value = new
+        historyVersion.value++
+    }
+
+    fun undo() { history.undo(code.value)?.let { code.value = it; historyVersion.value++ } }
+    fun redo() { history.redo(code.value)?.let { code.value = it; historyVersion.value++ } }
 
     fun run() {
         running.value = true
+        console.value = ""
+        result.value = null
+        waitingPrompt.value = null
         viewModelScope.launch {
-            result.value = c.runner.run(code.value.text, stdin.value, timeoutSec = 10.0)
+            val listener = object : RunListener {
+                override fun onOutput(text: String) { console.value += text }
+                override fun onInputRequest(prompt: String) { waitingPrompt.value = prompt }
+            }
+            val r = c.runner.run(code.value.text, stdin.value, timeoutSec = 10.0, listener = listener)
+            result.value = r
+            console.value = r.stdout.ifEmpty { console.value }
+            waitingPrompt.value = null
             running.value = false
         }
     }
 
-    fun stop() = c.runner.stop()
+    fun sendInput(line: String) {
+        waitingPrompt.value = null
+        c.runner.provideInput(line)
+    }
+
+    fun stop() {
+        waitingPrompt.value = null
+        c.runner.stop()
+    }
 
     fun save(newTitle: String) {
         viewModelScope.launch {
@@ -94,21 +153,20 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    fun open(p: SavedProgramEntity) {
-        programId.value = p.id
-        title.value = p.title
-        code.value = TextFieldValue(p.code)
-        stdin.value = p.stdin
+    private fun load(id: Long?, newTitle: String, text: String, input: String) {
+        programId.value = id
+        title.value = newTitle
+        code.value = TextFieldValue(text)
+        stdin.value = input
         result.value = null
+        console.value = ""
+        history.reset()
+        historyVersion.value++
     }
 
-    fun newProgram(seed: String = "") {
-        programId.value = null
-        title.value = "Новая программа"
-        code.value = TextFieldValue(seed)
-        stdin.value = ""
-        result.value = null
-    }
+    fun open(p: SavedProgramEntity) = load(p.id, p.title, p.code, p.stdin)
+
+    fun newProgram(seed: String = "") = load(null, "Новая программа", seed, "")
 
     fun delete(id: Long) {
         viewModelScope.launch {
@@ -116,52 +174,139 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
             if (programId.value == id) newProgram()
         }
     }
+
+    /** Имя файла для экспорта: название программы латиницей/кириллицей без спецсимволов. */
+    fun fileName(): String {
+        val base = title.value.replace(Regex("[^\\p{L}\\p{N}_-]+"), "_").trim('_').ifEmpty { "program" }
+        return "$base.py"
+    }
+
+    fun exportTo(uri: Uri, onDone: (Boolean) -> Unit) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val ok = runCatching {
+                getApplication<Application>().contentResolver.openOutputStream(uri, "wt")!!.use { it.write(code.value.text.toByteArray(Charsets.UTF_8)) }
+            }.isSuccess
+            withContext(Dispatchers.Main) { onDone(ok) }
+        }
+    }
 }
 
 @Composable
 fun EditorScreen(vm: AppViewModel) {
-    val app = LocalContext.current.applicationContext as Application
+    val context = LocalContext.current
+    val app = context.applicationContext as Application
     val evm: EditorViewModel = viewModel { EditorViewModel(app) }
     val code by evm.code.collectAsState()
     val stdin by evm.stdin.collectAsState()
     val running by evm.running.collectAsState()
     val result by evm.result.collectAsState()
+    val console by evm.console.collectAsState()
+    val waitingPrompt by evm.waitingPrompt.collectAsState()
     val title by evm.title.collectAsState()
     val programId by evm.programId.collectAsState()
     val programs by evm.programs.collectAsState(initial = emptyList())
+    evm.historyVersion.collectAsState().value // перерисовка кнопок отмены/повтора
     val settings by vm.settings.collectAsState()
     val seed by vm.editorSeed.collectAsState()
     var saveDialog by remember { mutableStateOf(false) }
     var listDialog by remember { mutableStateOf(false) }
+    var menu by remember { mutableStateOf(false) }
+    var searchOpen by remember { mutableStateOf(false) }
+    var query by remember { mutableStateOf("") }
+    var showStdin by remember { mutableStateOf(false) }
+    var inputLine by remember { mutableStateOf("") }
+    var message by remember { mutableStateOf<String?>(null) }
+    val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/x-python")) { uri ->
+        if (uri != null) evm.exportTo(uri) { ok -> message = if (ok) "Файл сохранён" else "Не удалось сохранить файл" }
+    }
 
     LaunchedEffect(seed) {
         seed?.let { evm.newProgram(it); vm.editorSeed.value = null }
     }
+    LaunchedEffect(waitingPrompt) { if (waitingPrompt != null) inputLine = "" }
 
     ScrollColumn {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("Редактор Python", style = MaterialTheme.typography.headlineSmall)
-                Text(title + if (programId == null) " (не сохранена)" else "", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Редактор", style = MaterialTheme.typography.headlineSmall)
+                Text(title + if (programId == null) " · не сохранена" else "", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            IconButton(onClick = { evm.newProgram() }) { Icon(Icons.Default.Add, "Новая программа") }
-            IconButton(onClick = { listDialog = true }) { Icon(Icons.Default.FolderOpen, "Мои программы") }
-            IconButton(onClick = { saveDialog = true }) { Icon(Icons.Default.Save, "Сохранить") }
+            IconButton(onClick = { evm.undo() }, enabled = evm.history.canUndo) { Icon(Icons.AutoMirrored.Filled.Undo, "Отменить") }
+            IconButton(onClick = { evm.redo() }, enabled = evm.history.canRedo) { Icon(Icons.AutoMirrored.Filled.Redo, "Повторить") }
+            IconButton(onClick = { searchOpen = !searchOpen }) { Icon(Icons.Default.Search, "Поиск") }
+            Box {
+                IconButton(onClick = { menu = true }) { Icon(Icons.Default.MoreVert, "Ещё") }
+                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                    DropdownMenuItem(text = { Text("Новая программа") }, leadingIcon = { Icon(Icons.Default.Add, null) }, onClick = { menu = false; evm.newProgram() })
+                    DropdownMenuItem(text = { Text("Мои программы") }, leadingIcon = { Icon(Icons.Default.FolderOpen, null) }, onClick = { menu = false; listDialog = true })
+                    DropdownMenuItem(text = { Text("Сохранить") }, leadingIcon = { Icon(Icons.Default.Save, null) }, onClick = { menu = false; saveDialog = true })
+                    DropdownMenuItem(text = { Text("Поделиться кодом") }, leadingIcon = { Icon(Icons.Default.Share, null) }, onClick = {
+                        menu = false
+                        val send = Intent(Intent.ACTION_SEND).apply {
+                            type = "text/plain"
+                            putExtra(Intent.EXTRA_SUBJECT, evm.fileName())
+                            putExtra(Intent.EXTRA_TEXT, code.text)
+                        }
+                        context.startActivity(Intent.createChooser(send, "Поделиться кодом"))
+                    })
+                    DropdownMenuItem(text = { Text("Экспорт в .py") }, leadingIcon = { Icon(Icons.Default.FileDownload, null) }, onClick = { menu = false; exportLauncher.launch(evm.fileName()) })
+                    DropdownMenuItem(
+                        text = { Text(if (showStdin) "Скрыть заготовку ввода" else "Заготовка ввода") },
+                        leadingIcon = { Icon(Icons.Default.Keyboard, null) },
+                        onClick = { menu = false; showStdin = !showStdin },
+                    )
+                }
+            }
         }
-        CodeEditor(code, { evm.code.value = it }, fontSize = settings?.editorFontSize ?: 14, minLines = 12, errorLine = result?.error?.line)
-        SymbolBar(code, { evm.code.value = it })
-        OutlinedTextField(
-            stdin, { evm.stdin.value = it },
-            label = { Text("Ввод (stdin): каждая строка — ответ на один input()") },
-            textStyle = TextStyle(fontFamily = Mono, fontSize = 13.sp), modifier = Modifier.fillMaxWidth(), minLines = 2,
-        )
+        if (searchOpen) {
+            val count = remember(code.text, query) { CodeSearch.matches(code.text, query).size }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(
+                    query, { query = it }, singleLine = true, modifier = Modifier.weight(1f),
+                    placeholder = { Text("Найти в коде") },
+                    supportingText = { if (query.isNotEmpty()) Text(if (count == 0) "нет совпадений" else "совпадений: $count") },
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                    keyboardActions = KeyboardActions(onSearch = { CodeSearch.next(code, query)?.let { evm.code.value = it } }),
+                )
+                FilledTonalButton(onClick = { CodeSearch.next(code, query)?.let { evm.code.value = it } }, enabled = count > 0) { Text("Далее") }
+            }
+        }
+        CodeEditor(code, { evm.edit(it) }, fontSize = settings?.editorFontSize ?: 14, minLines = 12, errorLine = result?.error?.line)
+        SymbolBar(code, { evm.edit(it) })
+        if (showStdin) {
+            OutlinedTextField(
+                stdin, { evm.stdin.value = it },
+                label = { Text("Заготовка ввода: строка на каждый input()") },
+                supportingText = { Text("Когда строки закончатся, программа спросит в консоли.") },
+                textStyle = TextStyle(fontFamily = Mono, fontSize = 13.sp), modifier = Modifier.fillMaxWidth(), minLines = 2,
+            )
+        }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (running) Button(onClick = { evm.stop() }, colors = ButtonDefaults.buttonColors(containerColor = ErrorRed), modifier = Modifier.weight(1f)) { Text("■ Остановить") }
             else Button(onClick = { evm.run() }, modifier = Modifier.weight(1f)) { Text("▶ Запустить") }
         }
-        if (running || result != null) OutputBlock(result?.stdout ?: "", result?.error, running = running, durationMs = result?.durationMs)
+        if (running || result != null) {
+            OutputBlock(
+                if (running) console else result?.stdout ?: "", result?.error, running = running, durationMs = result?.durationMs,
+                inputSlot = if (waitingPrompt == null) null else { {
+                    val send = { evm.sendInput(inputLine) }
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
+                        OutlinedTextField(
+                            inputLine, { inputLine = it.replace("\n", "") }, singleLine = true, modifier = Modifier.weight(1f),
+                            placeholder = { Text("Введите ответ и нажмите ↵") },
+                            textStyle = TextStyle(fontFamily = Mono, fontSize = 14.sp),
+                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
+                            keyboardActions = KeyboardActions(onSend = { send() }),
+                        )
+                        IconButton(onClick = send) { Icon(Icons.AutoMirrored.Filled.Send, "Отправить") }
+                    }
+                } },
+            )
+        }
+        message?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary) }
         Text(
-            "Код выполняется настоящим Python 3.13 прямо на телефоне, без интернета. Программы работают с файлами только внутри папки приложения; лимит времени — 10 секунд.",
+            "Код выполняется настоящим Python 3.13 прямо на телефоне, без интернета, в отдельном защищённом процессе. " +
+                "Если программа спрашивает input(), ответ вводится прямо в консоли. Лимит времени — 10 секунд (ожидание ввода не считается).",
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }

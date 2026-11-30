@@ -31,13 +31,15 @@ object Notifications {
         (Build.VERSION.SDK_INT < 33 || ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) &&
             NotificationManagerCompat.from(context).areNotificationsEnabled()
 
-    fun showReminder(context: Context, title: String, text: String) {
+    fun showReminder(context: Context, title: String, text: String, emojiRes: Int = R.drawable.emoji_fire) {
         if (!canNotify(context)) return
         val intent = Intent(Intent.ACTION_VIEW, Uri.parse("pythonacademy://continue"), context, MainActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
         val pi = PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val n = NotificationCompat.Builder(context, CHANNEL_REMINDERS)
             .setSmallIcon(R.drawable.ic_notification)
+            // Эмодзи Fluent 3D картинкой: в тексте уведомления был бы системный шрифт эмодзи.
+            .setLargeIcon(android.graphics.BitmapFactory.decodeResource(context.resources, emojiRes))
             .setContentTitle(title)
             .setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))

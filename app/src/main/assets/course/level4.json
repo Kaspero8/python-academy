@@ -226,6 +226,40 @@
       }
      ],
      "answer": null
+    },
+    {
+     "id": "l4_01_t6",
+     "difficulty": "easy",
+     "kind": "complete",
+     "title": "Поймать ошибку",
+     "prompt": "Допишите обработку: если ввели не число, программа выводит `Это не число` вместо падения.\n\nЗамените каждый `___` на нужный код. Остальные строки менять не нужно.",
+     "starter": "try:\n    n = int(input())\n    print(n * 2)\nexcept ___:\n    print(\"Это не число\")",
+     "hints": [
+      "int('abc') вызывает ValueError."
+     ],
+     "solution": "try:\n    n = int(input())\n    print(n * 2)\nexcept ValueError:\n    print(\"Это не число\")",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "21",
+       "expected": "42",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "abc",
+       "expected": "Это не число",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "3.5",
+       "expected": "Это не число",
+       "assert": null,
+       "hidden": true
+      }
+     ],
+     "answer": null
     }
    ],
    "quiz": [
@@ -526,6 +560,35 @@
       }
      ],
      "answer": null
+    },
+    {
+     "id": "l4_02_t6",
+     "difficulty": "medium",
+     "kind": "complete",
+     "title": "finally всегда",
+     "prompt": "Допишите блоки: при делении на ноль выводится `Деление на ноль`, а `Готово` выводится в любом случае.\n\nЗамените каждый `___` на нужный код. Остальные строки менять не нужно.",
+     "starter": "a, b = map(int, input().split())\ntry:\n    print(a / b)\nexcept ___:\n    print(\"Деление на ноль\")\n___:\n    print(\"Готово\")",
+     "hints": [
+      "Ошибка деления на ноль — ZeroDivisionError.",
+      "Блок, который выполняется всегда, — finally."
+     ],
+     "solution": "a, b = map(int, input().split())\ntry:\n    print(a / b)\nexcept ZeroDivisionError:\n    print(\"Деление на ноль\")\nfinally:\n    print(\"Готово\")",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "6 3",
+       "expected": "2.0\nГотово",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "1 0",
+       "expected": "Деление на ноль\nГотово",
+       "assert": null,
+       "hidden": false
+      }
+     ],
+     "answer": null
     }
    ],
    "quiz": [
@@ -767,6 +830,28 @@
        "stdin": "",
        "expected": null,
        "assert": "import os\nif os.path.exists('diary.txt'):\n    os.remove('diary.txt')\nassert read_entries() == []\nadd_entry('Начал учить файлы')\nadd_entry('Решил задачу')\nassert read_entries() == ['Начал учить файлы', 'Решил задачу'], read_entries()",
+       "hidden": false
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l4_03_t6",
+     "difficulty": "medium",
+     "kind": "complete",
+     "title": "Записать и прочитать",
+     "prompt": "Допишите режимы открытия файла: сначала запишите строку в `note.txt`, затем прочитайте её и выведите.\n\nЗамените каждый `___` на нужный код. Остальные строки менять не нужно.",
+     "starter": "with open(\"note.txt\", ___, encoding=\"utf-8\") as f:\n    f.write(\"Запись в файле\")\nwith open(\"note.txt\", ___, encoding=\"utf-8\") as f:\n    print(f.read())",
+     "hints": [
+      "Режим записи — \"w\", чтения — \"r\"."
+     ],
+     "solution": "with open(\"note.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\"Запись в файле\")\nwith open(\"note.txt\", \"r\", encoding=\"utf-8\") as f:\n    print(f.read())",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": "Запись в файле",
+       "assert": null,
        "hidden": false
       }
      ],
@@ -1021,6 +1106,29 @@
        "stdin": "",
        "expected": null,
        "assert": "open('s.csv', 'w', encoding='utf-8').write('date,product,qty,price\\n1,чай,2,100\\n1,кофе,1,300\\n2,чай,3,100\\n')\nr = report('s.csv')\nassert r == {'чай': 500.0, 'кофе': 300.0}, r\nassert list(r) == ['чай', 'кофе']",
+       "hidden": false
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l4_04_t6",
+     "difficulty": "medium",
+     "kind": "complete",
+     "title": "Разбор CSV",
+     "prompt": "Допишите код: модуль csv читает строки таблицы, нужно вывести имя и город из каждой строки после заголовка.\n\nЗамените каждый `___` на нужный код. Остальные строки менять не нужно.",
+     "starter": "import csv\nimport io\ndata = \"name,city\\nАня,Москва\\nБорис,Казань\\n\"\nreader = csv.___(io.StringIO(data))\nfor row in reader:\n    print(row[___], \"—\", row[\"city\"])",
+     "hints": [
+      "Строки как словари с ключами из заголовка даёт csv.DictReader.",
+      "Ключ для имени — \"name\"."
+     ],
+     "solution": "import csv\nimport io\ndata = \"name,city\\nАня,Москва\\nБорис,Казань\\n\"\nreader = csv.DictReader(io.StringIO(data))\nfor row in reader:\n    print(row[\"name\"], \"—\", row[\"city\"])",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": "Аня — Москва\nБорис — Казань",
+       "assert": null,
        "hidden": false
       }
      ],
@@ -1310,6 +1418,28 @@
       }
      ],
      "answer": null
+    },
+    {
+     "id": "l4_05_t6",
+     "difficulty": "easy",
+     "kind": "complete",
+     "title": "Импорт из модуля",
+     "prompt": "Допишите импорт, чтобы вычислить квадратный корень и вывести `4.0`.\n\nЗамените каждый `___` на нужный код. Остальные строки менять не нужно.",
+     "starter": "___ math ___ sqrt\nprint(sqrt(16))",
+     "hints": [
+      "Отдельное имя из модуля импортируется так: from модуль import имя."
+     ],
+     "solution": "from math import sqrt\nprint(sqrt(16))",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": "4.0",
+       "assert": null,
+       "hidden": false
+      }
+     ],
+     "answer": null
     }
    ],
    "quiz": [
@@ -1556,6 +1686,29 @@
        "stdin": "",
        "expected": null,
        "assert": "t = TodoList(); t.setup()\nt.add('Урок'); t.add('Конспект'); t.add('Тест')\nassert t.complete('Конспект') is True\nassert t.complete('Нет такой') is False\nassert t.pending() == ['Урок', 'Тест']",
+       "hidden": false
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l4_06_t6",
+     "difficulty": "easy",
+     "kind": "complete",
+     "title": "Первый класс",
+     "prompt": "Допишите класс `Dog` с методом `bark`, который выводит `Гав!`, и создание объекта.\n\nЗамените каждый `___` на нужный код. Остальные строки менять не нужно.",
+     "starter": "class Dog:\n    def bark(___):\n        print(\"Гав!\")\n\nrex = ___\nrex.bark()",
+     "hints": [
+      "Первый параметр метода — self.",
+      "Объект создаётся вызовом класса: Dog()."
+     ],
+     "solution": "class Dog:\n    def bark(self):\n        print(\"Гав!\")\n\nrex = Dog()\nrex.bark()",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": "Гав!",
+       "assert": null,
        "hidden": false
       }
      ],
@@ -1831,6 +1984,29 @@
       }
      ],
      "answer": null
+    },
+    {
+     "id": "l4_07_t6",
+     "difficulty": "medium",
+     "kind": "complete",
+     "title": "Конструктор и печать",
+     "prompt": "Допишите методы: `__init__` сохраняет название и цену, а `__str__` возвращает строку вида `Чай: 120 ₽`.\n\nЗамените каждый `___` на нужный код. Остальные строки менять не нужно.",
+     "starter": "class Product:\n    def ___(self, title, price):\n        self.title = title\n        self.price = price\n\n    def ___(self):\n        return f\"{self.title}: {self.price} ₽\"\n\nprint(Product(\"Чай\", 120))",
+     "hints": [
+      "Конструктор называется __init__.",
+      "print() использует метод __str__."
+     ],
+     "solution": "class Product:\n    def __init__(self, title, price):\n        self.title = title\n        self.price = price\n\n    def __str__(self):\n        return f\"{self.title}: {self.price} ₽\"\n\nprint(Product(\"Чай\", 120))",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": "Чай: 120 ₽",
+       "assert": null,
+       "hidden": false
+      }
+     ],
+     "answer": null
     }
    ],
    "quiz": [
@@ -2099,6 +2275,35 @@
        "expected": null,
        "assert": "c = CreditAccount('Ян')\nc.withdraw(800)\nassert c.balance == -800\ntry:\n    c.withdraw(300)\n    assert False, 'Лимит 1000 превышен'\nexcept ValueError:\n    pass\nc.deposit(800)\nassert c.balance == 0 and c.owner == 'Ян'",
        "hidden": false
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l4_08_t6",
+     "difficulty": "medium",
+     "kind": "complete",
+     "title": "Наследник",
+     "prompt": "Допишите класс `Cat`, унаследованный от `Animal`, который переопределяет метод `sound`.\n\nЗамените каждый `___` на нужный код. Остальные строки менять не нужно.",
+     "starter": "class Animal:\n    def sound(self):\n        return \"...\"\n\nclass Cat(___):\n    def sound(self):\n        return ___\n\nprint(Animal().sound())\nprint(Cat().sound())",
+     "hints": [
+      "Родительский класс указывается в скобках: class Cat(Animal).",
+      "Кошка говорит «Мяу»."
+     ],
+     "solution": "class Animal:\n    def sound(self):\n        return \"...\"\n\nclass Cat(Animal):\n    def sound(self):\n        return \"Мяу\"\n\nprint(Animal().sound())\nprint(Cat().sound())",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": "...\nМяу",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert issubclass(Cat, Animal)",
+       "hidden": true
       }
      ],
      "answer": null
@@ -2387,6 +2592,29 @@
       }
      ],
      "answer": null
+    },
+    {
+     "id": "l4_09_t6",
+     "difficulty": "hard",
+     "kind": "complete",
+     "title": "Защищённый баланс",
+     "prompt": "Допишите класс счёта: баланс хранится в «закрытом» атрибуте `_balance`, а снять больше, чем есть, нельзя (выводится `Недостаточно средств`).\n\nЗамените каждый `___` на нужный код. Остальные строки менять не нужно.",
+     "starter": "class Account:\n    def __init__(self):\n        self._balance = 0\n\n    def deposit(self, x):\n        self._balance += x\n\n    def withdraw(self, x):\n        if x > ___:\n            print(\"Недостаточно средств\")\n            return\n        self._balance -= x\n\n    @___\n    def balance(self):\n        return self._balance\n\nacc = Account()\nacc.deposit(100)\nacc.withdraw(30)\nacc.withdraw(500)\nprint(acc.balance)",
+     "hints": [
+      "Сравнивать нужно с текущим балансом: self._balance.",
+      "Метод, который читается как атрибут (acc.balance без скобок), помечают @property."
+     ],
+     "solution": "class Account:\n    def __init__(self):\n        self._balance = 0\n\n    def deposit(self, x):\n        self._balance += x\n\n    def withdraw(self, x):\n        if x > self._balance:\n            print(\"Недостаточно средств\")\n            return\n        self._balance -= x\n\n    @property\n    def balance(self):\n        return self._balance\n\nacc = Account()\nacc.deposit(100)\nacc.withdraw(30)\nacc.withdraw(500)\nprint(acc.balance)",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": "Недостаточно средств\n70",
+       "assert": null,
+       "hidden": false
+      }
+     ],
+     "answer": null
     }
    ],
    "quiz": [
@@ -2661,6 +2889,29 @@
        "stdin": "",
        "expected": null,
        "assert": "try:\n    Notifier()\n    assert False, 'Notifier должен быть абстрактным'\nexcept TypeError:\n    pass",
+       "hidden": false
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l4_10_t6",
+     "difficulty": "medium",
+     "kind": "complete",
+     "title": "Разные фигуры",
+     "prompt": "Допишите метод `area` у квадрата. Цикл вызывает один и тот же метод у разных объектов — это полиморфизм.\n\nЗамените каждый `___` на нужный код. Остальные строки менять не нужно.",
+     "starter": "class Circle:\n    def __init__(self, r):\n        self.r = r\n    def area(self):\n        return round(3.14 * self.r ** 2, 2)\n\nclass Square:\n    def __init__(self, a):\n        self.a = a\n    def ___(self):\n        return ___\n\nfor shape in [Circle(1), Square(3)]:\n    print(shape.area())",
+     "hints": [
+      "Метод должен называться так же: area.",
+      "Площадь квадрата — сторона в квадрате."
+     ],
+     "solution": "class Circle:\n    def __init__(self, r):\n        self.r = r\n    def area(self):\n        return round(3.14 * self.r ** 2, 2)\n\nclass Square:\n    def __init__(self, a):\n        self.a = a\n    def area(self):\n        return self.a ** 2\n\nfor shape in [Circle(1), Square(3)]:\n    print(shape.area())",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": "3.14\n9",
+       "assert": null,
        "hidden": false
       }
      ],
@@ -2947,6 +3198,29 @@
       }
      ],
      "answer": null
+    },
+    {
+     "id": "l4_11_t6",
+     "difficulty": "medium",
+     "kind": "complete",
+     "title": "Ручной итератор",
+     "prompt": "Допишите функции: получите итератор списка и достаньте из него первые два элемента.\n\nЗамените каждый `___` на нужный код. Остальные строки менять не нужно.",
+     "starter": "it = ___([10, 20, 30])\nprint(___(it))\nprint(next(it))",
+     "hints": [
+      "Итератор возвращает iter().",
+      "Следующий элемент даёт next()."
+     ],
+     "solution": "it = iter([10, 20, 30])\nprint(next(it))\nprint(next(it))",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": "10\n20",
+       "assert": null,
+       "hidden": false
+      }
+     ],
+     "answer": null
     }
    ],
    "quiz": [
@@ -3208,6 +3482,34 @@
        "stdin": "",
        "expected": null,
        "assert": "assert errors('') == []",
+       "hidden": true
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l4_12_t6",
+     "difficulty": "medium",
+     "kind": "complete",
+     "title": "Генератор квадратов",
+     "prompt": "Допишите генератор: функция `squares(n)` по одному отдаёт квадраты чисел от 1 до n.\n\nЗамените каждый `___` на нужный код. Остальные строки менять не нужно.",
+     "starter": "def squares(n):\n    for i in range(1, n + 1):\n        ___ i * i\n\nprint(list(squares(int(input()))))",
+     "hints": [
+      "Генератор отдаёт значения через yield."
+     ],
+     "solution": "def squares(n):\n    for i in range(1, n + 1):\n        yield i * i\n\nprint(list(squares(int(input()))))",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "4",
+       "expected": "[1, 4, 9, 16]",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "1",
+       "expected": "[1]",
+       "assert": null,
        "hidden": true
       }
      ],
@@ -3476,6 +3778,29 @@
       }
      ],
      "answer": null
+    },
+    {
+     "id": "l4_13_t6",
+     "difficulty": "hard",
+     "kind": "complete",
+     "title": "Декоратор-рамка",
+     "prompt": "Допишите декоратор `framed`: он выводит `---` до и после вызова функции.\n\nЗамените каждый `___` на нужный код. Остальные строки менять не нужно.",
+     "starter": "def framed(func):\n    def wrapper():\n        print(\"---\")\n        ___\n        print(\"---\")\n    return ___\n\n@framed\ndef hello():\n    print(\"Привет\")\n\nhello()",
+     "hints": [
+      "Внутри обёртки нужно вызвать исходную функцию.",
+      "Декоратор возвращает обёртку wrapper (без скобок)."
+     ],
+     "solution": "def framed(func):\n    def wrapper():\n        print(\"---\")\n        func()\n        print(\"---\")\n    return wrapper\n\n@framed\ndef hello():\n    print(\"Привет\")\n\nhello()",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": "---\nПривет\n---",
+       "assert": null,
+       "hidden": false
+      }
+     ],
+     "answer": null
     }
    ],
    "quiz": [
@@ -3736,6 +4061,28 @@
        "stdin": "",
        "expected": null,
        "assert": "acc = {'a': 100, 'b': 0}\nref = acc\ntry:\n    with Transaction(acc) as d:\n        d['a'] -= 30\n        raise RuntimeError('сбой')\nexcept RuntimeError:\n    pass\nassert acc == {'a': 100, 'b': 0} and acc is ref",
+       "hidden": false
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l4_14_t6",
+     "difficulty": "hard",
+     "kind": "complete",
+     "title": "Свой контекстный менеджер",
+     "prompt": "Допишите методы, нужные для `with`: при входе выводится `Начало`, при выходе — `Конец`.\n\nЗамените каждый `___` на нужный код. Остальные строки менять не нужно.",
+     "starter": "class Section:\n    def ___(self):\n        print(\"Начало\")\n        return self\n\n    def ___(self, exc_type, exc, tb):\n        print(\"Конец\")\n        return False\n\nwith Section():\n    print(\"Работа\")",
+     "hints": [
+      "with вызывает __enter__ при входе и __exit__ при выходе."
+     ],
+     "solution": "class Section:\n    def __enter__(self):\n        print(\"Начало\")\n        return self\n\n    def __exit__(self, exc_type, exc, tb):\n        print(\"Конец\")\n        return False\n\nwith Section():\n    print(\"Работа\")",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": "Начало\nРабота\nКонец",
+       "assert": null,
        "hidden": false
       }
      ],

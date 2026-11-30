@@ -196,6 +196,29 @@
       }
      ],
      "answer": null
+    },
+    {
+     "id": "l3_01_t6",
+     "difficulty": "easy",
+     "kind": "complete",
+     "title": "Функция-приветствие",
+     "prompt": "Допишите определение функции `hello`, которая выводит `Привет из функции!`, и её вызов.\n\nЗамените каждый `___` на нужный код. Остальные строки менять не нужно.",
+     "starter": "___ hello():\n    print(\"Привет из функции!\")\n\n___",
+     "hints": [
+      "Функция объявляется словом def.",
+      "Чтобы функция сработала, её нужно вызвать: hello()."
+     ],
+     "solution": "def hello():\n    print(\"Привет из функции!\")\n\nhello()",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": "Привет из функции!",
+       "assert": null,
+       "hidden": false
+      }
+     ],
+     "answer": null
     }
    ],
    "quiz": [
@@ -544,6 +567,34 @@
       }
      ],
      "answer": null
+    },
+    {
+     "id": "l3_02_t7",
+     "difficulty": "easy",
+     "kind": "complete",
+     "title": "Площадь прямоугольника",
+     "prompt": "Допишите функцию `area(a, b)`, которая возвращает площадь прямоугольника.\n\nЗамените каждый `___` на нужный код. Остальные строки менять не нужно.",
+     "starter": "def area(a, b):\n    ___\n\nprint(area(3, 4))",
+     "hints": [
+      "Результат функции передаётся через return."
+     ],
+     "solution": "def area(a, b):\n    return a * b\n\nprint(area(3, 4))",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": "12",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "",
+       "expected": null,
+       "assert": "assert area(2, 5) == 10\nassert area(0, 7) == 0",
+       "hidden": true
+      }
+     ],
+     "answer": null
     }
    ],
    "quiz": [
@@ -834,6 +885,29 @@
       }
      ],
      "answer": null
+    },
+    {
+     "id": "l3_03_t6",
+     "difficulty": "medium",
+     "kind": "complete",
+     "title": "Значение по умолчанию",
+     "prompt": "Допишите функцию `greet(name, greeting=...)`: по умолчанию приветствие `Привет`, но его можно передать именованным аргументом.\n\nЗамените каждый `___` на нужный код. Остальные строки менять не нужно.",
+     "starter": "def greet(name, greeting=___):\n    return f\"{greeting}, {name}!\"\n\nprint(greet(\"Аня\"))\nprint(greet(\"Борис\", greeting=___))",
+     "hints": [
+      "Значение по умолчанию пишется после = в списке параметров.",
+      "Во втором вызове нужно приветствие «Здравствуйте»."
+     ],
+     "solution": "def greet(name, greeting=\"Привет\"):\n    return f\"{greeting}, {name}!\"\n\nprint(greet(\"Аня\"))\nprint(greet(\"Борис\", greeting=\"Здравствуйте\"))",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": "Привет, Аня!\nЗдравствуйте, Борис!",
+       "assert": null,
+       "hidden": false
+      }
+     ],
+     "answer": null
     }
    ],
    "quiz": [
@@ -1079,6 +1153,28 @@
        "stdin": "",
        "expected": null,
        "assert": "a = make_counter()\nb = make_counter()\na(); a()\nassert b() == 1, 'Счётчики должны быть независимыми'\nassert a() == 3",
+       "hidden": false
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l3_04_t6",
+     "difficulty": "medium",
+     "kind": "complete",
+     "title": "Счётчик вызовов",
+     "prompt": "Функция `tick()` должна увеличивать глобальный счётчик. Допишите объявление, без которого Python выдаёт UnboundLocalError.\n\nЗамените каждый `___` на нужный код. Остальные строки менять не нужно.",
+     "starter": "count = 0\n\ndef tick():\n    ___ count\n    count += 1\n\ntick()\ntick()\ntick()\nprint(count)",
+     "hints": [
+      "Чтобы менять глобальную переменную внутри функции, нужно ключевое слово global."
+     ],
+     "solution": "count = 0\n\ndef tick():\n    global count\n    count += 1\n\ntick()\ntick()\ntick()\nprint(count)",
+     "explanation": "Без global присваивание count += 1 делает count локальной, а она ещё не создана.",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": "3",
+       "assert": null,
        "hidden": false
       }
      ],
@@ -1341,6 +1437,29 @@
        "expected": "a, b",
        "assert": null,
        "hidden": true
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l3_05_t6",
+     "difficulty": "medium",
+     "kind": "complete",
+     "title": "Сортировка по длине",
+     "prompt": "Допишите lambda, чтобы слова отсортировались по длине (короткие первыми).\n\nЗамените каждый `___` на нужный код. Остальные строки менять не нужно.",
+     "starter": "words = [\"питон\", \"код\", \"программа\", \"ии\"]\nprint(sorted(words, key=___))",
+     "hints": [
+      "key получает функцию от одного элемента.",
+      "lambda w: len(w)"
+     ],
+     "solution": "words = [\"питон\", \"код\", \"программа\", \"ии\"]\nprint(sorted(words, key=lambda w: len(w)))",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "",
+       "expected": "['ии', 'код', 'питон', 'программа']",
+       "assert": null,
+       "hidden": false
       }
      ],
      "answer": null
@@ -1689,6 +1808,41 @@
       }
      ],
      "answer": null
+    },
+    {
+     "id": "l3_06_t7",
+     "difficulty": "hard",
+     "kind": "complete",
+     "title": "Сумма цифр рекурсией",
+     "prompt": "Допишите рекурсивную функцию `digit_sum(n)`: сумма цифр неотрицательного числа. Базовый случай — однозначное число.\n\nЗамените каждый `___` на нужный код. Остальные строки менять не нужно.",
+     "starter": "def digit_sum(n):\n    if n < 10:\n        return ___\n    return n % 10 + ___\n\nprint(digit_sum(int(input())))",
+     "hints": [
+      "Сумма цифр однозначного числа — само число.",
+      "Последняя цифра — n % 10, остальные — n // 10."
+     ],
+     "solution": "def digit_sum(n):\n    if n < 10:\n        return n\n    return n % 10 + digit_sum(n // 10)\n\nprint(digit_sum(int(input())))",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "1234",
+       "expected": "10",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "7",
+       "expected": "7",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "1000",
+       "expected": "1",
+       "assert": null,
+       "hidden": true
+      }
+     ],
+     "answer": null
     }
    ],
    "quiz": [
@@ -1958,6 +2112,34 @@
       {
        "stdin": "3",
        "expected": "Все положительные: Да\nЕсть пятёрки: Нет\nСредний балл: 3.0\nПо убыванию: 3",
+       "assert": null,
+       "hidden": true
+      }
+     ],
+     "answer": null
+    },
+    {
+     "id": "l3_07_t6",
+     "difficulty": "medium",
+     "kind": "complete",
+     "title": "Встроенные помощники",
+     "prompt": "Допишите встроенные функции: выведите максимум, минимум и сумму введённых чисел.\n\nЗамените каждый `___` на нужный код. Остальные строки менять не нужно.",
+     "starter": "nums = list(map(int, input().split()))\nprint(___(nums), ___(nums), ___(nums))",
+     "hints": [
+      "max(), min() и sum() принимают список."
+     ],
+     "solution": "nums = list(map(int, input().split()))\nprint(max(nums), min(nums), sum(nums))",
+     "explanation": "",
+     "tests": [
+      {
+       "stdin": "3 9 1",
+       "expected": "9 1 13",
+       "assert": null,
+       "hidden": false
+      },
+      {
+       "stdin": "-5 5",
+       "expected": "5 -5 0",
        "assert": null,
        "hidden": true
       }

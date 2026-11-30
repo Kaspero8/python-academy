@@ -15,7 +15,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
+import com.pythonacademy.app.ui.components.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -109,7 +109,8 @@ fun QuizScreen(vm: AppViewModel, nav: NavHostController, lessonId: String) {
                         scope.launch {
                             val correct = qs.indices.count { isCorrect(qs[it], answers[it]) }
                             val json = Json.encodeToString(ListSerializer(String.serializer()), answers.map { it ?: "" })
-                            val (id, _) = vm.c.progress.submitQuiz(lesson, correct, qs.size, json)
+                            val wrong = qs.indices.filter { !isCorrect(qs[it], answers[it]) }.toSet()
+                            val (id, _) = vm.c.progress.submitQuiz(lesson, correct, qs.size, json, wrong)
                             nav.navigate(Routes.quizResult(id)) { popUpTo(Routes.quiz(lessonId)) { inclusive = true } }
                         }
                     }) { Text("Завершить тест") }
