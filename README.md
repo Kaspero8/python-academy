@@ -12,7 +12,7 @@ Android-приложение на русском языке. Настоящий 
 ![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-[**⬇️ Скачать APK**](https://github.com/Kaspero8/python-academy/releases/latest) · [Возможности](#-возможности) · [Установка](#-установка) · [Сборка](#-сборка-из-исходников) · [Архитектура](#-архитектура)
+[**⬇️ Скачать APK**](https://github.com/Kaspero8/python-academy/raw/main/apk/PythonAcademy-1.0.0.apk) · [Возможности](#-возможности) · [Установка](#-установка) · [Сборка](#-сборка-из-исходников) · [Архитектура](#-архитектура)
 
 <img src="docs/screenshots/screenshot-home.png" width="250" alt="Главный экран"/>
 <img src="docs/screenshots/screenshot-editor.png" width="250" alt="Редактор с запуском Python"/>
@@ -68,7 +68,8 @@ CPython 3.13 работает прямо на телефоне (через [Chaq
 
 ## 📥 Установка
 
-1. Скачайте `PythonAcademy-1.0.0.apk` со страницы [Releases](https://github.com/Kaspero8/python-academy/releases/latest) прямо на телефон.
+1. Скачайте [`PythonAcademy-1.0.0.apk`](https://github.com/Kaspero8/python-academy/raw/main/apk/PythonAcademy-1.0.0.apk) прямо на телефон (файл лежит в папке [`apk/`](apk/)).
+   SHA-256: `0202064299e8281fddf68ad3bb2b7dd900b2d2e3825c073d3245c88d26873f1a`
 2. Откройте файл. Android попросит разрешить установку из этого источника: разрешите.
 3. Нажмите «Установить». Если Google Play Protect предупредит о незнакомом приложении, выберите «Всё равно установить»: APK подписан ключом разработчика, а не Google Play.
 4. Чтобы добавить виджеты, сделайте долгое нажатие на рабочем столе → «Виджеты» → Python Academy.
