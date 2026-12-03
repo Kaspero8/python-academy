@@ -6,7 +6,10 @@
 
 Android-приложение на русском языке. Настоящий Python 3.13 прямо на устройстве, курс работает без интернета.
 
+**Новое: версия для компьютера** — Windows, macOS и Linux (включая Omarchy/Hyprland). Тот же курс, Python уже внутри. [Подробнее и установка →](desktop/README.md)
+
 [![Build APK](https://github.com/Kaspero8/python-academy/actions/workflows/build.yml/badge.svg)](https://github.com/Kaspero8/python-academy/actions/workflows/build.yml)
+[![Desktop](https://github.com/Kaspero8/python-academy/actions/workflows/desktop.yml/badge.svg)](https://github.com/Kaspero8/python-academy/actions/workflows/desktop.yml)
 ![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white)
 ![Kotlin](https://img.shields.io/badge/Kotlin-2.2-7F52FF?logo=kotlin&logoColor=white)
 ![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)
