@@ -7,7 +7,7 @@ name: Desktop (Windows, macOS, Linux)
 
 on:
   push:
-    branches: [main, 'claude/**']
+    branches: [main]
     paths: ['desktop/**', 'app/src/main/assets/course/**', 'app/src/main/python/**', '.github/workflows/desktop.yml']
   pull_request:
     paths: ['desktop/**', 'app/src/main/assets/course/**', 'app/src/main/python/**', '.github/workflows/desktop.yml']
