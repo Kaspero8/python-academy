@@ -3,13 +3,13 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import * as esbuild from 'esbuild';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const out = path.join(root, 'test', '.domain.mjs');
 await esbuild.build({ entryPoints: [path.join(root, 'src', 'renderer', 'domain.js')], outfile: out, format: 'esm', bundle: true, logLevel: 'error' });
-const d = await import(out + `?${Date.now()}`);
+const d = await import(pathToFileURL(out).href);
 fs.rmSync(out);
 
 const index = JSON.parse(fs.readFileSync(path.join(root, 'gen', 'course', 'index.json'), 'utf8'));
