@@ -32,5 +32,8 @@ if (fs.existsSync(bin)) {
   for (const f of fs.readdirSync(bin)) if (/^(pip|idle|pydoc|2to3)|-config$/.test(f)) fs.rmSync(path.join(bin, f), { force: true });
 }
 const exe = process.platform === 'win32' ? path.join(dest, 'python.exe') : path.join(dest, 'bin', 'python3');
+// Заранее компилируем стандартную библиотеку: быстрее старт, и Python ничего не пишет внутрь
+// приложения (на macOS это сломало бы подпись бандла).
+execFileSync(exe, ['-I', '-m', 'compileall', '-q', '-j', '0', lib], { stdio: 'inherit' });
 const out = execFileSync(exe, ['-I', '-c', 'import sys, platform; print(sys.version.split()[0], platform.machine())']).toString().trim();
 console.log(`Встроенный Python: ${out} → ${dest}`);

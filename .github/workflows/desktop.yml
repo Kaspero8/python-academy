@@ -70,18 +70,18 @@ jobs:
       - name: Smoke test packaged Python (Linux)
         if: runner.os == 'Linux'
         run: |
-          ./release/linux-unpacked/resources/python/bin/python3 -I -c "import sys, tkinter, sqlite3, json; print(sys.version)"
+          ./release/linux-unpacked/resources/python/bin/python3 -I -B -c "import sys, tkinter, sqlite3, json; print(sys.version)"
       - name: Smoke test packaged Python (macOS)
         if: runner.os == 'macOS'
         run: |
           APP=$(ls -d release/mac*/Python\ Academy.app | head -1)
-          "$APP/Contents/Resources/python/bin/python3" -I -c "import sys, sqlite3, json; print(sys.version)"
+          "$APP/Contents/Resources/python/bin/python3" -I -B -c "import sys, sqlite3, json; print(sys.version)"
           codesign --verify --deep --strict --verbose=2 "$APP"
       - name: Smoke test packaged Python (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          & ".\release\win-unpacked\resources\python\python.exe" -I -c "import sys, sqlite3, json; print(sys.version)"
+          & ".\release\win-unpacked\resources\python\python.exe" -I -B -c "import sys, sqlite3, json; print(sys.version)"
       - uses: actions/upload-artifact@v4
         with:
           name: PythonAcademy-${{ runner.os }}-${{ runner.arch }}
