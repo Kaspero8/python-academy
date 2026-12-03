@@ -36,6 +36,23 @@ function Shell() {
   }, [route.name, route.params.join('/')]);
   useEffect(() => {
     const f = (e) => {
+      // Масштаб и полный экран (строки меню на Windows/Linux нет, чтобы Alt её не открывал).
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && ['=', '+', 'Equal', 'NumpadAdd'].some((k) => e.key === k || e.code === k)) {
+        e.preventDefault();
+        return window.pa.zoom(1);
+      }
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === '-' || e.code === 'Minus' || e.code === 'NumpadSubtract')) {
+        e.preventDefault();
+        return window.pa.zoom(-1);
+      }
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.code === 'Digit0' || e.code === 'Numpad0')) {
+        e.preventDefault();
+        return window.pa.zoom(0);
+      }
+      if (e.key === 'F11') {
+        e.preventDefault();
+        return window.pa.toggleFullscreen();
+      }
       if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K' || (e.key === 'f' && !e.target.closest?.('.cm-editor')))) {
         e.preventDefault();
         go('/search');

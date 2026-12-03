@@ -1,3 +1,4 @@
+import { useState } from 'preact/hooks';
 import { app, mutate, go, useApp } from '../state.js';
 import { summary, dailyState, answerDaily, nextMilestone, daysWord, dueReviews } from '../domain.js';
 import { Card, Button, Emoji, ProgressRing, ProgressBar, Pill, CodeBlock, Inline } from '../ui.jsx';
@@ -26,6 +27,7 @@ export function Home() {
   return (
     <div class="page">
       <h1 class="hello">{hello} <Emoji name="wave" size={34} /></h1>
+      {app.update?.available && <UpdateCard u={app.update} />}
       <div class="grid-home">
         <Card tone="accent" class="hero">
           <div class="hero-row">
@@ -119,6 +121,37 @@ function DailyQuestion({ daily }) {
         </p>
       )}
       {answered && <Pill>Новый вопрос — завтра</Pill>}
+    </Card>
+  );
+}
+
+function UpdateCard({ u }) {
+  const [copied, setCopied] = useState(false);
+  const cmd = u.kind === 'pacman' && u.file
+    ? `cd ~/Downloads && curl -LO ${u.url} && sudo pacman -U ${u.file}`
+    : u.kind === 'deb' && u.file
+      ? `cd ~/Downloads && curl -LO ${u.url} && sudo apt install ./${u.file}`
+      : null;
+  const copy = () => navigator.clipboard.writeText(cmd).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); });
+  return (
+    <Card tone="green" class="update-card">
+      <h3><Emoji name="sparkles" size={22} /> Вышла новая версия {u.latest}</h3>
+      <p>У вас {u.current}. Прогресс и программы сохранятся — они хранятся отдельно от приложения.</p>
+      {cmd ? (
+        <>
+          <p>Вставьте в терминал (Super + Enter) — команда скачает и установит обновление:</p>
+          <pre class="mono update-cmd">{cmd}</pre>
+          <div class="row gap wrap">
+            <Button onClick={copy}>{copied ? 'Скопировано' : 'Скопировать команду'}</Button>
+            <Button kind="ghost" onClick={() => window.pa.openExternal(u.page)}>Что нового</Button>
+          </div>
+        </>
+      ) : (
+        <div class="row gap wrap">
+          <Button onClick={() => window.pa.openExternal(u.url)}>Скачать {u.file || 'обновление'}</Button>
+          <Button kind="ghost" onClick={() => window.pa.openExternal(u.page)}>Что нового</Button>
+        </div>
+      )}
     </Card>
   );
 }

@@ -1,7 +1,7 @@
 // Мост между интерфейсом и главным процессом: только нужные функции, без доступа к Node.
 'use strict';
 
-const { contextBridge, ipcRenderer } = require('electron');
+const { contextBridge, ipcRenderer, webFrame } = require('electron');
 
 const listeners = new Map();
 const early = new Map(); // события, пришедшие раньше, чем вернулся id запуска
@@ -39,6 +39,11 @@ contextBridge.exposeInMainWorld('pa', {
     }
     return id;
   },
+  /** Масштаб интерфейса: +1, -1 или 0 (сброс). */
+  zoom: (step) => webFrame.setZoomLevel(step === 0 ? 0 : Math.max(-3, Math.min(4, webFrame.getZoomLevel() + step * 0.5))),
+  getZoom: () => webFrame.getZoomLevel(),
+  checkUpdate: () => ipcRenderer.invoke('update:check'),
+  toggleFullscreen: () => ipcRenderer.send('win:fullscreen'),
   sendInput: (id, line) => ipcRenderer.send('py:input', id, line),
   stopPython: (id) => ipcRenderer.send('py:stop', id),
 });

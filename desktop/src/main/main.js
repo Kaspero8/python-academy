@@ -1,7 +1,7 @@
 // Python Academy для компьютера — главный процесс Electron.
 'use strict';
 
-const { app, BrowserWindow, ipcMain, shell, dialog, nativeTheme, Menu } = require('electron');
+const { app, BrowserWindow, ipcMain, shell, dialog, nativeTheme, Menu, net } = require('electron');
 const fs = require('node:fs');
 const path = require('node:path');
 const { PythonEngine, findPython } = require('./python');
@@ -55,7 +55,6 @@ function createWindow() {
     title: 'Python Academy',
     backgroundColor: nativeTheme.shouldUseDarkColors ? '#0b0b0d' : '#f5f5f7',
     icon: path.join(__dirname, '..', '..', 'assets', 'icon.png'),
-    autoHideMenuBar: true,
     show: false,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
@@ -66,6 +65,9 @@ function createWindow() {
     },
   });
   if (bounds.maximized) win.maximize();
+  if (process.platform !== 'darwin') {
+    win.setMenuBarVisibility(false);
+  }
   win.once('ready-to-show', () => win.show());
   win.loadFile(path.join(__dirname, '..', '..', 'dist', 'index.html'));
 
@@ -95,6 +97,13 @@ function createWindow() {
 
 function buildMenu() {
   const isMac = process.platform === 'darwin';
+  // Windows и Linux: без строки меню. Иначе Alt (в Omarchy язык переключается двойным Alt)
+  // открывает меню «Файл / Правка / Вид». Копирование, вставка и отмена работают и без меню,
+  // масштаб (Ctrl +/−/0) и полный экран (F11) обрабатывает интерфейс.
+  if (!isMac) {
+    Menu.setApplicationMenu(null);
+    return;
+  }
   const template = [
     ...(isMac ? [{ role: 'appMenu' }] : []),
     {
@@ -203,9 +212,69 @@ function registerIpc() {
     desktop: process.platform === 'linux' ? process.env.XDG_CURRENT_DESKTOP || '' : '',
     dataDir: app.getPath('userData'),
   }));
+  ipcMain.handle('update:check', () => checkForUpdate());
+  ipcMain.on('win:fullscreen', () => win && win.setFullScreen(!win.isFullScreen()));
   ipcMain.handle('app:openExternal', (_e, url) => {
     if (/^https:\/\//.test(String(url))) shell.openExternal(String(url));
   });
+}
+
+// ---------------------------------------------------------------- обновления
+// Приложение раз в запуск смотрит последний релиз desktop-v* на GitHub и, если он новее,
+// показывает на главной, какой файл скачать для этой системы и способа установки.
+const RELEASES = 'https://api.github.com/repos/Kaspero8/python-academy/releases?per_page=20';
+
+function installKind() {
+  const exe = process.execPath;
+  if (process.platform === 'win32') return /AppData[\\/]Local[\\/]Programs/i.test(exe) ? 'windows-setup' : 'windows-zip';
+  if (process.platform === 'darwin') return `mac-${process.arch}`;
+  if (process.env.APPIMAGE) return 'appimage';
+  if (exe.startsWith('/opt/')) {
+    if (fs.existsSync('/usr/bin/pacman')) return 'pacman';
+    if (fs.existsSync('/usr/bin/dpkg')) return 'deb';
+  }
+  return 'linux-tar';
+}
+
+const newer = (a, b) => {
+  const pa = a.split('.').map(Number);
+  const pb = b.split('.').map(Number);
+  for (let i = 0; i < 3; i++) if ((pa[i] || 0) !== (pb[i] || 0)) return (pa[i] || 0) > (pb[i] || 0);
+  return false;
+};
+
+async function checkForUpdate() {
+  try {
+    const res = await net.fetch(RELEASES, { headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'PythonAcademy-Desktop' } });
+    if (!res.ok) return { error: `GitHub: ${res.status}` };
+    const list = await res.json();
+    const rel = list.find((r) => !r.draft && !r.prerelease && /^desktop-v\d+\.\d+\.\d+$/.test(r.tag_name));
+    if (!rel) return { current: app.getVersion(), available: false };
+    const latest = rel.tag_name.replace('desktop-v', '');
+    const kind = installKind();
+    const pattern = {
+      'windows-setup': /windows-setup\.exe$/,
+      'windows-zip': /win-x64\.zip$/,
+      'mac-arm64': /mac-arm64\.dmg$/,
+      'mac-x64': /mac-x64\.dmg$/,
+      appimage: /\.AppImage$/,
+      pacman: /\.pacman$/,
+      deb: /\.deb$/,
+      'linux-tar': /linux-x64\.tar\.gz$/,
+    }[kind];
+    const asset = rel.assets.find((a) => pattern.test(a.name));
+    return {
+      current: app.getVersion(),
+      latest,
+      available: newer(latest, app.getVersion()),
+      kind,
+      page: rel.html_url,
+      file: asset ? asset.name : null,
+      url: asset ? asset.browser_download_url : rel.html_url,
+    };
+  } catch (e) {
+    return { error: String(e && e.message ? e.message : e) };
+  }
 }
 
 app.on('second-instance', () => {

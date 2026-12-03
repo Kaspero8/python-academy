@@ -10,6 +10,7 @@ export const app = {
   toasts: [],
   info: null,
   python: null,
+  update: null,
 };
 const subs = new Set();
 let saveTimer = null;
@@ -40,6 +41,10 @@ export async function boot() {
     applyTheme(app.D.settings.theme);
     app.ready = true;
     save();
+    window.pa.checkUpdate().then((u) => {
+      app.update = u;
+      notify();
+    });
     window.pa.pythonInfo().then((p) => {
       app.python = p;
       notify();

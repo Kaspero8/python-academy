@@ -414,3 +414,6 @@ button, input, textarea, select { font: inherit; color: inherit; }
   .card { border: none; box-shadow: none; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+
+.update-card { margin-bottom: 16px; }
+.update-cmd { background: rgba(0,0,0,0.08); padding: 10px 12px; border-radius: 10px; white-space: pre-wrap; word-break: break-all; margin: 0; user-select: all; }
