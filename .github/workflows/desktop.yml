@@ -1,0 +1,118 @@
+name: Desktop (Windows, macOS, Linux)
+
+# Сборка Python Academy для компьютера на настоящих Windows, macOS и Linux.
+# На каждой ОС сначала прогоняется весь курс через встроенный Python (npm test),
+# затем собираются установщики. Готовые файлы — в артефактах запуска,
+# а при push в main — ещё и в GitHub Release «desktop-v<версия>».
+
+on:
+  push:
+    branches: [main, 'claude/**']
+    paths: ['desktop/**', 'app/src/main/assets/course/**', 'app/src/main/python/**', '.github/workflows/desktop.yml']
+  pull_request:
+    paths: ['desktop/**', 'app/src/main/assets/course/**', 'app/src/main/python/**', '.github/workflows/desktop.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Linux x64
+            os: ubuntu-22.04
+            args: --linux --x64
+          - name: Windows x64
+            os: windows-latest
+            args: --win --x64
+          - name: macOS Apple Silicon
+            os: macos-14
+            args: --mac --arm64
+          - name: macOS Intel
+            os: macos-15-intel
+            args: --mac --x64
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: '0.13.9'
+      - name: Tools for .pacman package
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libarchive-tools
+      - run: npm ci
+      - name: Embedded CPython 3.13
+        run: node scripts/fetch-python.mjs 3.13
+      - name: Whole course through the embedded Python
+        run: npm test
+      - name: Build renderer
+        run: npm run build
+      - name: Package
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: npx electron-builder ${{ matrix.args }} --publish never
+      - name: Smoke test packaged Python (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          ./release/linux-unpacked/resources/python/bin/python3 -I -c "import sys, tkinter, sqlite3, json; print(sys.version)"
+      - name: Smoke test packaged Python (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          APP=$(ls -d release/mac*/Python\ Academy.app | head -1)
+          "$APP/Contents/Resources/python/bin/python3" -I -c "import sys, sqlite3, json; print(sys.version)"
+          codesign --verify --deep --verbose=2 "$APP" || true
+      - name: Smoke test packaged Python (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          & ".\release\win-unpacked\resources\python\python.exe" -I -c "import sys, sqlite3, json; print(sys.version)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PythonAcademy-${{ runner.os }}-${{ runner.arch }}
+          if-no-files-found: error
+          path: |
+            desktop/release/*.exe
+            desktop/release/*.zip
+            desktop/release/*.dmg
+            desktop/release/*.AppImage
+            desktop/release/*.deb
+            desktop/release/*.pacman
+            desktop/release/*.tar.gz
+
+  release:
+    name: GitHub Release
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+      - name: Version
+        id: v
+        run: echo "version=$(node -p "require('./desktop/package.json').version")" >> "$GITHUB_OUTPUT"
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: desktop-v${{ steps.v.outputs.version }}
+          name: Python Academy для компьютера ${{ steps.v.outputs.version }}
+          body_path: desktop/RELEASE_NOTES.md
+          files: out/*
+          overwrite_files: true

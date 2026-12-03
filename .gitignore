@@ -13,3 +13,11 @@ __pycache__/
 *.jks
 keystore.properties
 signing/
+
+# Десктопная версия: зависимости и сборки
+desktop/node_modules/
+desktop/dist/
+desktop/gen/
+desktop/pyrt/
+desktop/release/
+desktop/test/.domain.mjs

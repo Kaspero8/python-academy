@@ -39,7 +39,6 @@ BLOCKED_MODULES = {
     "posix", "nt", "_io", "_ctypes", "_posixshmem", "mmap",
 }
 
-_state = threading.local()
 _stop_flags = {}
 _stop_lock = threading.Lock()
 _sandbox_dir = None
@@ -80,6 +79,9 @@ class _LimitedWriter(io.TextIOBase):
         self.pending = []
         self.pending_len = 0
         self.last_flush = time.monotonic()
+        # Счётчик — у объекта, а не в threading.local: так print() из потоков,
+        # которые создала программа, тоже попадает в вывод.
+        self.out_len = 0
 
     def writable(self):
         return True
@@ -87,13 +89,13 @@ class _LimitedWriter(io.TextIOBase):
     def write(self, s):
         if not isinstance(s, str):
             raise TypeError("write() argument must be str")
-        total = _state.out_len + len(s)
+        total = self.out_len + len(s)
         if total > MAX_OUTPUT_CHARS:
-            self._add(s[: max(0, MAX_OUTPUT_CHARS - _state.out_len)])
-            _state.out_len = MAX_OUTPUT_CHARS
+            self._add(s[: max(0, MAX_OUTPUT_CHARS - self.out_len)])
+            self.out_len = MAX_OUTPUT_CHARS
             self.flush()
             raise OutputLimitExceeded()
-        _state.out_len = total
+        self.out_len = total
         self._add(s)
         return len(s)
 
@@ -471,7 +473,6 @@ def _format_error(exc, code_lines):
 
 def _execute(code, stdin_text, timeout, run_id, echo_input, extra_code=None, bridge=None):
     out = []
-    _state.out_len = 0
     stdin_lines = stdin_text.split("\n") if stdin_text else []
     if stdin_lines and stdin_lines[-1] == "":
         stdin_lines.pop()
