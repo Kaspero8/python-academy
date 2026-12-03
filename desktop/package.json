@@ -90,7 +90,7 @@
       ],
       "category": "public.app-category.education",
       "icon": "assets/icon.png",
-      "identity": "-",
+      "identity": null,
       "hardenedRuntime": false,
       "gatekeeperAssess": false
     },
@@ -142,7 +142,8 @@
         "libcups",
         "xdg-utils"
       ]
-    }
+    },
+    "afterPack": "scripts/after-pack.cjs"
   },
   "desktopName": "python-academy.desktop"
 }

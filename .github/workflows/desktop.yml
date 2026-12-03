@@ -76,7 +76,7 @@ jobs:
         run: |
           APP=$(ls -d release/mac*/Python\ Academy.app | head -1)
           "$APP/Contents/Resources/python/bin/python3" -I -c "import sys, sqlite3, json; print(sys.version)"
-          codesign --verify --deep --verbose=2 "$APP" || true
+          codesign --verify --deep --strict --verbose=2 "$APP"
       - name: Smoke test packaged Python (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
