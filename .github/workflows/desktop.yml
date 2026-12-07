@@ -13,8 +13,10 @@ on:
     paths: ['desktop/**', 'app/src/main/assets/course/**', 'app/src/main/python/**', '.github/workflows/desktop.yml']
   workflow_dispatch:
 
+# Сборки (npm ci запускает сторонние скрипты пакетов) получают токен только на чтение.
+# Запись — только у задачи release.
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: desktop-${{ github.ref }}
@@ -45,6 +47,8 @@ jobs:
         working-directory: desktop
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -71,6 +75,14 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           ./release/linux-unpacked/resources/python/bin/python3 -I -B -c "import sys, tkinter, sqlite3, json; print(sys.version)"
+      - name: Electron fuses are set (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          npx --no-install @electron/fuses read --app release/linux-unpacked/python-academy | tee fuses.txt
+          grep -q 'RunAsNode is Disabled' fuses.txt
+          grep -q 'EnableNodeOptionsEnvironmentVariable is Disabled' fuses.txt
+          grep -q 'EnableNodeCliInspectArguments is Disabled' fuses.txt
+          grep -q 'OnlyLoadAppFromAsar is Enabled' fuses.txt
       - name: Smoke test packaged Python (macOS)
         if: runner.os == 'macOS'
         run: |
@@ -100,8 +112,12 @@ jobs:
     needs: build
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
           path: out

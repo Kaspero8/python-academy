@@ -18,6 +18,10 @@ object NotePrinter {
     fun print(context: Context, lesson: Lesson) {
         val html = html(lesson)
         val web = WebView(context)
+        // Страница конспекта — статичный HTML: скрипты и доступ к файлам не нужны.
+        web.settings.javaScriptEnabled = false
+        web.settings.allowFileAccess = false
+        web.settings.allowContentAccess = false
         web.webViewClient = object : WebViewClient() {
             override fun onPageFinished(view: WebView, url: String?) {
                 val pm = context.getSystemService(Context.PRINT_SERVICE) as PrintManager

@@ -49,7 +49,9 @@ class MainActivity : ComponentActivity() {
             "daily" -> DeepLink.Daily
             "note" -> DeepLink.Note
             "streak" -> DeepLink.Streak
-            "lesson" -> uri.pathSegments.firstOrNull()?.let { DeepLink.Lesson(it) }
+            // Ссылку pythonacademy:// может открыть любое приложение или сайт:
+            // id урока принимаем только в ожидаемом виде.
+            "lesson" -> uri.pathSegments.firstOrNull()?.takeIf { LESSON_ID.matches(it) }?.let { DeepLink.Lesson(it) }
             else -> null
         } ?: return
         deepLinks.trySend(link)
@@ -68,5 +70,9 @@ class MainActivity : ComponentActivity() {
         if (resumedAt > 0 && seconds > 0) vm.addStudyTime(seconds)
         resumedAt = 0
         lifecycleScope.launch { WidgetUpdater.updateAll(applicationContext) }
+    }
+
+    private companion object {
+        val LESSON_ID = Regex("^[A-Za-z0-9_-]{1,64}$")
     }
 }
