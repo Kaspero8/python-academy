@@ -1,7 +1,5 @@
 package com.pythonacademy.app.ui.screens
 
-import android.content.Intent
-import android.net.Uri
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -31,6 +29,7 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
+import com.pythonacademy.app.ui.components.ExternalLinks
 import com.pythonacademy.app.ui.components.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -163,7 +162,7 @@ fun LessonScreen(vm: AppViewModel, nav: NavHostController, lessonId: String) {
                 SectionCard(title = "Источники") {
                     lesson.sources.forEach { src ->
                         Column(Modifier.fillMaxWidth().clickable {
-                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(src.url)))
+                            ExternalLinks.open(context, src.url)
                         }) {
                             Text(src.title, color = MaterialTheme.colorScheme.primary)
                             if (src.license.isNotBlank()) Text(src.license, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
