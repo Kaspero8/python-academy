@@ -79,7 +79,7 @@ function TaskInner({ task: t, lesson }) {
           {t.hints.length > 0 && (
             <Card>
               <h3>Подсказки ({hints} из {t.hints.length})</h3>
-              {t.hints.slice(0, hints).map((h, i) => <p class="hint"><Emoji name="bulb" size={16} /> {i + 1}. {h}</p>)}
+              {t.hints.slice(0, hints).map((h, i) => <div class="hint"><Emoji name="bulb" size={16} /><RichText src={`**${i + 1}.** ${h}`} /></div>)}
               {hints < t.hints.length && (
                 <Button kind="ghost" small onClick={() => mutate((D) => recordHint(D, t.id, lesson.id, hints + 1))}>Показать подсказку</Button>
               )}
