@@ -288,7 +288,8 @@ fun TaskScreen(vm: AppViewModel, nav: NavHostController, taskId: String) {
             // Подсказки
             if (t.hints.isNotEmpty()) {
                 SectionCard(title = "Подсказки ($hints из ${t.hints.size})") {
-                    t.hints.take(hints).forEachIndexed { i, h -> Text("${i + 1}. $h", style = MaterialTheme.typography.bodyMedium) }
+                    // Подсказка может содержать список шагов и блок кода (каркас решения).
+                    t.hints.take(hints).forEachIndexed { i, h -> RichText("**${i + 1}.** $h") }
                     if (hints < t.hints.size) FilledTonalButton(onClick = { tvm.showHint() }) { Text("💡 Показать подсказку") }
                 }
             }

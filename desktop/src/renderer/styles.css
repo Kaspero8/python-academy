@@ -303,6 +303,7 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .note-paper { font-size: 15.5px; }
 .syntax { background: var(--surface-3); padding: 10px 12px; border-radius: 10px; white-space: pre-wrap; margin: 0; }
 .hint { display: flex; gap: 8px; align-items: flex-start; }
+.hint > .rich { flex: 1; min-width: 0; }
 
 /* ---------------------------------------------------------------- задачи и редактор */
 .task-layout { display: grid; grid-template-columns: minmax(300px, 5fr) 7fr; gap: 24px; align-items: start; }

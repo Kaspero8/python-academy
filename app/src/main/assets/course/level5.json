@@ -6,10 +6,10 @@
   {
    "id": "l5_01",
    "title": "JSON",
-   "minutes": 20,
+   "minutes": 30,
    "summary": "Формат обмена данными: json.dumps, json.loads, файлы JSON.",
    "isProject": false,
-   "theory": "## Что такое JSON\n**JSON** (JavaScript Object Notation) — текстовый формат обмена данными. Его используют почти все веб-API, конфигурационные файлы, мобильные приложения.\n```\n{\n  \"name\": \"Аня\",\n  \"age\": 20,\n  \"skills\": [\"Python\", \"SQL\"],\n  \"student\": true,\n  \"address\": null\n}\n```\n\n## Соответствие типов\n- объект `{}` ↔ `dict`\n- массив `[]` ↔ `list`\n- строка ↔ `str` (только **двойные** кавычки!)\n- число ↔ `int` / `float`\n- `true`/`false` ↔ `True`/`False`\n- `null` ↔ `None`\n\n## Модуль json\n- `json.dumps(obj)` — Python → строка JSON.\n- `json.loads(text)` — строка JSON → Python.\n- `json.dump(obj, f)` / `json.load(f)` — то же для файлов.\n- `ensure_ascii=False` — чтобы русские буквы не превращались в `\\u0410`.\n- `indent=2` — красивый многострочный вывод.\n\n## Частые ошибки новичков\n! Одинарные кавычки в JSON: `{'a': 1}` — это не JSON, `json.loads` выдаст JSONDecodeError.\n! Запятая после последнего элемента — в JSON запрещена.\n! Путать dumps/loads: s в конце — «string» (работа со строкой).\n! Пытаться сохранить в JSON множество или объект своего класса — TypeError. Преобразуйте в list/dict.",
+   "theory": "## Что такое JSON\n**JSON** (JavaScript Object Notation) — текстовый формат обмена данными. Его используют почти все веб-API, конфигурационные файлы, мобильные приложения.\n```\n{\n  \"name\": \"Аня\",\n  \"age\": 20,\n  \"skills\": [\"Python\", \"SQL\"],\n  \"student\": true,\n  \"address\": null\n}\n```\n\n## Соответствие типов\n- объект `{}` ↔ `dict`\n- массив `[]` ↔ `list`\n- строка ↔ `str` (только **двойные** кавычки!)\n- число ↔ `int` / `float`\n- `true`/`false` ↔ `True`/`False`\n- `null` ↔ `None`\n\n## Модуль json\n- `json.dumps(obj)` — Python → строка JSON.\n- `json.loads(text)` — строка JSON → Python.\n- `json.dump(obj, f)` / `json.load(f)` — то же для файлов.\n- `ensure_ascii=False` — чтобы русские буквы не превращались в `\\u0410`.\n- `indent=2` — красивый многострочный вывод.\n\n## Частые ошибки новичков\n! Одинарные кавычки в JSON: `{'a': 1}` — это не JSON, `json.loads` выдаст JSONDecodeError.\n! Запятая после последнего элемента — в JSON запрещена.\n! Путать dumps/loads: s в конце — «string» (работа со строкой).\n! Пытаться сохранить в JSON множество или объект своего класса — TypeError. Преобразуйте в list/dict.\n\n## Четыре функции json — какая для чего\n```\n                 со СТРОКОЙ          с ФАЙЛОМ\nJSON → Python    json.loads(text)    json.load(f)\nPython → JSON    json.dumps(obj)     json.dump(obj, f)\n```\nЗапомнить просто: буква **s** на конце — **string** (строка).\n\n## Что происходит при loads — по шагам\n```\ntext = '{\"name\": \"Аня\", \"tags\": [\"a\", \"b\"], \"vip\": true}'\nd = json.loads(text)\n```\n```\nJSON                 Python\n{ … }                dict\n[ … ]                list\n\"Аня\"                str\ntrue / false         True / False\nnull                 None\n```\nПосле loads это **обычный словарь**: `d[\"name\"]`, `d[\"tags\"][0]`, `len(d[\"tags\"])`.\n\n## Как добраться до вложенных данных\nОтветы API почти всегда вложенные. Идите по одному уровню и печатайте, что получилось:\n```\nresp = json.loads('{\"data\": {\"users\": [{\"name\": \"Аня\", \"age\": 20}]}}')\nresp[\"data\"]                      # словарь\nresp[\"data\"][\"users\"]             # список\nresp[\"data\"][\"users\"][0]          # словарь первого пользователя\nresp[\"data\"][\"users\"][0][\"name\"]  # 'Аня'\n```\n> Если не понимаете структуру — `print(json.dumps(resp, indent=2, ensure_ascii=False))` покажет её «лесенкой».\n\n## Частые требования к dumps\n- `ensure_ascii=False` — русские буквы остаются буквами, а не `\\u0410…`.\n- `indent=2` — красивый многострочный вид.\n- Ключи в JSON — всегда строки: `json.dumps({1: \"a\"})` → `'{\"1\": \"a\"}'`.\n\n## Шаблон «загрузить — изменить — сохранить»\n```\ndef load():\n    try:\n        with open(\"data.json\", encoding=\"utf-8\") as f:\n            return json.load(f)\n    except (FileNotFoundError, json.JSONDecodeError):\n        return []                     # файла нет или он испорчен\n\ndef save(items):\n    with open(\"data.json\", \"w\", encoding=\"utf-8\") as f:\n        json.dump(items, f, ensure_ascii=False)\n```\nНовый id «на один больше максимального»:\n```\nnew_id = max((it[\"id\"] for it in items), default=0) + 1\n```\n`default=0` — что вернуть, если список пуст (иначе max упадёт с ValueError).\n\n## Ещё частые ошибки\n! JSON требует **двойные** кавычки: `{'a': 1}` — это не JSON, будет JSONDecodeError.\n! `True`, `None` с заглавной — это Python, а в JSON `true`, `null`.\n! Последняя запятая `[1, 2,]` в JSON запрещена.",
    "examples": [
     {
      "title": "Python ↔ JSON",
@@ -39,6 +39,23 @@
      ],
      "output": "30",
      "why": "json.dump/json.load работают с файлами напрямую.",
+     "stdin": ""
+    },
+    {
+     "title": "Ответ API: разобрать, найти, собрать новый JSON",
+     "code": "import json\ntext = '{\"cities\": [{\"name\": \"Казань\", \"pop\": 1300}, {\"name\": \"Сочи\", \"pop\": 440}], \"ok\": true}'\ndata = json.loads(text)\nprint(type(data).__name__, data[\"ok\"])\nbig = max(data[\"cities\"], key=lambda c: c[\"pop\"])\nprint(big[\"name\"])\nnames = [c[\"name\"] for c in data[\"cities\"]]\nprint(json.dumps({\"names\": names, \"count\": len(names)}, ensure_ascii=False))",
+     "lines": [
+      "Модуль json.",
+      "Строка JSON, как её присылает сервер.",
+      "loads превращает строку в словарь Python.",
+      "Это dict, а JSON-ное true стало True.",
+      "Самый крупный город: max с ключом по полю pop.",
+      "Берём поле name найденного словаря.",
+      "Список всех названий.",
+      "dumps собирает новый JSON; ensure_ascii=False оставляет кириллицу читаемой."
+     ],
+     "output": "dict True\nКазань\n{\"names\": [\"Казань\", \"Сочи\"], \"count\": 2}",
+     "why": "После loads работа с JSON — это обычная работа со словарями и списками.",
      "stdin": ""
     }
    ],
@@ -70,7 +87,8 @@
      "prompt": "Прочитайте строку JSON вида `{\"name\": \"...\", \"age\": N}` и выведите `ИМЯ — N лет`.",
      "starter": "",
      "hints": [
-      "json.loads(input())"
+      "json.loads(input())",
+      "Каркас решения — замените `...` своим кодом:\n```\nimport json\nd = ...\nprint(...)\n```"
      ],
      "solution": "import json\nd = json.loads(input())\nprint(f\"{d['name']} — {d['age']} лет\")",
      "explanation": "",
@@ -98,7 +116,8 @@
      "prompt": "Прочитайте слова через пробел и выведите JSON-объект `{\"words\": [...], \"count\": N}` (русские буквы без экранирования).",
      "starter": "",
      "hints": [
-      "ensure_ascii=False"
+      "ensure_ascii=False",
+      "Каркас решения — замените `...` своим кодом:\n```\nimport json\nw = ...\nprint(...)\n```"
      ],
      "solution": "import json\nw = input().split()\nprint(json.dumps({\"words\": w, \"count\": len(w)}, ensure_ascii=False))",
      "explanation": "",
@@ -126,8 +145,10 @@
      "prompt": "Программа падает с JSONDecodeError. Исправьте строку данных, чтобы был выведен `3`.",
      "starter": "import json\ndata = \"{'items': [1, 2, 3,]}\"\nprint(len(json.loads(data)['items']))",
      "hints": [
+      "Как искать ошибку: посмотрите на строку с данными — в JSON строки и ключи пишутся только в двойных кавычках. Замените одинарные кавычки внутри данных на двойные и проверьте, нет ли запятой перед закрывающей скобкой — в JSON она запрещена.",
       "В JSON строки и ключи — только в двойных кавычках.",
-      "Лишняя запятая в конце массива тоже запрещена."
+      "Лишняя запятая в конце массива тоже запрещена.",
+      "Где искать: строка 2: `data = \"{'items': [1, 2, 3,]}\"`; строка 3: `print(len(json.loads(data)['items']))`. Остальные строки верные."
      ],
      "solution": "import json\ndata = '{\"items\": [1, 2, 3]}'\nprint(len(json.loads(data)[\"items\"]))",
      "explanation": "",
@@ -149,8 +170,10 @@
      "prompt": "Функция `top_city(text)` принимает JSON вида `{\"cities\": [{\"name\": \"...\", \"population\": N}, ...]}` и возвращает название самого большого города.",
      "starter": "",
      "hints": [
+      "План:\n- `json.loads(text)[\"cities\"]` — список словарей.\n- `max(…, key=lambda c: c[\"population\"])` — словарь самого большого города.\n- Верните его `[\"name\"]`.",
       "json.loads → словарь; cities — список словарей.",
-      "max(..., key=lambda c: c[\"population\"])"
+      "max(..., key=lambda c: c[\"population\"])",
+      "Каркас решения — замените `...` своим кодом:\n```\nimport json\n\ndef top_city(text):\n    cities = ...\n    return ...\n```"
      ],
      "solution": "import json\n\ndef top_city(text):\n    cities = json.loads(text)[\"cities\"]\n    return max(cities, key=lambda c: c[\"population\"])[\"name\"]",
      "explanation": "",
@@ -178,8 +201,10 @@
      "prompt": "Напишите функции для заметок в файле `notes.json`:\n- `load()` — возвращает список заметок; если файла нет или он повреждён — пустой список;\n- `save(notes)` — сохраняет список в JSON (ensure_ascii=False);\n- `add(text)` — добавляет заметку `{\"id\": N, \"text\": text}` с id на 1 больше максимального (первая — 1) и возвращает её id.",
      "starter": "",
      "hints": [
+      "План (шаблон из теории):\n- load: try → json.load из файла; except (FileNotFoundError, json.JSONDecodeError) → [].\n- save: open(..., \"w\") → json.dump(notes, f, ensure_ascii=False).\n- add: notes = load() → new_id = max(id, default=0) + 1 → append словаря → save → return new_id.",
       "Ловите FileNotFoundError и json.JSONDecodeError.",
-      "max(..., default=0) — для пустого списка."
+      "max(..., default=0) — для пустого списка.",
+      "Каркас решения — замените `...` своим кодом:\n```\nimport json\n\nFILE = ...\n\ndef load():\n    try:\n        with ... as f:\n            return ...\n    except (FileNotFoundError, json.JSONDecodeError):\n        return ...\n\ndef save(notes):\n    with ... as f:\n        json.dump(...)\n\ndef add(text):\n    notes = ...\n    new_id = ...\n    notes.append(...)\n    save(...)\n    return ...\n```"
      ],
      "solution": "import json\n\nFILE = \"notes.json\"\n\ndef load():\n    try:\n        with open(FILE, encoding=\"utf-8\") as f:\n            return json.load(f)\n    except (FileNotFoundError, json.JSONDecodeError):\n        return []\n\ndef save(notes):\n    with open(FILE, \"w\", encoding=\"utf-8\") as f:\n        json.dump(notes, f, ensure_ascii=False)\n\ndef add(text):\n    notes = load()\n    new_id = max((n[\"id\"] for n in notes), default=0) + 1\n    notes.append({\"id\": new_id, \"text\": text})\n    save(notes)\n    return new_id",
      "explanation": "",
@@ -290,10 +315,10 @@
   {
    "id": "l5_02",
    "title": "HTTP-запросы",
-   "minutes": 25,
+   "minutes": 35,
    "summary": "Как устроен веб: запрос, ответ, методы, коды статуса, urllib.",
    "isProject": false,
-   "theory": "## Что такое HTTP\n**HTTP** — протокол, по которому браузеры и программы общаются с серверами. Клиент отправляет **запрос**, сервер возвращает **ответ**.\n\n## Из чего состоит запрос\n- **URL** — адрес: `https://api.github.com/users/python`.\n- **Метод**: `GET` — получить, `POST` — создать, `PUT`/`PATCH` — изменить, `DELETE` — удалить.\n- **Заголовки** (headers): тип данных, авторизация, язык.\n- **Тело** (body) — данные для POST/PUT, часто в JSON.\n\n## Ответ\n- **Код статуса**: `200` OK, `201` создано, `400` неверный запрос, `401` нужна авторизация, `403` запрещено, `404` не найдено, `429` слишком много запросов, `500` ошибка сервера.\n- Заголовки и тело (HTML, JSON, картинка…).\n\n## Части URL\n`https://example.com:443/search?q=python&page=2`\n- схема `https`, хост `example.com`, путь `/search`, параметры запроса `q=python&page=2`.\n`urllib.parse` помогает собирать и разбирать URL: `urlencode`, `urlparse`, `parse_qs`.\n\n## Запрос из Python (стандартная библиотека)\n```\nfrom urllib.request import urlopen\nimport json\nwith urlopen(\"https://api.github.com/repos/python/cpython\", timeout=10) as r:\n    data = json.loads(r.read().decode(\"utf-8\"))\nprint(data[\"stargazers_count\"])\n```\nПопулярная внешняя библиотека — `requests`: `requests.get(url, timeout=10).json()`.\n\n## Важно\n- Всегда указывайте **timeout** — иначе программа может зависнуть.\n- Сеть ненадёжна: обрабатывайте `URLError`, `HTTPError`, `TimeoutError`.\n- Не храните пароли и токены в коде.\n\n## Частые ошибки новичков\n! Не проверять код ответа и пытаться разобрать HTML-страницу ошибки как JSON.\n! Вставлять параметры в URL вручную без кодирования — пробелы и русские буквы ломают адрес. Используйте `urlencode`.",
+   "theory": "## Что такое HTTP\n**HTTP** — протокол, по которому браузеры и программы общаются с серверами. Клиент отправляет **запрос**, сервер возвращает **ответ**.\n\n## Из чего состоит запрос\n- **URL** — адрес: `https://api.github.com/users/python`.\n- **Метод**: `GET` — получить, `POST` — создать, `PUT`/`PATCH` — изменить, `DELETE` — удалить.\n- **Заголовки** (headers): тип данных, авторизация, язык.\n- **Тело** (body) — данные для POST/PUT, часто в JSON.\n\n## Ответ\n- **Код статуса**: `200` OK, `201` создано, `400` неверный запрос, `401` нужна авторизация, `403` запрещено, `404` не найдено, `429` слишком много запросов, `500` ошибка сервера.\n- Заголовки и тело (HTML, JSON, картинка…).\n\n## Части URL\n`https://example.com:443/search?q=python&page=2`\n- схема `https`, хост `example.com`, путь `/search`, параметры запроса `q=python&page=2`.\n`urllib.parse` помогает собирать и разбирать URL: `urlencode`, `urlparse`, `parse_qs`.\n\n## Запрос из Python (стандартная библиотека)\n```\nfrom urllib.request import urlopen\nimport json\nwith urlopen(\"https://api.github.com/repos/python/cpython\", timeout=10) as r:\n    data = json.loads(r.read().decode(\"utf-8\"))\nprint(data[\"stargazers_count\"])\n```\nПопулярная внешняя библиотека — `requests`: `requests.get(url, timeout=10).json()`.\n\n## Важно\n- Всегда указывайте **timeout** — иначе программа может зависнуть.\n- Сеть ненадёжна: обрабатывайте `URLError`, `HTTPError`, `TimeoutError`.\n- Не храните пароли и токены в коде.\n\n## Частые ошибки новичков\n! Не проверять код ответа и пытаться разобрать HTML-страницу ошибки как JSON.\n! Вставлять параметры в URL вручную без кодирования — пробелы и русские буквы ломают адрес. Используйте `urlencode`.\n\n## Путь запроса — по шагам\n```\nhttps://api.example.com/v1/search?q=кот&page=2\n```\n```\n1. Клиент берёт хост api.example.com и подключается к нему.\n2. Отправляет запрос:  GET /v1/search?q=%D0%BA%D0%BE%D1%82&page=2\n                        заголовки: Accept: application/json, …\n3. Сервер отвечает:    статус 200, заголовки, тело (часто JSON)\n4. Клиент проверяет статус и разбирает тело.\n```\n\n## Разбор URL на части\n```\nfrom urllib.parse import urlparse, parse_qsl\nu = urlparse(\"https://site.ru/shop/items?color=red&size=M#top\")\nu.scheme     # 'https'\nu.netloc     # 'site.ru'\nu.path       # '/shop/items'\nu.query      # 'color=red&size=M'\nparse_qsl(u.query)   # [('color', 'red'), ('size', 'M')] — пары в порядке появления\n```\n\n## Сборка URL\nПараметры склеивать вручную опасно: пробелы, `&` и русские буквы нужно кодировать. Это делает `urlencode`:\n```\nfrom urllib.parse import urlencode\nurlencode({\"q\": \"кот и пёс\", \"page\": 2})\n# 'q=%D0%BA%D0%BE%D1%82+%D0%B8+%D0%BF%D1%91%D1%81&page=2'\n```\nСклейка base и path без двойных слэшей:\n```\nbase.rstrip(\"/\") + \"/\" + path.lstrip(\"/\")\n```\n\n## Статус ответа — первое, что проверяем\n```\n2xx  успех             200 OK, 201 Created, 204 No Content\n3xx  перенаправление   301, 302\n4xx  ошибка клиента    400 плохой запрос, 401 нет доступа, 404 не найдено, 429 слишком часто\n5xx  ошибка сервера    500, 503\n```\nПо первой цифре удобно проверять диапазоном: `200 <= code < 300`.\n\n## Надёжный запрос: тайм-аут, статус, повтор\nСеть ненадёжна: запрос может зависнуть или оборваться. Поэтому:\n1. **Тайм-аут** — всегда: `urlopen(url, timeout=10)`. Без него программа может ждать вечно.\n2. **Проверка статуса** перед разбором тела.\n3. **Повтор** только для временных ошибок (тайм-аут, обрыв), а не для всех подряд:\n```\ndef get_retry(opener, url, attempts=3):\n    for _ in range(attempts):\n        try:\n            return opener(url, timeout=10)   # успех — выходим\n        except (TimeoutError, ConnectionError):\n            continue                          # пробуем снова\n    return None                               # все попытки неудачны\n```\nОшибки другого типа (например, ValueError в нашем коде) не перехватываются — их нужно увидеть и исправить.\n\n## Почему в задачах «opener» вместо настоящей сети\nФункция получает «открыватель» параметром — в реальной программе это `urllib.request.urlopen`, а в проверке — подделка, которая ведёт себя предсказуемо. Такой приём называется **внедрение зависимости**, им пользуются для тестирования сетевого кода.",
    "examples": [
     {
      "title": "Сборка URL",
@@ -326,6 +351,22 @@
      "why": "Запустите этот пример в редакторе при подключённом интернете — он обращается к реальному GitHub API.",
      "stdin": "",
      "noRun": true
+    },
+    {
+     "title": "Разобрать и собрать URL",
+     "code": "from urllib.parse import urlparse, parse_qsl, urlencode\nu = urlparse(\"https://shop.ru/api/items?color=red&size=M\")\nprint(u.netloc, u.path)\nfor k, v in parse_qsl(u.query):\n    print(f\"{k} -> {v}\")\nparams = {\"q\": \"чай\", \"limit\": 5}\nprint(\"https://shop.ru/api/search?\" + urlencode(params))",
+     "lines": [
+      "Функции для работы с адресами.",
+      "Разбираем URL на части.",
+      "Хост и путь.",
+      "parse_qsl превращает строку параметров в пары.",
+      "Печатаем каждую пару.",
+      "Параметры нового запроса.",
+      "urlencode кодирует их; кириллица превращается в %-коды."
+     ],
+     "output": "shop.ru /api/items\ncolor -> red\nsize -> M\nhttps://shop.ru/api/search?q=%D1%87%D0%B0%D0%B9&limit=5",
+     "why": "Не склеивайте параметры вручную — urlencode правильно закодирует любые символы.",
+     "stdin": ""
     }
    ],
    "note": {
@@ -356,7 +397,8 @@
      "prompt": "Напишите функцию `status_kind(code)`: 200–299 → `успех`, 300–399 → `перенаправление`, 400–499 → `ошибка клиента`, 500–599 → `ошибка сервера`, иначе `неизвестно`.",
      "starter": "",
      "hints": [
-      "Цепочка сравнений 200 <= code < 300."
+      "Цепочка сравнений 200 <= code < 300.",
+      "Каркас решения — замените `...` своим кодом:\n```\ndef status_kind(code):\n    if ...:\n        return ...\n    if ...:\n        return ...\n    if ...:\n        return ...\n    if ...:\n        return ...\n    return ...\n```"
      ],
      "solution": "def status_kind(code):\n    if 200 <= code < 300:\n        return \"успех\"\n    if 300 <= code < 400:\n        return \"перенаправление\"\n    if 400 <= code < 500:\n        return \"ошибка клиента\"\n    if 500 <= code < 600:\n        return \"ошибка сервера\"\n    return \"неизвестно\"",
      "explanation": "",
@@ -396,8 +438,10 @@
      "prompt": "Напишите функцию `build_url(base, path, params)`, возвращающую URL: base + path + `?` + закодированные параметры (если params пуст — без `?`).",
      "starter": "",
      "hints": [
+      "План:\n- `from urllib.parse import urlencode`.\n- url = base без конечного \"/\" + \"/\" + path без начального \"/\".\n- Если params не пуст — добавьте \"?\" + urlencode(params).",
       "urlencode(params)",
-      "Аккуратно со слэшами: rstrip/lstrip."
+      "Аккуратно со слэшами: rstrip/lstrip.",
+      "Каркас решения — замените `...` своим кодом:\n```\nfrom urllib.parse import urlencode\n\ndef build_url(base, path, params):\n    url = ...\n    if ...:\n        url += ...\n    return ...\n```"
      ],
      "solution": "from urllib.parse import urlencode\n\ndef build_url(base, path, params):\n    url = base.rstrip(\"/\") + \"/\" + path.lstrip(\"/\")\n    if params:\n        url += \"?\" + urlencode(params)\n    return url",
      "explanation": "",
@@ -431,7 +475,9 @@
      "prompt": "Прочитайте URL и выведите все параметры запроса в формате `ключ=значение`, по одному на строку, в порядке появления. Используйте urlparse и parse_qsl.",
      "starter": "",
      "hints": [
-      "parse_qsl возвращает список пар и декодирует значения."
+      "План: `urlparse(input()).query` → `parse_qsl(...)` → цикл по парам k, v → печать `f\"{k}={v}\"`.",
+      "parse_qsl возвращает список пар и декодирует значения.",
+      "Каркас решения — замените `...` своим кодом:\n```\nfrom urllib.parse import urlparse, parse_qsl\nfor k, v in ...:\n    print(...)\n```"
      ],
      "solution": "from urllib.parse import urlparse, parse_qsl\nfor k, v in parse_qsl(urlparse(input()).query):\n    print(f\"{k}={v}\")",
      "explanation": "",
@@ -465,8 +511,10 @@
      "prompt": "Функция `fetch_json(opener, url)` получает функцию `opener(url, timeout)` (имитация urlopen) и должна: передавать timeout=10, проверять `response.status == 200` (иначе ValueError) и возвращать разобранный JSON. Исправьте.",
      "starter": "import json\n\ndef fetch_json(opener, url):\n    response = opener(url)\n    return json.loads(response.body)",
      "hints": [
+      "Как искать ошибку: сверьте функцию с тремя требованиями по очереди — передаётся ли timeout=10, проверяется ли `response.status == 200` с ValueError, разбирается ли тело через json.loads.",
       "opener(url, timeout=10)",
-      "Проверьте response.status перед json.loads."
+      "Проверьте response.status перед json.loads.",
+      "Где искать: строка 4: `response = opener(url)`. Остальные строки верные."
      ],
      "solution": "import json\n\ndef fetch_json(opener, url):\n    response = opener(url, timeout=10)\n    if response.status != 200:\n        raise ValueError(f'HTTP {response.status}')\n    return json.loads(response.body)",
      "explanation": "",
@@ -494,8 +542,10 @@
      "prompt": "Напишите функцию `get_with_retry(opener, url, attempts=3)`. opener(url, timeout) может бросать `TimeoutError` или `ConnectionError`. Делайте до attempts попыток; при успехе возвращайте результат, после всех неудач возвращайте `None`. Другие исключения не перехватывайте.",
      "starter": "",
      "hints": [
+      "План: цикл attempts раз → try: `return opener(url, timeout=10)` → except (TimeoutError, ConnectionError): continue → после цикла `return None`.",
       "except (TimeoutError, ConnectionError):",
-      "return внутри try при успехе."
+      "return внутри try при успехе.",
+      "Каркас решения — замените `...` своим кодом:\n```\ndef get_with_retry(opener, url, attempts=3):\n    for _ in ...:\n        try:\n            return ...\n        except (TimeoutError, ConnectionError):\n            continue\n    return ...\n```"
      ],
      "solution": "def get_with_retry(opener, url, attempts=3):\n    for _ in range(attempts):\n        try:\n            return opener(url, timeout=10)\n        except (TimeoutError, ConnectionError):\n            continue\n    return None",
      "explanation": "",
@@ -620,10 +670,10 @@
   {
    "id": "l5_03",
    "title": "REST API",
-   "minutes": 20,
+   "minutes": 30,
    "summary": "Ресурсы, эндпоинты, CRUD и правила проектирования API.",
    "isProject": false,
-   "theory": "## Что такое API\n**API** (Application Programming Interface) — способ, которым одна программа предоставляет свои возможности другой. Веб-API работает через HTTP.\n\n## REST\n**REST** — популярный стиль проектирования веб-API:\n- Всё — **ресурсы** с адресами: `/users`, `/users/42`, `/users/42/orders`.\n- Действие определяется **методом HTTP**, а не адресом.\n- Данные передаются обычно в **JSON**.\n- Сервер не хранит состояние клиента между запросами (stateless): каждый запрос самодостаточен.\n\n## CRUD через HTTP\n- **C**reate — `POST /tasks` → 201 Created\n- **R**ead — `GET /tasks`, `GET /tasks/5` → 200 OK\n- **U**pdate — `PUT /tasks/5` (целиком) или `PATCH /tasks/5` (частично)\n- **D**elete — `DELETE /tasks/5` → 204 No Content\n\n## Хорошие правила\n- Существительные во множественном числе: `/tasks`, а не `/getTasks`.\n- Фильтры и пагинация — параметрами: `/tasks?done=true&page=2`.\n- Понятные коды ошибок: 400 — неверные данные, 404 — нет ресурса, 401/403 — нет доступа.\n- Версия в адресе: `/api/v1/...`.\n\n## Аутентификация\nОбычно токен в заголовке: `Authorization: Bearer <токен>`. Токены **нельзя** хранить в коде, который публикуется (в том числе в мобильном приложении) — их держат на сервере или в переменных окружения.\n\n## Документация\nХорошие API описаны в документации (часто OpenAPI/Swagger): список эндпоинтов, параметры, примеры ответов, лимиты запросов.\n\n## Частые ошибки новичков\n! Глаголы в адресах: `/deleteUser?id=5` вместо `DELETE /users/5`.\n! Возвращать 200 с текстом «ошибка» вместо правильного кода статуса.",
+   "theory": "## Что такое API\n**API** (Application Programming Interface) — способ, которым одна программа предоставляет свои возможности другой. Веб-API работает через HTTP.\n\n## REST\n**REST** — популярный стиль проектирования веб-API:\n- Всё — **ресурсы** с адресами: `/users`, `/users/42`, `/users/42/orders`.\n- Действие определяется **методом HTTP**, а не адресом.\n- Данные передаются обычно в **JSON**.\n- Сервер не хранит состояние клиента между запросами (stateless): каждый запрос самодостаточен.\n\n## CRUD через HTTP\n- **C**reate — `POST /tasks` → 201 Created\n- **R**ead — `GET /tasks`, `GET /tasks/5` → 200 OK\n- **U**pdate — `PUT /tasks/5` (целиком) или `PATCH /tasks/5` (частично)\n- **D**elete — `DELETE /tasks/5` → 204 No Content\n\n## Хорошие правила\n- Существительные во множественном числе: `/tasks`, а не `/getTasks`.\n- Фильтры и пагинация — параметрами: `/tasks?done=true&page=2`.\n- Понятные коды ошибок: 400 — неверные данные, 404 — нет ресурса, 401/403 — нет доступа.\n- Версия в адресе: `/api/v1/...`.\n\n## Аутентификация\nОбычно токен в заголовке: `Authorization: Bearer <токен>`. Токены **нельзя** хранить в коде, который публикуется (в том числе в мобильном приложении) — их держат на сервере или в переменных окружения.\n\n## Документация\nХорошие API описаны в документации (часто OpenAPI/Swagger): список эндпоинтов, параметры, примеры ответов, лимиты запросов.\n\n## Частые ошибки новичков\n! Глаголы в адресах: `/deleteUser?id=5` вместо `DELETE /users/5`.\n! Возвращать 200 с текстом «ошибка» вместо правильного кода статуса.\n\n## Как сервер понимает запрос: метод + путь\nREST-сервер смотрит на две вещи: **что сделать** (метод) и **с чем** (путь).\n```\nметод    путь          смысл                    ответ\nGET      /tasks        список задач             200 + список\nPOST     /tasks        создать задачу (тело)    201 + новая задача\nGET      /tasks/5      одна задача              200 + задача  или 404\nPUT      /tasks/5      заменить задачу          200 или 404\nDELETE   /tasks/5      удалить                  204 без тела  или 404\n```\nВ пути — **существительные** (`/tasks`), а действие выражает метод. `/getTasks`, `/deleteTask?id=5` — нарушение REST.\n\n## Разбор пути — по шагам\n```\npath = \"/tasks/42/\"\npath.strip(\"/\")             # 'tasks/42'\n.split(\"/\")                 # ['tasks', '42']\nresource = parts[0]         # 'tasks'\nitem_id = int(parts[1]) if len(parts) > 1 else None   # 42\n```\n`strip(\"/\")` убирает слэши по краям, чтобы `/tasks` и `/tasks/` разбирались одинаково.\n\n## Маршрутизатор: дерево решений\nКод обработчика — это последовательность вопросов:\n```\n1. Ресурс известен?               нет → 404\n2. Есть id в пути?\n   нет: метод GET  → список\n        метод POST → создать\n   да:  id существует?  нет → 404\n        GET    → вернуть\n        DELETE → удалить, 204\n3. Остальное → 405 (метод не поддерживается)\n```\nКаждый ответ — пара (код, данные): `return 404, None`.\n\n## Хранилище в памяти\nУдобно хранить объекты в словаре **id → объект** и отдельно счётчик следующего id:\n```\nself.items = {}\nself.next_id = 1\n# создание\nitem = {\"id\": self.next_id, \"title\": title}\nself.items[self.next_id] = item\nself.next_id += 1\n```\nПоиск по id — `self.items.get(id)`, удаление — `self.items.pop(id, None)`.\n\n## Пагинация — расчёт по шагам\nСписок из 7 элементов, по 3 на странице:\n```\nстраница   start = (page - 1) * per_page   срез\n1          0                               items[0:3]\n2          3                               items[3:6]\n3          6                               items[6:9] → один элемент\n4          9                               items[9:12] → пусто\n```\nЧисло страниц — округление **вверх**: `math.ceil(7 / 3)` = 3. Для пустого списка `ceil(0 / 3)` = 0.\n\n! Для page = 0 или отрицательной start станет отрицательным, и срез возьмёт элементы с конца. Такие страницы нужно явно считать пустыми.",
    "examples": [
     {
      "title": "Маршрутизация запросов",
@@ -663,6 +713,33 @@
      "why": "Это настоящий эндпоинт GitHub REST API. Без токена действует лимит 60 запросов в час.",
      "stdin": "",
      "noRun": true
+    },
+    {
+     "title": "Мини-маршрутизатор REST",
+     "code": "books = {1: \"Python\", 2: \"SQL\"}\n\ndef handle(method, path):\n    parts = path.strip(\"/\").split(\"/\")\n    if parts[0] != \"books\":\n        return 404, None\n    if len(parts) == 1:\n        return (200, list(books.values())) if method == \"GET\" else (405, None)\n    book_id = int(parts[1])\n    if book_id not in books:\n        return 404, None\n    if method == \"GET\":\n        return 200, books[book_id]\n    if method == \"DELETE\":\n        del books[book_id]\n        return 204, None\n    return 405, None\n\nfor req in [(\"GET\", \"/books\"), (\"GET\", \"/books/2\"), (\"DELETE\", \"/books/1\"), (\"GET\", \"/books/1\"), (\"GET\", \"/cats\")]:\n    print(*req, \"->\", handle(*req))",
+     "lines": [
+      "Хранилище: id → название.",
+      "Обработчик получает метод и путь.",
+      "Разбираем путь на части.",
+      "Неизвестный ресурс…",
+      "…404.",
+      "Нет id в пути…",
+      "…GET — весь список, другие методы — 405.",
+      "id из пути — число.",
+      "Такой книги нет…",
+      "…404.",
+      "GET одной книги…",
+      "…200 и книга.",
+      "DELETE…",
+      "…удаляем…",
+      "…204 без тела.",
+      "Остальные методы не поддерживаем.",
+      "Серия запросов для проверки.",
+      "Печатаем запрос и ответ."
+     ],
+     "output": "GET /books -> (200, ['Python', 'SQL'])\nGET /books/2 -> (200, 'SQL')\nDELETE /books/1 -> (204, None)\nGET /books/1 -> (404, None)\nGET /cats -> (404, None)",
+     "why": "Сервер — это функция «запрос → (код, данные)». Внутри только разбор пути и if по методу.",
+     "stdin": ""
     }
    ],
    "note": {
@@ -715,7 +792,9 @@
      "prompt": "Напишите функцию `parse_endpoint(path)`, возвращающую кортеж (ресурс, id): `/users/42` → `('users', 42)`, `/users` → `('users', None)`. id — число.",
      "starter": "",
      "hints": [
-      "strip(\"/\").split(\"/\")"
+      "План: `parts = path.strip(\"/\").split(\"/\")` → resource = parts[0] → id = int(parts[1]), если частей больше одной, иначе None → вернуть кортеж.",
+      "strip(\"/\").split(\"/\")",
+      "Каркас решения — замените `...` своим кодом:\n```\ndef parse_endpoint(path):\n    parts = ...\n    resource = ...\n    item_id = ...\n    return ...\n```"
      ],
      "solution": "def parse_endpoint(path):\n    parts = path.strip(\"/\").split(\"/\")\n    resource = parts[0]\n    item_id = int(parts[1]) if len(parts) > 1 else None\n    return resource, item_id",
      "explanation": "",
@@ -749,8 +828,10 @@
      "prompt": "Класс `TaskAPI` имитирует REST API в памяти. Метод `handle(method, path, body=None)` возвращает кортеж (код, данные):\n- `POST /tasks` с body `{\"title\": ...}` → (201, задача с новым id, начиная с 1, и `\"done\": False`);\n- `GET /tasks` → (200, список задач);\n- `GET /tasks/ID` → (200, задача) или (404, None);\n- `DELETE /tasks/ID` → (204, None) или (404, None).",
      "starter": "",
      "hints": [
+      "План (дерево решений из теории):\n- `__init__`: словарь tasks и next_id = 1.\n- handle: разобрать путь; ресурс не \"tasks\" → (404, None).\n- Без id: GET → (200, список значений); POST → создать задачу с id, title из body и done False, увеличить next_id → (201, задача).\n- С id: нет такого → (404, None); GET → (200, задача); DELETE → удалить → (204, None).",
       "Храните задачи в словаре id → задача.",
-      "Разберите путь на части."
+      "Разберите путь на части.",
+      "Каркас решения — замените `...` своим кодом:\n```\nclass TaskAPI:\n    def __init__(self):\n        self.tasks = ...\n        self.next_id = ...\n    def handle(self, method, path, body=None):\n        parts = ...\n        if ...:\n            return ...\n        if ...:\n            if ...:\n                return ...\n            if ...:\n                task = ...\n                self.tasks[self.next_id] = ...\n                self.next_id += ...\n                return ...\n            return ...\n        tid = ...\n        if ...:\n            return ...\n        if ...:\n            return ...\n        if ...:\n            ...\n            return ...\n        return ...\n```"
      ],
      "solution": "class TaskAPI:\n    def __init__(self):\n        self.tasks = {}\n        self.next_id = 1\n    def handle(self, method, path, body=None):\n        parts = path.strip(\"/\").split(\"/\")\n        if parts[0] != \"tasks\":\n            return 404, None\n        if len(parts) == 1:\n            if method == \"GET\":\n                return 200, list(self.tasks.values())\n            if method == \"POST\":\n                task = {\"id\": self.next_id, \"title\": body[\"title\"], \"done\": False}\n                self.tasks[self.next_id] = task\n                self.next_id += 1\n                return 201, task\n            return 405, None\n        tid = int(parts[1])\n        if tid not in self.tasks:\n            return 404, None\n        if method == \"GET\":\n            return 200, self.tasks[tid]\n        if method == \"DELETE\":\n            del self.tasks[tid]\n            return 204, None\n        return 405, None",
      "explanation": "",
@@ -778,7 +859,9 @@
      "prompt": "Функция `endpoint_for(action, task_id)` возвращает пару (метод, путь) для действий `list`, `create`, `delete`. Сейчас адреса нарушают REST. Исправьте: list → (`GET`, `/tasks`), create → (`POST`, `/tasks`), delete → (`DELETE`, `/tasks/ID`).",
      "starter": "def endpoint_for(action, task_id=None):\n    if action == \"list\":\n        return (\"GET\", \"/getTasks\")\n    if action == \"create\":\n        return (\"GET\", \"/createTask\")\n    if action == \"delete\":\n        return (\"GET\", f\"/deleteTask?id={task_id}\")",
      "hints": [
-      "Действие — в методе, ресурс — в пути."
+      "Как искать ошибку: в путях не должно быть глаголов. Действие выражает метод: list → GET /tasks, create → POST /tasks, delete → DELETE /tasks/ID.",
+      "Действие — в методе, ресурс — в пути.",
+      "Где искать: строка 3: `return (\"GET\", \"/getTasks\")`; строка 5: `return (\"GET\", \"/createTask\")`; строка 7: `return (\"GET\", f\"/deleteTask?id={task_id}\")`. Остальные строки верные."
      ],
      "solution": "def endpoint_for(action, task_id=None):\n    if action == \"list\":\n        return (\"GET\", \"/tasks\")\n    if action == \"create\":\n        return (\"POST\", \"/tasks\")\n    if action == \"delete\":\n        return (\"DELETE\", f\"/tasks/{task_id}\")",
      "explanation": "",
@@ -800,8 +883,10 @@
      "prompt": "Напишите функцию `paginate(items, page, per_page)`, возвращающую словарь как в настоящем API:\n`{\"page\": page, \"per_page\": per_page, \"total\": N, \"pages\": число_страниц, \"items\": элементы_страницы}`.\nСтраницы нумеруются с 1. Если page вне диапазона — items пустой. pages для пустого списка — 0.",
      "starter": "",
      "hints": [
+      "План:\n- total = len(items); start = (page - 1) * per_page.\n- Элементы страницы: срез `items[start:start + per_page]`, но для page < 1 — пустой список.\n- pages = `math.ceil(total / per_page)`.\n- Верните словарь с пятью ключами в указанном порядке.",
       "Начало страницы: (page - 1) * per_page.",
-      "Число страниц: math.ceil(total / per_page)."
+      "Число страниц: math.ceil(total / per_page).",
+      "Каркас решения — замените `...` своим кодом:\n```\nimport math\n\ndef paginate(items, page, per_page):\n    total = ...\n    start = ...\n    chunk = ...\n    return ...\n```"
      ],
      "solution": "import math\n\ndef paginate(items, page, per_page):\n    total = len(items)\n    start = (page - 1) * per_page\n    chunk = items[start:start + per_page] if page >= 1 else []\n    return {\"page\": page, \"per_page\": per_page, \"total\": total, \"pages\": math.ceil(total / per_page), \"items\": chunk}",
      "explanation": "",
@@ -933,10 +1018,10 @@
   {
    "id": "l5_04",
    "title": "Базы данных и SQLite",
-   "minutes": 20,
+   "minutes": 30,
    "summary": "Зачем нужны базы данных, таблицы и модуль sqlite3.",
    "isProject": false,
-   "theory": "## Зачем нужна база данных\nФайлы JSON удобны для небольших данных. Но когда записей тысячи и нужно быстро искать, фильтровать, связывать таблицы и не терять данные при сбоях — используют **базы данных (БД)**.\n\n## Реляционная БД\nДанные хранятся в **таблицах**: строки — записи, столбцы — поля с типами.\n```\nusers\n| id | name | age |\n|----|------|-----|\n| 1  | Аня  | 20  |\n```\nТаблицы связываются через ключи: `orders.user_id → users.id`.\n\n## SQLite\n**SQLite** — встроенная БД в одном файле, без отдельного сервера. Модуль `sqlite3` есть в стандартной библиотеке. SQLite работает в каждом Android-телефоне — даже это приложение хранит ваш прогресс в SQLite (через библиотеку Room).\n\n## Работа из Python\n```\nimport sqlite3\nconn = sqlite3.connect(\"app.db\")    # или \":memory:\" — БД в памяти\ncur = conn.cursor()\ncur.execute(\"CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY, name TEXT, age INTEGER)\")\ncur.execute(\"INSERT INTO users (name, age) VALUES (?, ?)\", (\"Аня\", 20))\nconn.commit()                        # сохранить изменения\nprint(cur.execute(\"SELECT * FROM users\").fetchall())\nconn.close()\n```\n\n## Параметры запросов — защита от SQL-инъекций\n**Никогда** не вставляйте данные пользователя в SQL через f-строки. Используйте `?`:\n`cur.execute(\"SELECT * FROM users WHERE name = ?\", (name,))`.\n\n## Контекстный менеджер\n`with conn:` автоматически делает commit или rollback при ошибке.\n\n## Частые ошибки новичков\n! Забыть `conn.commit()` — изменения не сохранятся.\n! Склеивать SQL из строк — уязвимость SQL-инъекции.\n! `(name)` вместо `(name,)` — параметры передаются кортежем.",
+   "theory": "## Зачем нужна база данных\nФайлы JSON удобны для небольших данных. Но когда записей тысячи и нужно быстро искать, фильтровать, связывать таблицы и не терять данные при сбоях — используют **базы данных (БД)**.\n\n## Реляционная БД\nДанные хранятся в **таблицах**: строки — записи, столбцы — поля с типами.\n```\nusers\n| id | name | age |\n|----|------|-----|\n| 1  | Аня  | 20  |\n```\nТаблицы связываются через ключи: `orders.user_id → users.id`.\n\n## SQLite\n**SQLite** — встроенная БД в одном файле, без отдельного сервера. Модуль `sqlite3` есть в стандартной библиотеке. SQLite работает в каждом Android-телефоне — даже это приложение хранит ваш прогресс в SQLite (через библиотеку Room).\n\n## Работа из Python\n```\nimport sqlite3\nconn = sqlite3.connect(\"app.db\")    # или \":memory:\" — БД в памяти\ncur = conn.cursor()\ncur.execute(\"CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY, name TEXT, age INTEGER)\")\ncur.execute(\"INSERT INTO users (name, age) VALUES (?, ?)\", (\"Аня\", 20))\nconn.commit()                        # сохранить изменения\nprint(cur.execute(\"SELECT * FROM users\").fetchall())\nconn.close()\n```\n\n## Параметры запросов — защита от SQL-инъекций\n**Никогда** не вставляйте данные пользователя в SQL через f-строки. Используйте `?`:\n`cur.execute(\"SELECT * FROM users WHERE name = ?\", (name,))`.\n\n## Контекстный менеджер\n`with conn:` автоматически делает commit или rollback при ошибке.\n\n## Частые ошибки новичков\n! Забыть `conn.commit()` — изменения не сохранятся.\n! Склеивать SQL из строк — уязвимость SQL-инъекции.\n! `(name)` вместо `(name,)` — параметры передаются кортежем.\n\n## Порядок работы с базой — по шагам\n```\nimport sqlite3\nconn = sqlite3.connect(\":memory:\")       # 1. подключиться (\":memory:\" — база в памяти)\nconn.execute(\"CREATE TABLE …\")           # 2. создать таблицу\nconn.execute(\"INSERT …\", (…))            # 3. изменить данные\nconn.commit()                            # 4. сохранить изменения\nrows = conn.execute(\"SELECT …\").fetchall()   # 5. прочитать\n```\n\n## Что возвращает SELECT\n`execute` возвращает **курсор**, из которого строки забирают:\n```\ncur = conn.execute(\"SELECT name, age FROM users\")\ncur.fetchall()    # [('Аня', 20), ('Боря', 17)]  — список кортежей\ncur.fetchone()    # ('Аня', 20) — одна строка или None, если строк нет\n```\nДаже если вы выбираете одно поле, строка — кортеж: `('Аня',)`. Значение достают `row[0]`.\n```\nrow = conn.execute(\"SELECT COUNT(*) FROM users\").fetchone()\ncount = row[0]\n```\nБезопасное чтение «одно значение или None»:\n```\nrow = conn.execute(\"SELECT phone FROM contacts WHERE name = ?\", (name,)).fetchone()\nreturn row[0] if row else None\n```\n\n## Параметры ? — защита от SQL-инъекций\n```\n# ОПАСНО: значение вклеено в текст запроса\nconn.execute(f\"SELECT * FROM users WHERE name = '{name}'\")\n# если name = \"x' OR '1'='1\", запрос вернёт ВСЕХ пользователей\n\n# ПРАВИЛЬНО: значение передаётся отдельно\nconn.execute(\"SELECT * FROM users WHERE name = ?\", (name,))\n```\n! Параметры передаются **кортежем**. Для одного значения нужна запятая: `(name,)`. Без неё `(name)` — просто строка, и sqlite решит, что параметров столько, сколько букв.\n\n## id новой строки\n```\ncur = conn.execute(\"INSERT INTO contacts (name) VALUES (?)\", (\"Аня\",))\ncur.lastrowid      # id, который база выдала новой строке\n```\n\n## Транзакция: всё или ничего\nПеревод денег — два UPDATE. Если после первого случится ошибка, деньги «исчезнут». Блок `with conn:` делает операции одной транзакцией:\n```\nwith conn:\n    conn.execute(\"UPDATE accounts SET balance = balance - ? WHERE name = ?\", (100, \"Аня\"))\n    if что_то_не_так:\n        raise ValueError(\"отмена\")     # → все изменения блока откатятся\n    conn.execute(\"UPDATE accounts SET balance = balance + ? WHERE name = ?\", (100, \"Боря\"))\n# без ошибки → commit, с ошибкой → rollback и ошибка летит дальше\n```\n> Проверки (есть ли счёт, хватает ли денег) удобно делать в начале блока, до любых изменений.",
    "examples": [
     {
      "title": "Таблица в памяти",
@@ -968,6 +1053,26 @@
      "output": "[]",
      "why": "С параметром ? Python ищет пользователя с буквальным именем «Аня' OR '1'='1» и не находит. Если бы мы склеили строку, условие стало бы всегда истинным.",
      "stdin": ""
+    },
+    {
+     "title": "Таблица контактов: вставка, поиск, параметры",
+     "code": "import sqlite3\nconn = sqlite3.connect(\":memory:\")\nconn.execute(\"CREATE TABLE contacts (id INTEGER PRIMARY KEY, name TEXT, phone TEXT)\")\ncur = conn.execute(\"INSERT INTO contacts (name, phone) VALUES (?, ?)\", (\"Аня\", \"111\"))\nprint(\"id:\", cur.lastrowid)\nconn.executemany(\"INSERT INTO contacts (name, phone) VALUES (?, ?)\", [(\"Боря\", \"222\"), (\"Вика\", None)])\nconn.commit()\nprint(conn.execute(\"SELECT name, phone FROM contacts\").fetchall())\nrow = conn.execute(\"SELECT phone FROM contacts WHERE name = ?\", (\"Боря\",)).fetchone()\nprint(row, row[0])\nprint(conn.execute(\"SELECT phone FROM contacts WHERE name = ?\", (\"Гена\",)).fetchone())",
+     "lines": [
+      "Модуль SQLite входит в Python.",
+      "База в оперативной памяти — удобно для опытов.",
+      "Таблица: id выдаётся автоматически.",
+      "Вставка с параметрами ?; курсор запоминает результат.",
+      "lastrowid — id новой строки.",
+      "Сразу несколько строк; None станет NULL.",
+      "Сохраняем изменения.",
+      "Все строки — список кортежей.",
+      "Одна строка по условию — кортеж из одного поля.",
+      "Сам кортеж и значение внутри.",
+      "Нет такой строки — fetchone вернул None."
+     ],
+     "output": "id: 1\n[('Аня', '111'), ('Боря', '222'), ('Вика', None)]\n('222',) 222\nNone",
+     "why": "Всегда передавайте значения через ?, а результат SELECT разбирайте как кортежи.",
+     "stdin": ""
     }
    ],
    "note": {
@@ -998,7 +1103,8 @@
      "prompt": "Создайте в памяти таблицу `books (title TEXT, year INTEGER)`, добавьте две книги: `Python` 1991 и `SQL` 1974 и выведите количество строк в таблице (SELECT COUNT(*)).",
      "starter": "",
      "hints": [
-      "fetchone() возвращает кортеж — возьмите [0]."
+      "fetchone() возвращает кортеж — возьмите [0].",
+      "Каркас решения — замените `...` своим кодом:\n```\nimport sqlite3\nconn = ...\nconn.execute(...)\nconn.executemany(...)\nprint(...)\n```"
      ],
      "solution": "import sqlite3\nconn = sqlite3.connect(\":memory:\")\nconn.execute(\"CREATE TABLE books (title TEXT, year INTEGER)\")\nconn.executemany(\"INSERT INTO books VALUES (?, ?)\", [(\"Python\", 1991), (\"SQL\", 1974)])\nprint(conn.execute(\"SELECT COUNT(*) FROM books\").fetchone()[0])",
      "explanation": "",
@@ -1020,8 +1126,10 @@
      "prompt": "Функция `find_user(conn, name)` склеивает SQL из строки — это уязвимость. Перепишите её с параметром `?`. Функция возвращает список найденных строк.",
      "starter": "def find_user(conn, name):\n    return conn.execute(f\"SELECT name FROM users WHERE name = '{name}'\").fetchall()",
      "hints": [
+      "Как искать ошибку: значение name вклеено в текст запроса f-строкой. Замените его на `?`, а name передайте вторым аргументом execute кортежем `(name,)`.",
       "conn.execute(SQL, (name,))",
-      "Кортеж из одного элемента — с запятой."
+      "Кортеж из одного элемента — с запятой.",
+      "Где искать: строка 2: `return conn.execute(f\"SELECT name FROM users WHERE name = '{name}'\").fetchall()`. Остальные строки верные."
      ],
      "solution": "def find_user(conn, name):\n    return conn.execute(\"SELECT name FROM users WHERE name = ?\", (name,)).fetchall()",
      "explanation": "",
@@ -1043,8 +1151,10 @@
      "prompt": "Напишите функции:\n- `init(conn)` — создаёт таблицу `contacts (id INTEGER PRIMARY KEY, name TEXT NOT NULL, phone TEXT)`;\n- `add(conn, name, phone)` — добавляет контакт и возвращает его id (`cursor.lastrowid`);\n- `get_phone(conn, name)` — возвращает телефон или None.",
      "starter": "",
      "hints": [
+      "План:\n- init: `CREATE TABLE IF NOT EXISTS contacts (...)` — текст таблицы из условия.\n- add: `cur = conn.execute(\"INSERT ... VALUES (?, ?)\", (name, phone))` → commit → `return cur.lastrowid`.\n- get_phone: SELECT phone … WHERE name = ? → fetchone → `row[0] if row else None`.",
       "cursor.lastrowid — id последней вставленной строки.",
-      "fetchone() вернёт None, если строк нет."
+      "fetchone() вернёт None, если строк нет.",
+      "Каркас решения — замените `...` своим кодом:\n```\ndef init(conn):\n    conn.execute(...)\n\ndef add(conn, name, phone):\n    cur = ...\n    conn.commit()\n    return ...\n\ndef get_phone(conn, name):\n    row = ...\n    return ...\n```"
      ],
      "solution": "def init(conn):\n    conn.execute(\"CREATE TABLE IF NOT EXISTS contacts (id INTEGER PRIMARY KEY, name TEXT NOT NULL, phone TEXT)\")\n\ndef add(conn, name, phone):\n    cur = conn.execute(\"INSERT INTO contacts (name, phone) VALUES (?, ?)\", (name, phone))\n    conn.commit()\n    return cur.lastrowid\n\ndef get_phone(conn, name):\n    row = conn.execute(\"SELECT phone FROM contacts WHERE name = ?\", (name,)).fetchone()\n    return row[0] if row else None",
      "explanation": "",
@@ -1088,8 +1198,10 @@
      "prompt": "Таблица `accounts (name TEXT PRIMARY KEY, balance INTEGER)`. Напишите `transfer(conn, src, dst, amount)`: списать у src и зачислить dst в одной транзакции (`with conn:`). Если у src не хватает денег или кого-то нет — вызвать ValueError, а балансы не должны измениться.",
      "starter": "",
      "hints": [
+      "План:\n- Всё внутри `with conn:`.\n- Сначала проверки: SELECT баланса src (fetchone), есть ли dst. Нет кого-то → ValueError.\n- Баланс меньше amount → ValueError.\n- Два UPDATE: `balance - ?` у src и `balance + ?` у dst.\n- Ошибка внутри with откатит всё сама.",
       "with conn: — commit при успехе, rollback при исключении.",
-      "Проверьте существование обоих счетов и баланс."
+      "Проверьте существование обоих счетов и баланс.",
+      "Каркас решения — замените `...` своим кодом:\n```\ndef transfer(conn, src, dst, amount):\n    with ...:\n        row = ...\n        if ...:\n            raise ValueError(...)\n        if ...:\n            raise ValueError(...)\n        conn.execute(...)\n        conn.execute(...)\n```"
      ],
      "solution": "def transfer(conn, src, dst, amount):\n    with conn:\n        row = conn.execute(\"SELECT balance FROM accounts WHERE name = ?\", (src,)).fetchone()\n        if row is None or conn.execute(\"SELECT 1 FROM accounts WHERE name = ?\", (dst,)).fetchone() is None:\n            raise ValueError(\"Нет такого счёта\")\n        if row[0] < amount:\n            raise ValueError(\"Недостаточно средств\")\n        conn.execute(\"UPDATE accounts SET balance = balance - ? WHERE name = ?\", (amount, src))\n        conn.execute(\"UPDATE accounts SET balance = balance + ? WHERE name = ?\", (amount, dst))",
      "explanation": "",
@@ -1197,10 +1309,10 @@
   {
    "id": "l5_05",
    "title": "Язык SQL",
-   "minutes": 25,
+   "minutes": 35,
    "summary": "SELECT, WHERE, ORDER BY, GROUP BY, JOIN, UPDATE, DELETE.",
    "isProject": false,
-   "theory": "## Что такое SQL\n**SQL** — язык запросов к реляционным базам данных. Он декларативный: вы описываете, **что** нужно получить, а БД сама решает, как.\n\n## Создание и изменение данных\n```\nCREATE TABLE products (id INTEGER PRIMARY KEY, name TEXT, price REAL, category TEXT);\nINSERT INTO products (name, price, category) VALUES ('Чай', 120, 'напитки');\nUPDATE products SET price = 150 WHERE name = 'Чай';\nDELETE FROM products WHERE price > 1000;\n```\n! UPDATE и DELETE без WHERE изменят/удалят **все** строки.\n\n## Выборка\n```\nSELECT name, price FROM products\nWHERE category = 'напитки' AND price < 200\nORDER BY price DESC\nLIMIT 5;\n```\n- `WHERE` — фильтр: `=`, `<>`, `<`, `>`, `BETWEEN`, `IN (...)`, `LIKE 'Ч%'`, `IS NULL`.\n- `ORDER BY ... ASC/DESC` — сортировка.\n- `LIMIT` — ограничение количества.\n\n## Агрегация\n`COUNT(*)`, `SUM(x)`, `AVG(x)`, `MIN(x)`, `MAX(x)`.\n```\nSELECT category, COUNT(*), AVG(price) FROM products GROUP BY category HAVING COUNT(*) > 1;\n```\n`GROUP BY` группирует строки, `HAVING` фильтрует группы.\n\n## JOIN — соединение таблиц\n```\nSELECT users.name, orders.total\nFROM orders JOIN users ON orders.user_id = users.id;\n```\n`LEFT JOIN` сохраняет строки левой таблицы, даже если пары нет (поля справа будут NULL).\n\n## Частые ошибки новичков\n! Строки в SQL — в **одинарных** кавычках: `'Аня'`.\n! Путать WHERE (фильтр строк) и HAVING (фильтр групп).\n! Сравнивать с NULL через `=`: правильно `IS NULL`.",
+   "theory": "## Что такое SQL\n**SQL** — язык запросов к реляционным базам данных. Он декларативный: вы описываете, **что** нужно получить, а БД сама решает, как.\n\n## Создание и изменение данных\n```\nCREATE TABLE products (id INTEGER PRIMARY KEY, name TEXT, price REAL, category TEXT);\nINSERT INTO products (name, price, category) VALUES ('Чай', 120, 'напитки');\nUPDATE products SET price = 150 WHERE name = 'Чай';\nDELETE FROM products WHERE price > 1000;\n```\n! UPDATE и DELETE без WHERE изменят/удалят **все** строки.\n\n## Выборка\n```\nSELECT name, price FROM products\nWHERE category = 'напитки' AND price < 200\nORDER BY price DESC\nLIMIT 5;\n```\n- `WHERE` — фильтр: `=`, `<>`, `<`, `>`, `BETWEEN`, `IN (...)`, `LIKE 'Ч%'`, `IS NULL`.\n- `ORDER BY ... ASC/DESC` — сортировка.\n- `LIMIT` — ограничение количества.\n\n## Агрегация\n`COUNT(*)`, `SUM(x)`, `AVG(x)`, `MIN(x)`, `MAX(x)`.\n```\nSELECT category, COUNT(*), AVG(price) FROM products GROUP BY category HAVING COUNT(*) > 1;\n```\n`GROUP BY` группирует строки, `HAVING` фильтрует группы.\n\n## JOIN — соединение таблиц\n```\nSELECT users.name, orders.total\nFROM orders JOIN users ON orders.user_id = users.id;\n```\n`LEFT JOIN` сохраняет строки левой таблицы, даже если пары нет (поля справа будут NULL).\n\n## Частые ошибки новичков\n! Строки в SQL — в **одинарных** кавычках: `'Аня'`.\n! Путать WHERE (фильтр строк) и HAVING (фильтр групп).\n! Сравнивать с NULL через `=`: правильно `IS NULL`.\n\n## В каком порядке база выполняет SELECT\nПишем в одном порядке, а выполняется в другом — отсюда большинство непониманий:\n```\nпорядок записи         порядок выполнения\nSELECT  поля           1. FROM      откуда берём строки (и JOIN)\nFROM    таблица        2. WHERE     отбрасываем строки по условию\nWHERE   условие        3. GROUP BY  собираем строки в группы\nGROUP BY поле          4. HAVING    отбрасываем ГРУППЫ по условию\nHAVING  условие        5. SELECT    вычисляем выводимые поля\nORDER BY поле          6. ORDER BY  сортируем\nLIMIT   n              7. LIMIT     обрезаем\n```\nОтсюда правило: **WHERE** фильтрует строки до группировки (агрегатов там ещё нет), **HAVING** — группы после неё (там можно `COUNT(*)`, `SUM(...)`).\n\n## GROUP BY — по шагам\nТаблица products:\n```\nname     price   category\nчай      100     напитки\nкофе     300     напитки\nхлеб     50      еда\n```\n`SELECT category, AVG(price) FROM products GROUP BY category HAVING COUNT(*) > 1`\n```\n1. GROUP BY:  напитки → [чай 100, кофе 300],  еда → [хлеб 50]\n2. HAVING:    напитки: COUNT 2 > 1 — оставить;  еда: 1 > 1 — убрать\n3. SELECT:    ('напитки', 200.0)\n```\n\n## JOIN и LEFT JOIN\n```\nusers              orders\nid  name           id  user_id  total\n1   Аня            10  1        70\n2   Боря           11  1        50\n3   Вика\n```\n`users u JOIN orders o ON o.user_id = u.id` — только пары, где нашлось совпадение:\n```\nАня 10 70\nАня 11 50\n```\n`LEFT JOIN` — все строки левой таблицы; где пары нет, поля правой таблицы = NULL:\n```\nАня  10    70\nАня  11    50\nБоря NULL  NULL\nВика NULL  NULL\n```\nПоэтому «пользователи без заказов» — это `LEFT JOIN … WHERE o.id IS NULL`.\n\n! С NULL сравнивают только `IS NULL` / `IS NOT NULL`. `= NULL` всегда даёт «не истина».\n\n## UPDATE и DELETE без WHERE меняют ВСЁ\n```\nUPDATE products SET price = price * 1.1                 -- все товары!\nUPDATE products SET price = price * 1.1 WHERE name = 'чай'   -- только чай\n```\nПеред UPDATE/DELETE полезно выполнить SELECT с тем же WHERE и посмотреть, какие строки попадут.\n\n## Как собирать сложный запрос\nПишите по шагам и запускайте после каждого:\n1. `SELECT * FROM users u JOIN orders o ON o.user_id = u.id` — правильно ли соединились?\n2. Добавьте `GROUP BY u.id` и `SUM(o.total)`.\n3. Добавьте `HAVING`, затем `ORDER BY` и `LIMIT`.",
    "examples": [
     {
      "title": "Фильтр, сортировка, агрегация",
@@ -1232,6 +1344,29 @@
      ],
      "output": "[('Аня', 700), ('Ян', 100)]",
      "why": "JOIN связал каждый заказ с пользователем по user_id; u и o — короткие псевдонимы таблиц.",
+     "stdin": ""
+    },
+    {
+     "title": "GROUP BY, HAVING и LEFT JOIN на маленьких таблицах",
+     "code": "import sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.executescript('''\nCREATE TABLE users (id INTEGER, name TEXT);\nCREATE TABLE orders (id INTEGER, user_id INTEGER, total INTEGER);\nINSERT INTO users VALUES (1, 'Аня'), (2, 'Боря'), (3, 'Вика');\nINSERT INTO orders VALUES (10, 1, 70), (11, 1, 50), (12, 2, 30);\n''')\nq1 = \"SELECT u.name, SUM(o.total) FROM users u JOIN orders o ON o.user_id = u.id GROUP BY u.id\"\nprint(db.execute(q1).fetchall())\nq2 = q1 + \" HAVING SUM(o.total) > 100\"\nprint(db.execute(q2).fetchall())\nq3 = \"SELECT u.name FROM users u LEFT JOIN orders o ON o.user_id = u.id WHERE o.id IS NULL\"\nprint(db.execute(q3).fetchall())",
+     "lines": [
+      "Модуль SQLite.",
+      "База в памяти.",
+      "executescript выполняет несколько команд сразу.",
+      "Таблица пользователей.",
+      "Таблица заказов.",
+      "Три пользователя.",
+      "Три заказа: два у Ани, один у Бори.",
+      "Конец скрипта.",
+      "Сумма заказов по каждому пользователю (только у кого есть заказы).",
+      "Аня 120, Боря 30.",
+      "Тот же запрос + фильтр групп.",
+      "Осталась только Аня.",
+      "LEFT JOIN + IS NULL — пользователи без заказов.",
+      "Это Вика."
+     ],
+     "output": "[('Аня', 120), ('Боря', 30)]\n[('Аня', 120)]\n[('Вика',)]",
+     "why": "Наращивайте запрос по одному предложению и проверяйте результат на каждом шаге.",
      "stdin": ""
     }
    ],
@@ -1287,6 +1422,7 @@
      "prompt": "Напишите `QUERY`, возвращающий для каждой категории таблицы `products(name, price, category)` пары (категория, средняя цена), только для категорий, где больше одного товара, по алфавиту категорий.",
      "starter": "QUERY = \"\"",
      "hints": [
+      "План: SELECT category, AVG(price) → FROM products → GROUP BY category → HAVING COUNT(*) > 1 → ORDER BY category.",
       "GROUP BY category",
       "HAVING COUNT(*) > 1"
      ],
@@ -1310,7 +1446,9 @@
      "prompt": "Запрос должен поднять цену только чаю на 10%, но меняет цены всех товаров. Исправьте `QUERY`.",
      "starter": "QUERY = \"UPDATE products SET price = price * 1.1\"",
      "hints": [
-      "UPDATE без WHERE меняет все строки."
+      "Как искать ошибку: в UPDATE нет условия WHERE, поэтому меняются все строки. Добавьте условие по названию товара.",
+      "UPDATE без WHERE меняет все строки.",
+      "Где искать: строка 1: `QUERY = \"UPDATE products SET price = price * 1.1\"`. Остальные строки верные."
      ],
      "solution": "QUERY = \"UPDATE products SET price = price * 1.1 WHERE name = 'Чай'\"",
      "explanation": "",
@@ -1332,6 +1470,7 @@
      "prompt": "Таблицы `users(id, name)` и `orders(id, user_id, total)`. Напишите `QUERY`, возвращающий имена пользователей, у которых нет ни одного заказа, по алфавиту. Используйте LEFT JOIN и IS NULL.",
      "starter": "QUERY = \"\"",
      "hints": [
+      "План: users u LEFT JOIN orders o ON o.user_id = u.id → WHERE o.id IS NULL → SELECT u.name → ORDER BY u.name.",
       "LEFT JOIN оставляет пользователей без пары; у них o.id будет NULL.",
       "WHERE o.id IS NULL"
      ],
@@ -1355,6 +1494,7 @@
      "prompt": "Напишите `QUERY` по тем же таблицам: имя и сумма заказов каждого пользователя с заказами, только если сумма больше 100, сортировка по сумме по убыванию, максимум 3 строки.",
      "starter": "QUERY = \"\"",
      "hints": [
+      "План (наращивайте по шагам):\n- users u JOIN orders o ON o.user_id = u.id.\n- GROUP BY u.id; в SELECT: u.name и SUM(o.total) с псевдонимом (AS s).\n- HAVING s > 100 → ORDER BY s DESC → LIMIT 3.",
       "JOIN + GROUP BY + HAVING + ORDER BY + LIMIT.",
       "Псевдоним: SUM(o.total) AS s."
      ],
@@ -1459,10 +1599,10 @@
   {
    "id": "l5_06",
    "title": "Git и GitHub",
-   "minutes": 25,
+   "minutes": 35,
    "summary": "Контроль версий: commit, branch, merge, remote, pull request.",
    "isProject": false,
-   "theory": "## Зачем нужен Git\n**Git** — система контроля версий. Она хранит историю изменений проекта: можно вернуться к любой версии, понять, кто и зачем изменил строку, работать в команде без «итоговая_версия_точно_последняя2.py».\n\n**GitHub** — сайт для хранения Git-репозиториев в облаке, совместной работы и публикации проектов (портфолио программиста!).\n\n## Основные понятия\n- **Репозиторий** — папка проекта с историей (`.git`).\n- **Коммит** — сохранённый снимок изменений с сообщением.\n- **Ветка** (branch) — независимая линия разработки.\n- **Remote** — удалённая копия (например, на GitHub).\n\n## Базовые команды (в терминале)\n```\ngit init                      # создать репозиторий\ngit status                    # что изменилось\ngit add main.py               # добавить файл в коммит (git add . — все)\ngit commit -m \"Добавил меню\"  # сохранить снимок\ngit log --oneline             # история\ngit diff                      # разница\n```\n\n## Ветки\n```\ngit switch -c feature-login   # создать ветку и перейти\ngit switch main               # вернуться\ngit merge feature-login       # влить изменения\n```\n\n## GitHub\n```\ngit remote add origin https://github.com/user/project.git\ngit push -u origin main       # отправить\ngit pull                      # получить чужие изменения\ngit clone URL                 # скачать проект\n```\n**Pull request** — предложение влить ветку в основную: коллеги просматривают код и оставляют комментарии.\n\n## .gitignore\nФайл со списком того, что **не** нужно хранить в Git: `__pycache__/`, `.venv/`, `.env` (секреты!), `*.log`.\n\n## Хорошие коммиты\nМаленькие и осмысленные, сообщение в повелительном наклонении: «Добавить проверку пароля», а не «изменения».\n\n## Частые ошибки новичков\n! Коммитить пароли и токены. Даже после удаления они остаются в истории.\n! Огромные коммиты «всё за неделю».\n! Забыть `git add` перед commit.",
+   "theory": "## Зачем нужен Git\n**Git** — система контроля версий. Она хранит историю изменений проекта: можно вернуться к любой версии, понять, кто и зачем изменил строку, работать в команде без «итоговая_версия_точно_последняя2.py».\n\n**GitHub** — сайт для хранения Git-репозиториев в облаке, совместной работы и публикации проектов (портфолио программиста!).\n\n## Основные понятия\n- **Репозиторий** — папка проекта с историей (`.git`).\n- **Коммит** — сохранённый снимок изменений с сообщением.\n- **Ветка** (branch) — независимая линия разработки.\n- **Remote** — удалённая копия (например, на GitHub).\n\n## Базовые команды (в терминале)\n```\ngit init                      # создать репозиторий\ngit status                    # что изменилось\ngit add main.py               # добавить файл в коммит (git add . — все)\ngit commit -m \"Добавил меню\"  # сохранить снимок\ngit log --oneline             # история\ngit diff                      # разница\n```\n\n## Ветки\n```\ngit switch -c feature-login   # создать ветку и перейти\ngit switch main               # вернуться\ngit merge feature-login       # влить изменения\n```\n\n## GitHub\n```\ngit remote add origin https://github.com/user/project.git\ngit push -u origin main       # отправить\ngit pull                      # получить чужие изменения\ngit clone URL                 # скачать проект\n```\n**Pull request** — предложение влить ветку в основную: коллеги просматривают код и оставляют комментарии.\n\n## .gitignore\nФайл со списком того, что **не** нужно хранить в Git: `__pycache__/`, `.venv/`, `.env` (секреты!), `*.log`.\n\n## Хорошие коммиты\nМаленькие и осмысленные, сообщение в повелительном наклонении: «Добавить проверку пароля», а не «изменения».\n\n## Частые ошибки новичков\n! Коммитить пароли и токены. Даже после удаления они остаются в истории.\n! Огромные коммиты «всё за неделю».\n! Забыть `git add` перед commit.\n\n## Три места, где живут изменения\n```\nрабочая папка  ──git add──▶  индекс (staging)  ──git commit──▶  история (репозиторий)\nвы правите файлы             что войдёт в коммит                 сохранённые снимки\n```\n- `git status` показывает, что изменено и что уже добавлено в индекс.\n- `git add файл` кладёт текущую версию файла в индекс.\n- `git commit -m \"…\"` сохраняет снимок всего индекса с сообщением.\n- `git push` отправляет новые коммиты на GitHub.\n\n## Первая публикация — по шагам\n```\ngit init                          создать репозиторий в папке\ngit add .                         добавить все файлы в индекс\ngit commit -m \"Первая версия\"     первый снимок\ngit remote add origin URL         запомнить адрес на GitHub под именем origin\ngit push -u origin main           отправить ветку main и связать её с origin\n```\nПорядок важен: отправлять (push) нечего, пока нет коммита, а коммитить нечего, пока ничего не добавлено.\n\n## Коммит — это снимок\nGit хранит **полное состояние** проекта в каждом коммите, а «разница» (diff) вычисляется сравнением двух снимков:\n```\nкоммит 1: \"a\\nb\"\nкоммит 2: \"a\\nc\"\ndiff 1→2: -b  +c\n```\nСтрока, которой нет в новом снимке — с минусом; появившаяся — с плюсом.\n\n## .gitignore — что не попадает в Git\n```\n__pycache__/     папка (слэш в конце)\n.venv/           виртуальное окружение\n.env             файл с секретами\n*.log            все файлы с расширением .log\n```\nШаблоны со звёздочкой проверяет модуль `fnmatch`:\n```\nfrom fnmatch import fnmatch\nfnmatch(\"app.log\", \"*.log\")     # True\nfnmatch(\"app.py\", \"*.log\")      # False\n```\n! Если секрет уже попал в коммит, добавление в .gitignore его не удалит из истории. Ключ нужно считать скомпрометированным и заменить.\n\n## Хорошее сообщение коммита\n- Первая строка — коротко (до ~72 символов), **что** изменилось: «Добавить проверку пароля».\n- Плохо: `fix`, `update`, `правки` — через месяц непонятно, что было сделано.\n\n## Ветки\n```\ngit switch -c feature     создать ветку и перейти в неё\n… коммиты …\ngit switch main           вернуться\ngit merge feature         влить изменения ветки в main\n```",
    "examples": [
     {
      "title": "Типичный рабочий цикл (команды терминала)",
@@ -1495,6 +1635,23 @@
      "output": "main.py — в Git\ndebug.log — игнор\n.env — игнор\n__pycache__/main.pyc — игнор",
      "why": "Git использует похожие шаблоны: * — любые символы. Так .env с секретами не попадёт в репозиторий.",
      "stdin": ""
+    },
+    {
+     "title": "Снимки и разница между ними",
+     "code": "history = []\nhistory.append((\"a\\nb\\nc\", \"Первая версия\"))\nhistory.append((\"a\\nc\\nd\", \"Заменить b на d\"))\nfor n, (_, msg) in reversed(list(enumerate(history, 1))):\n    print(f\"{n}: {msg}\")\nold = history[0][0].split(\"\\n\")\nnew = history[1][0].split(\"\\n\")\nprint([f\"-{s}\" for s in old if s not in new] + [f\"+{s}\" for s in new if s not in old])",
+     "lines": [
+      "История — список коммитов (содержимое, сообщение).",
+      "Коммит 1: три строки.",
+      "Коммит 2: b удалена, d добавлена.",
+      "Журнал от новых к старым: номер с 1, затем разворот.",
+      "Печать как в git log --oneline.",
+      "Строки старого снимка.",
+      "Строки нового снимка.",
+      "Сначала удалённые (−), затем добавленные (+)."
+     ],
+     "output": "2: Заменить b на d\n1: Первая версия\n['-b', '+d']",
+     "why": "Git хранит снимки целиком, а diff получается сравнением двух снимков.",
+     "stdin": ""
     }
    ],
    "note": {
@@ -1526,7 +1683,8 @@
      "prompt": "Выведите (по одной на строку) команды в правильном порядке для первой публикации проекта: `git init`, `git add .`, `git commit -m \"init\"`, `git remote add origin URL`, `git push -u origin main`.",
      "starter": "",
      "hints": [
-      "Сначала репозиторий, потом add, commit, remote и push."
+      "Сначала репозиторий, потом add, commit, remote и push.",
+      "Каркас решения — замените `...` своим кодом:\n```\nprint(...)\nprint(...)\nprint(...)\nprint(...)\nprint(...)\n```"
      ],
      "solution": "print(\"git init\")\nprint(\"git add .\")\nprint('git commit -m \"init\"')\nprint(\"git remote add origin URL\")\nprint(\"git push -u origin main\")",
      "explanation": "",
@@ -1548,8 +1706,10 @@
      "prompt": "Напишите функцию `is_ignored(path, patterns)`, возвращающую True, если путь подходит хотя бы под один шаблон (используйте fnmatch). Шаблон, оканчивающийся на `/`, означает папку: под него подходят все пути, начинающиеся с этой папки.",
      "starter": "",
      "hints": [
+      "План:\n- Цикл по шаблонам.\n- Шаблон оканчивается на \"/\" (папка): путь начинается с этой папки → True.\n- Иначе: `fnmatch(path, p)` или `fnmatch(имя_файла, p)` (имя — последняя часть пути после \"/\") → True.\n- После цикла → False.",
       "fnmatch(имя, шаблон)",
-      "Для папки проверяйте вхождение 'папка/' в путь."
+      "Для папки проверяйте вхождение 'папка/' в путь.",
+      "Каркас решения — замените `...` своим кодом:\n```\nfrom fnmatch import fnmatch\n\ndef is_ignored(path, patterns):\n    for p in ...:\n        if ...:\n            if ...:\n                return ...\n        elif ...:\n            return ...\n    return ...\n```"
      ],
      "solution": "from fnmatch import fnmatch\n\ndef is_ignored(path, patterns):\n    for p in patterns:\n        if p.endswith('/'):\n            if path.startswith(p) or ('/' + p) in ('/' + path):\n                return True\n        elif fnmatch(path, p) or fnmatch(path.split('/')[-1], p):\n            return True\n    return False",
      "explanation": "",
@@ -1571,7 +1731,9 @@
      "prompt": "Напишите функцию `check_commit(msg)`, возвращающую список проблем (пустой, если всё хорошо):\n- `пусто`, если сообщение пустое (после strip);\n- `длинно`, если первая строка длиннее 72 символов;\n- `неинформативно`, если сообщение (без регистра) — одно из: `fix`, `update`, `изменения`, `правки`, `wip`.",
      "starter": "",
      "hints": [
-      "Проверяйте условия по порядку и добавляйте проблемы в список."
+      "План:\n- msg = msg.strip(); пусто → сразу ['пусто'].\n- problems = []; первая строка — `msg.split(\"\\n\")[0]`; длиннее 72 → 'длинно'.\n- `msg.lower()` в наборе плохих слов → 'неинформативно'.\n- Верните problems.",
+      "Проверяйте условия по порядку и добавляйте проблемы в список.",
+      "Каркас решения — замените `...` своим кодом:\n```\ndef check_commit(msg):\n    msg = ...\n    if ...:\n        return ...\n    problems = ...\n    first = ...\n    if ...:\n        problems.append(...)\n    if ...:\n        problems.append(...)\n    return ...\n```"
      ],
      "solution": "def check_commit(msg):\n    msg = msg.strip()\n    if not msg:\n        return ['пусто']\n    problems = []\n    first = msg.split('\\n')[0]\n    if len(first) > 72:\n        problems.append('длинно')\n    if msg.lower() in ('fix', 'update', 'изменения', 'правки', 'wip'):\n        problems.append('неинформативно')\n    return problems",
      "explanation": "",
@@ -1611,7 +1773,9 @@
      "prompt": "Функция `make_gitignore(extra)` должна возвращать текст .gitignore: строки `__pycache__/`, `.venv/`, `.env` и затем элементы extra — каждая на своей строке. Сейчас `.env` забыт, и секреты попадут в Git. Исправьте.",
      "starter": "def make_gitignore(extra):\n    lines = ['__pycache__/', '.venv/'] + list(extra)\n    return '\\n'.join(lines)",
      "hints": [
-      "Добавьте .env в базовый список."
+      "Как искать ошибку: в списке строк .gitignore не хватает файла с секретами. Добавьте '.env' после '.venv/'.",
+      "Добавьте .env в базовый список.",
+      "Где искать: строка 2: `lines = ['__pycache__/', '.venv/'] + list(extra)`. Остальные строки верные."
      ],
      "solution": "def make_gitignore(extra):\n    lines = ['__pycache__/', '.venv/', '.env'] + list(extra)\n    return '\\n'.join(lines)",
      "explanation": "",
@@ -1633,8 +1797,10 @@
      "prompt": "Реализуйте класс `MiniGit`: `commit(content, message)` сохраняет снимок (строку) и возвращает номер коммита (с 1); `log()` — список строк `N: message` от новых к старым; `checkout(n)` — возвращает содержимое коммита n (KeyError для несуществующего); `diff(a, b)` — список строк, которые есть в b, но нет в a, с префиксом `+`, и строк из a, которых нет в b, с префиксом `-` (сначала `-`, потом `+`, в порядке появления).",
      "starter": "",
      "hints": [
+      "План:\n- `self.commits = []` — список пар (содержимое, сообщение).\n- commit: append → вернуть len(списка).\n- log: строки `f\"{i}: {m}\"` с номерами от 1, в обратном порядке.\n- checkout(n): n вне 1..len → KeyError(n); иначе содержимое `commits[n - 1][0]`.\n- diff(a, b): строки обоих снимков; сначала `-строка` из a, которых нет в b, затем `+строка` из b, которых нет в a.",
       "Храните коммиты списком кортежей (content, message).",
-      "reversed + enumerate для log."
+      "reversed + enumerate для log.",
+      "Каркас решения — замените `...` своим кодом:\n```\nclass MiniGit:\n    def __init__(self):\n        self.commits = ...\n    def commit(self, content, message):\n        self.commits.append(...)\n        return ...\n    def log(self):\n        return ...\n    def checkout(self, n):\n        if ...:\n            raise KeyError(...)\n        return ...\n    def diff(self, a, b):\n        old = ...\n        new = ...\n        return ...\n```"
      ],
      "solution": "class MiniGit:\n    def __init__(self):\n        self.commits = []\n    def commit(self, content, message):\n        self.commits.append((content, message))\n        return len(self.commits)\n    def log(self):\n        return [f'{i}: {m}' for i, (_, m) in reversed(list(enumerate(self.commits, 1)))]\n    def checkout(self, n):\n        if not 1 <= n <= len(self.commits):\n            raise KeyError(n)\n        return self.commits[n - 1][0]\n    def diff(self, a, b):\n        old = self.checkout(a).split('\\n')\n        new = self.checkout(b).split('\\n')\n        return ['-' + l for l in old if l not in new] + ['+' + l for l in new if l not in old]",
      "explanation": "",
@@ -1748,10 +1914,10 @@
   {
    "id": "l5_07",
    "title": "Виртуальные окружения, pip и установка библиотек",
-   "minutes": 20,
+   "minutes": 30,
    "summary": "venv, pip install, requirements.txt, версии пакетов.",
    "isProject": false,
-   "theory": "## Зачем виртуальное окружение\nРазным проектам нужны разные версии библиотек: одному — Django 4, другому — Django 5. Если ставить всё в систему, проекты будут мешать друг другу. **Виртуальное окружение** (venv) — отдельная папка со своим набором библиотек для каждого проекта.\n\n## Создание и активация\n```\npython -m venv .venv               # создать\n.venv\\Scripts\\activate             # Windows\nsource .venv/bin/activate          # macOS / Linux\ndeactivate                         # выйти\n```\nПосле активации в начале строки терминала появляется `(.venv)`.\n\n## pip — менеджер пакетов\n**PyPI** (pypi.org) — каталог из сотен тысяч библиотек Python.\n```\npip install requests               # установить\npip install \"requests==2.32.3\"     # конкретную версию\npip install --upgrade requests     # обновить\npip uninstall requests             # удалить\npip list                           # что установлено\npip show requests                  # информация о пакете\n```\n\n## requirements.txt\nСписок зависимостей проекта, чтобы другой человек мог повторить окружение:\n```\npip freeze > requirements.txt      # сохранить\npip install -r requirements.txt    # установить всё\n```\nПример содержимого:\n```\nrequests==2.32.3\npython-dotenv>=1.0\n```\n\n## Версии (SemVer)\n`МАЖОР.МИНОР.ПАТЧ`: 2.32.3. Мажорная версия может ломать совместимость, минорная добавляет функции, патч исправляет ошибки.\n\n## Безопасность\nУстанавливайте пакеты только из проверенных источников, проверяйте название (злоумышленники публикуют пакеты с похожими именами: `reqeusts`).\n\n## В этом приложении\nВстроенный Python содержит стандартную библиотеку. Внешние пакеты через pip устанавливаются на компьютере — команды из урока выполняйте там.\n\n## Частые ошибки новичков\n! Ставить пакеты, не активировав окружение, — они попадают в систему.\n! Добавлять папку `.venv` в Git — её добавляют в .gitignore, а в Git кладут requirements.txt.",
+   "theory": "## Зачем виртуальное окружение\nРазным проектам нужны разные версии библиотек: одному — Django 4, другому — Django 5. Если ставить всё в систему, проекты будут мешать друг другу. **Виртуальное окружение** (venv) — отдельная папка со своим набором библиотек для каждого проекта.\n\n## Создание и активация\n```\npython -m venv .venv               # создать\n.venv\\Scripts\\activate             # Windows\nsource .venv/bin/activate          # macOS / Linux\ndeactivate                         # выйти\n```\nПосле активации в начале строки терминала появляется `(.venv)`.\n\n## pip — менеджер пакетов\n**PyPI** (pypi.org) — каталог из сотен тысяч библиотек Python.\n```\npip install requests               # установить\npip install \"requests==2.32.3\"     # конкретную версию\npip install --upgrade requests     # обновить\npip uninstall requests             # удалить\npip list                           # что установлено\npip show requests                  # информация о пакете\n```\n\n## requirements.txt\nСписок зависимостей проекта, чтобы другой человек мог повторить окружение:\n```\npip freeze > requirements.txt      # сохранить\npip install -r requirements.txt    # установить всё\n```\nПример содержимого:\n```\nrequests==2.32.3\npython-dotenv>=1.0\n```\n\n## Версии (SemVer)\n`МАЖОР.МИНОР.ПАТЧ`: 2.32.3. Мажорная версия может ломать совместимость, минорная добавляет функции, патч исправляет ошибки.\n\n## Безопасность\nУстанавливайте пакеты только из проверенных источников, проверяйте название (злоумышленники публикуют пакеты с похожими именами: `reqeusts`).\n\n## В этом приложении\nВстроенный Python содержит стандартную библиотеку. Внешние пакеты через pip устанавливаются на компьютере — команды из урока выполняйте там.\n\n## Частые ошибки новичков\n! Ставить пакеты, не активировав окружение, — они попадают в систему.\n! Добавлять папку `.venv` в Git — её добавляют в .gitignore, а в Git кладут requirements.txt.\n\n## Зачем окружение — на примере\nПроект A работает с `requests 2.25`, проект B — с `requests 2.32`. Если ставить всё в один общий Python, один из проектов сломается. Виртуальное окружение — отдельная папка `.venv` со своим набором пакетов для каждого проекта.\n```\npython -m venv .venv            создать окружение\nsource .venv/bin/activate       включить (Linux/macOS)\n.venv\\Scripts\\activate          включить (Windows)\npip install requests            пакет ставится только в .venv\npip freeze > requirements.txt   записать точные версии\npip install -r requirements.txt поставить всё по списку (на другом компьютере)\n```\n\n## Версии X.Y.Z (SemVer)\n```\n2.31.0\n│ │  └─ PATCH — исправления, ничего не ломает\n│ └──── MINOR — новые возможности, старое работает\n└────── MAJOR — несовместимые изменения\n```\nОграничения в requirements: `==2.31.0` (ровно), `>=2.0` (не ниже), `>=2.0,<3.0` (вторая мажорная версия).\n\n## Почему версии нельзя сравнивать как строки\n```\n\"1.10\" > \"1.9\"     # False! строки сравниваются посимвольно: \"1\" < \"9\"\n```\nПравильно — превратить в списки чисел и сравнить их:\n```\ndef parse(v):\n    return [int(x) for x in v.split(\".\")]\nparse(\"1.10\") > parse(\"1.9\")     # [1, 10] > [1, 9] → True\n```\nСписки сравниваются поэлементно слева направо — как раз как версии.\n\nРазное число частей (`1.2` и `1.2.0`) выравнивают нулями:\n```\na, b = [1, 2], [1, 2, 0]\nn = max(len(a), len(b))\na += [0] * (n - len(a))      # [1, 2, 0]\n```\nКороткий способ получить −1/0/1: `(a > b) - (a < b)` — True и False в арифметике становятся 1 и 0.\n\n## Разбор строки с оператором\n```\ncond = \">=1.2\"\nfor op in (\"==\", \"!=\", \">=\", \"<=\", \">\", \"<\"):\n    if cond.startswith(op):\n        version = cond[len(op):]\n        break\n```\n! Порядок операторов важен: двухсимвольные (`>=`) проверяются раньше односимвольных (`>`), иначе `>=1.2` распознается как `>` и версия `=1.2`.\n\n## Безопасность\nЗлоумышленники публикуют пакеты с похожими именами (`reqeusts` вместо `requests`). Перед установкой проверяйте имя по документации проекта.",
    "examples": [
     {
      "title": "Разбор requirements.txt",
@@ -1786,6 +1952,26 @@
      "output": "True\nFalse",
      "why": "Версии нельзя сравнивать как строки: «2.10» по алфавиту «меньше» «2.9». Кортежи чисел сравниваются правильно.",
      "stdin": ""
+    },
+    {
+     "title": "Сравнение версий числами",
+     "code": "def parse(v):\n    return [int(x) for x in v.split(\".\")]\n\ndef compare(a, b):\n    pa, pb = parse(a), parse(b)\n    n = max(len(pa), len(pb))\n    pa += [0] * (n - len(pa))\n    pb += [0] * (n - len(pb))\n    return (pa > pb) - (pa < pb)\n\nprint(\"1.10\" > \"1.9\", parse(\"1.10\") > parse(\"1.9\"))\nfor a, b in [(\"1.2\", \"1.2.0\"), (\"2.0\", \"1.99\"), (\"1.4.1\", \"1.10\")]:\n    print(a, b, compare(a, b))",
+     "lines": [
+      "Версия → список чисел.",
+      "Каждая часть через int.",
+      "Сравнение двух версий.",
+      "Превращаем обе в списки.",
+      "Длина самой длинной.",
+      "Дополняем нулями первую…",
+      "…и вторую.",
+      "1, 0 или −1 из сравнений.",
+      "Строки сравниваются неправильно, списки — правильно.",
+      "Несколько пар для проверки.",
+      "Равны, первая новее, первая старше."
+     ],
+     "output": "False True\n1.2 1.2.0 0\n2.0 1.99 1\n1.4.1 1.10 -1",
+     "why": "Версии — это последовательности чисел, а не текст.",
+     "stdin": ""
     }
    ],
    "note": {
@@ -1817,7 +2003,8 @@
      "prompt": "Прочитайте имя пакета и версию (две строки) и выведите команду pip для установки именно этой версии: `pip install \"ИМЯ==ВЕРСИЯ\"`.",
      "starter": "",
      "hints": [
-      "f-строка с кавычками внутри."
+      "f-строка с кавычками внутри.",
+      "Каркас решения — замените `...` своим кодом:\n```\nname = ...\nver = ...\nprint(...)\n```"
      ],
      "solution": "name = input()\nver = input()\nprint(f'pip install \"{name}=={ver}\"')",
      "explanation": "",
@@ -1845,8 +2032,10 @@
      "prompt": "Напишите функцию `compare(a, b)`: возвращает -1, если версия a старше (меньше) b, 0 — если равны, 1 — если a новее. Версии вида `X.Y.Z` (могут иметь разное число частей: `1.2` == `1.2.0`).",
      "starter": "",
      "hints": [
+      "План (как пример выше): обе версии → списки int → дополнить нулями до одной длины → `(pa > pb) - (pa < pb)`.",
       "Дополните короткую версию нулями.",
-      "(a > b) - (a < b) даёт 1, 0 или -1."
+      "(a > b) - (a < b) даёт 1, 0 или -1.",
+      "Каркас решения — замените `...` своим кодом:\n```\ndef compare(a, b):\n    pa = ...\n    pb = ...\n    n = ...\n    pa += ...\n    pb += ...\n    return ...\n```"
      ],
      "solution": "def compare(a, b):\n    pa = [int(x) for x in a.split('.')]\n    pb = [int(x) for x in b.split('.')]\n    n = max(len(pa), len(pb))\n    pa += [0] * (n - len(pa))\n    pb += [0] * (n - len(pb))\n    return (pa > pb) - (pa < pb)",
      "explanation": "",
@@ -1886,8 +2075,10 @@
      "prompt": "Функция `parse_requirements(text)` возвращает словарь пакет → версия для строк вида `name==ver`; строки с другими операторами или без версии дают значение None; комментарии и пустые строки пропускаются. Имена приводите к нижнему регистру.",
      "starter": "",
      "hints": [
+      "План:\n- Для каждой строки `text.splitlines()`: отрезать комментарий (`split(\"#\")[0]`) и strip; пустую пропустить.\n- Есть \"==\" → `name, ver = line.split(\"==\", 1)`, в словарь имя.lower() → ver.\n- Иначе отрежьте всё начиная с любого оператора — останется имя → значение None.",
       "Отрежьте комментарий: line.split('#')[0].",
-      "Проверьте '==' в строке."
+      "Проверьте '==' в строке.",
+      "Каркас решения — замените `...` своим кодом:\n```\ndef parse_requirements(text):\n    res = ...\n    for line in ...:\n        line = ...\n        if ...:\n            continue\n        if ...:\n            name, ver = ...\n            ...\n        else:\n            for op in ...:\n                line = ...\n            ...\n    return ...\n```"
      ],
      "solution": "def parse_requirements(text):\n    res = {}\n    for line in text.splitlines():\n        line = line.split('#')[0].strip()\n        if not line:\n            continue\n        if '==' in line:\n            name, ver = line.split('==', 1)\n            res[name.strip().lower()] = ver.strip()\n        else:\n            for op in ('>=', '<=', '~=', '>', '<'):\n                line = line.split(op)[0]\n            res[line.strip().lower()] = None\n    return res",
      "explanation": "",
@@ -1915,8 +2106,10 @@
      "prompt": "Функция `suspicious(name, known)` должна возвращать True, если name не входит в known, но отличается от какого-то известного пакета ровно перестановкой двух соседних букв (как `reqeusts`). Сейчас она возвращает True для любого неизвестного имени. Исправьте.",
      "starter": "def suspicious(name, known):\n    return name not in known",
      "hints": [
+      "Как искать ошибку: функция возвращает True, не проверив перестановку букв. Для каждого известного имени той же длины переставьте соседние буквы `k[:i] + k[i+1] + k[i] + k[i+2:]` и сравните с name; True только при совпадении, иначе после всех проверок — False.",
       "Перебирайте известные пакеты той же длины.",
-      "Меняйте местами соседние буквы i и i+1."
+      "Меняйте местами соседние буквы i и i+1.",
+      "Где искать: строка 2: `return name not in known`. Остальные строки верные."
      ],
      "solution": "def suspicious(name, known):\n    if name in known:\n        return False\n    for k in known:\n        if len(k) == len(name):\n            for i in range(len(k) - 1):\n                swapped = k[:i] + k[i + 1] + k[i] + k[i + 2:]\n                if swapped == name:\n                    return True\n    return False",
      "explanation": "",
@@ -1938,8 +2131,10 @@
      "prompt": "Функция `satisfies(version, spec)` проверяет, подходит ли версия под ограничение. spec — строка из условий через запятую: `>=1.2, <2.0`, `==3.1.4`, `!=1.5`. Поддержите операторы `==, !=, >=, <=, >, <`. Версии сравнивайте как кортежи чисел (с дополнением нулями).",
      "starter": "",
      "hints": [
+      "План:\n- Вспомогательные функции: версия → список int; сравнение → −1/0/1 (с дополнением нулями).\n- Словарь оператор → проверка результата сравнения: '==' → c == 0, '>=' → c >= 0 и т. д.\n- Для каждого условия из `spec.split(\",\")`: strip, найдите оператор (двухсимвольные первыми!), отделите версию, сравните.\n- Хоть одно условие не выполнено → False; все выполнены → True.",
       "Сначала проверяйте двухсимвольные операторы, потом > и <.",
-      "Все условия должны выполняться."
+      "Все условия должны выполняться.",
+      "Каркас решения — замените `...` своим кодом:\n```\ndef _v(s):\n    return ...\n\ndef _cmp(a, b):\n    a, b = ...\n    n = ...\n    a += ...\n    return ...\n\ndef satisfies(version, spec):\n    ops = ...\n    for cond in ...:\n        cond = ...\n        for op in ...:\n            if ...:\n                if ...:\n                    return ...\n                break\n    return ...\n```"
      ],
      "solution": "def _v(s):\n    return [int(x) for x in s.strip().split('.')]\n\ndef _cmp(a, b):\n    a, b = _v(a), _v(b)\n    n = max(len(a), len(b))\n    a += [0] * (n - len(a)); b += [0] * (n - len(b))\n    return (a > b) - (a < b)\n\ndef satisfies(version, spec):\n    ops = {'==': lambda c: c == 0, '!=': lambda c: c != 0, '>=': lambda c: c >= 0, '<=': lambda c: c <= 0, '>': lambda c: c > 0, '<': lambda c: c < 0}\n    for cond in spec.split(','):\n        cond = cond.strip()\n        for op in ('==', '!=', '>=', '<=', '>', '<'):\n            if cond.startswith(op):\n                if not ops[op](_cmp(version, cond[len(op):])):\n                    return False\n                break\n    return True",
      "explanation": "",
@@ -2066,10 +2261,10 @@
   {
    "id": "l5_08",
    "title": "Работа с внешними API",
-   "minutes": 25,
+   "minutes": 35,
    "summary": "Документация API, ключи, лимиты, обработка ответов и ошибок.",
    "isProject": false,
-   "theory": "## Как начать работу с API\n1. **Прочитать документацию**: адреса, параметры, формат ответа, лимиты, условия использования.\n2. **Получить ключ**, если нужен (регистрация на сайте сервиса).\n3. Сделать тестовый запрос, посмотреть на JSON.\n4. Написать код с обработкой ошибок.\n\n## Ключи и секреты\n- Ключ — как пароль. **Не пишите его в коде** и не публикуйте на GitHub.\n- Храните в переменных окружения: `os.environ.get(\"WEATHER_API_KEY\")`, или в файле `.env` (добавленном в .gitignore).\n- В мобильных приложениях ключ из APK можно извлечь, поэтому платные ключи держат на своём сервере, а приложение обращается к нему.\n\n## Лимиты (rate limits)\nМногие API ограничивают число запросов: GitHub без токена — 60 в час. При превышении — код **429** или **403**. Решения: кэшировать ответы, делать паузы, повторять с увеличивающейся задержкой (exponential backoff).\n\n## Надёжный клиент\n- `timeout` у каждого запроса.\n- Проверка кода статуса.\n- Обработка `URLError`, `HTTPError`, `TimeoutError`, `json.JSONDecodeError`.\n- Проверка наличия полей: `data.get(\"main\", {}).get(\"temp\")`.\n- **Кэш** и **оффлайн-режим**: сохраняйте последний удачный ответ.\n\n## Примеры бесплатных API\n- GitHub REST API — репозитории, пользователи.\n- Open-Meteo — погода без ключа.\n- Frankfurter (ECB) — курсы валют без ключа.\n\n## Частые ошибки новичков\n! Ключ в коде, опубликованный на GitHub.\n! Нет обработки ошибок — приложение падает при пропаже сети.\n! Запрос в цикле без пауз — блокировка по лимиту.",
+   "theory": "## Как начать работу с API\n1. **Прочитать документацию**: адреса, параметры, формат ответа, лимиты, условия использования.\n2. **Получить ключ**, если нужен (регистрация на сайте сервиса).\n3. Сделать тестовый запрос, посмотреть на JSON.\n4. Написать код с обработкой ошибок.\n\n## Ключи и секреты\n- Ключ — как пароль. **Не пишите его в коде** и не публикуйте на GitHub.\n- Храните в переменных окружения: `os.environ.get(\"WEATHER_API_KEY\")`, или в файле `.env` (добавленном в .gitignore).\n- В мобильных приложениях ключ из APK можно извлечь, поэтому платные ключи держат на своём сервере, а приложение обращается к нему.\n\n## Лимиты (rate limits)\nМногие API ограничивают число запросов: GitHub без токена — 60 в час. При превышении — код **429** или **403**. Решения: кэшировать ответы, делать паузы, повторять с увеличивающейся задержкой (exponential backoff).\n\n## Надёжный клиент\n- `timeout` у каждого запроса.\n- Проверка кода статуса.\n- Обработка `URLError`, `HTTPError`, `TimeoutError`, `json.JSONDecodeError`.\n- Проверка наличия полей: `data.get(\"main\", {}).get(\"temp\")`.\n- **Кэш** и **оффлайн-режим**: сохраняйте последний удачный ответ.\n\n## Примеры бесплатных API\n- GitHub REST API — репозитории, пользователи.\n- Open-Meteo — погода без ключа.\n- Frankfurter (ECB) — курсы валют без ключа.\n\n## Частые ошибки новичков\n! Ключ в коде, опубликованный на GitHub.\n! Нет обработки ошибок — приложение падает при пропаже сети.\n! Запрос в цикле без пауз — блокировка по лимиту.\n\n## Ответу API нельзя доверять полностью\nСервер может прислать неполный ответ: поля нет, вместо объекта пришёл null, список пуст. Код, который пишет `resp[\"current\"][\"temperature\"]`, упадёт с KeyError на первом же таком ответе.\n\n## Безопасная цепочка get — по шагам\n```\nresp = {\"current\": {\"temperature\": 21}}\nresp.get(\"current\", {})                    # {'temperature': 21}\nresp.get(\"current\", {}).get(\"temperature\") # 21\n\nresp = {}\nresp.get(\"current\", {})                    # {} — запасной пустой словарь\nresp.get(\"current\", {}).get(\"temperature\") # None — без ошибки\n```\nЗапасное значение `{}` на промежуточном уровне позволяет вызвать следующий `.get`.\n\n## Секреты — не в коде\nКлюч API в исходнике попадёт в Git и на GitHub. Его хранят в переменной окружения:\n```\nimport os\ntoken = os.environ.get(\"SERVICE_TOKEN\")      # None, если не задана\nif not token:\n    raise RuntimeError(\"Задайте переменную окружения SERVICE_TOKEN\")\nheaders = {\"Authorization\": f\"Bearer {token}\"}\n```\n`os.environ[\"X\"]` падает с KeyError, а `os.environ.get(\"X\")` возвращает None — так можно выдать понятное сообщение.\n\n## Лимиты и экспоненциальная задержка\nПри ответе 429 (слишком часто) или временной ошибке повторяют запрос, каждый раз ожидая **вдвое дольше**, но не больше потолка:\n```\nпопытка i   base · 2**i   с потолком cap=30\n0           1             1\n1           2             2\n2           4             4\n…\n5           32            30\n```\n```\ndelays = [min(cap, base * 2 ** i) for i in range(attempts)]\n```\n\n## Кэш с временем жизни (TTL)\nЧтобы не дёргать API на каждый вызов, ответ сохраняют вместе со временем получения:\n```\ncache[url] = (ответ, время)\nсвежий?   now - время < ttl\n```\nЛогика клиента:\n```\n1. Есть свежий ответ в кэше → вернуть его, не ходить в сеть.\n2. Иначе запросить; успех → сохранить (ответ, now) и вернуть.\n3. Сеть упала → есть хоть какой-то (устаревший) ответ? вернуть его;\n   нет → пробросить ошибку дальше (raise без аргументов).\n```\nГолый `raise` внутри except повторно выбрасывает ту же пойманную ошибку.\n\n## Пересчёт по курсу\n```\nresp = {\"base\": \"USD\", \"rates\": {\"EUR\": 0.9}}\nrate = resp.get(\"rates\", {}).get(\"EUR\")\nif rate is None:\n    raise ValueError(\"Нет курса\")\nround(100 * rate, 2)    # 90.0\n```\n`is None`, а не `if not rate`: курс 0 — странный, но это значение, а не его отсутствие.",
    "examples": [
     {
      "title": "Ключ из переменной окружения",
@@ -2108,6 +2303,36 @@
      ],
      "output": "{'t': -3} None",
      "why": "Кэш уменьшает число запросов к API и помогает работать без сети.",
+     "stdin": ""
+    },
+    {
+     "title": "Клиент с кэшем: свежий, устаревший, оффлайн",
+     "code": "calls = []\ndef fetch(url):\n    calls.append(url)\n    if len(calls) > 1:\n        raise ConnectionError(\"нет сети\")\n    return \"данные\"\n\ncache = {}\ndef get(url, now, ttl=60):\n    cached = cache.get(url)\n    if cached and now - cached[1] < ttl:\n        return cached[0] + \" (кэш)\"\n    try:\n        value = fetch(url)\n    except ConnectionError:\n        if cached:\n            return cached[0] + \" (устаревшие)\"\n        raise\n    cache[url] = (value, now)\n    return value\n\nprint(get(\"/w\", 0), get(\"/w\", 30), get(\"/w\", 100))\nprint(\"запросов в сеть:\", len(calls))",
+     "lines": [
+      "Журнал обращений к сети.",
+      "Поддельная функция запроса.",
+      "Запоминаем вызов.",
+      "Со второго раза сеть «пропадает»…",
+      "…ConnectionError.",
+      "Первый раз — успешный ответ.",
+      "Кэш: url → (ответ, время).",
+      "Клиент.",
+      "Что лежит в кэше.",
+      "Есть и моложе ttl…",
+      "…отдаём без запроса.",
+      "Иначе идём в сеть.",
+      "Запрос.",
+      "Сеть упала…",
+      "…но старый ответ есть…",
+      "…отдаём его с пометкой.",
+      "Ничего нет — пробрасываем ошибку.",
+      "Успех: сохраняем ответ и время.",
+      "Возвращаем свежие данные.",
+      "t=0 — сеть; t=30 — кэш; t=100 — кэш устарел, сеть упала, отдаём старое.",
+      "В сеть ходили дважды."
+     ],
+     "output": "данные данные (кэш) данные (устаревшие)\nзапросов в сеть: 2",
+     "why": "Кэш экономит запросы, а устаревший ответ лучше, чем падение программы без сети.",
      "stdin": ""
     }
    ],
@@ -2173,6 +2398,7 @@
      "prompt": "Напишите функцию `backoff_delays(attempts, base=1, cap=30)`, возвращающую список задержек перед повторами: base, base·2, base·4, … но не больше cap.",
      "starter": "",
      "hints": [
+      "План: списковое включение по i от 0 до attempts − 1: `min(cap, base * 2 ** i)`.",
       "base * 2 ** i",
       "min(cap, ...)"
      ],
@@ -2214,7 +2440,9 @@
      "prompt": "Функция `auth_headers()` содержит ключ прямо в коде. Перепишите её: брать ключ из `os.environ['SERVICE_TOKEN']`, а если переменной нет — вызывать RuntimeError с понятным сообщением. Возвращать `{\"Authorization\": \"Bearer <ключ>\"}`.",
      "starter": "def auth_headers():\n    return {\"Authorization\": \"Bearer sk_live_123456SECRET\"}",
      "hints": [
-      "os.environ.get(\"SERVICE_TOKEN\")"
+      "Как искать ошибку: ключ записан прямо в коде. Импортируйте os, читайте `os.environ.get(\"SERVICE_TOKEN\")`; если пусто — RuntimeError с понятным сообщением; верните словарь заголовка с f-строкой \"Bearer …\".",
+      "os.environ.get(\"SERVICE_TOKEN\")",
+      "Где искать: в самом начале не хватает кода; строка 2: `return {\"Authorization\": \"Bearer sk_live_123456SECRET\"}`. Остальные строки верные."
      ],
      "solution": "import os\n\ndef auth_headers():\n    token = os.environ.get(\"SERVICE_TOKEN\")\n    if not token:\n        raise RuntimeError(\"Задайте переменную окружения SERVICE_TOKEN\")\n    return {\"Authorization\": f\"Bearer {token}\"}",
      "explanation": "",
@@ -2242,8 +2470,10 @@
      "prompt": "Класс `ApiClient(fetch, ttl)`: fetch(url) — функция запроса (может бросить ConnectionError). Метод `get(url, now)`:\n- если в кэше есть свежий ответ (моложе ttl) — вернуть его, не вызывая fetch;\n- иначе вызвать fetch, сохранить ответ и время, вернуть ответ;\n- если fetch упал с ConnectionError, а в кэше есть хоть какой-то (даже устаревший) ответ — вернуть его; иначе пробросить ошибку.",
      "starter": "",
      "hints": [
+      "План (логика из теории):\n- `__init__`: fetch, ttl, `self.cache = {}`.\n- get: cached = cache.get(url); свежий (`now - время < ttl`) → вернуть ответ.\n- try: value = fetch(url); except ConnectionError: есть cached → вернуть его ответ, иначе `raise`.\n- Сохранить `(value, now)` и вернуть value.",
       "Кэш: url → (значение, время).",
-      "raise без аргументов пробрасывает текущее исключение."
+      "raise без аргументов пробрасывает текущее исключение.",
+      "Каркас решения — замените `...` своим кодом:\n```\nclass ApiClient:\n    def __init__(self, fetch, ttl):\n        self.fetch = ...\n        self.ttl = ...\n        self.cache = ...\n    def get(self, url, now):\n        cached = ...\n        if ...:\n            return ...\n        try:\n            value = ...\n        except ConnectionError:\n            if ...:\n                return ...\n            ...\n        self.cache[url] = ...\n        return ...\n```"
      ],
      "solution": "class ApiClient:\n    def __init__(self, fetch, ttl):\n        self.fetch = fetch\n        self.ttl = ttl\n        self.cache = {}\n    def get(self, url, now):\n        cached = self.cache.get(url)\n        if cached and now - cached[1] < self.ttl:\n            return cached[0]\n        try:\n            value = self.fetch(url)\n        except ConnectionError:\n            if cached:\n                return cached[0]\n            raise\n        self.cache[url] = (value, now)\n        return value",
      "explanation": "",
@@ -2271,7 +2501,9 @@
      "prompt": "Ответ API курсов: `{\"base\": \"USD\", \"rates\": {\"RUB\": 80.5, \"EUR\": 0.9}}`. Напишите `convert(resp, amount, to)`: сумму в базовой валюте перевести в валюту to (округлить до 2 знаков). Если валюты нет — ValueError.",
      "starter": "",
      "hints": [
-      "resp.get(\"rates\", {}).get(to)"
+      "План: rate = цепочка get по \"rates\" и to → None → ValueError → иначе `round(amount * rate, 2)`.",
+      "resp.get(\"rates\", {}).get(to)",
+      "Каркас решения — замените `...` своим кодом:\n```\ndef convert(resp, amount, to):\n    rate = ...\n    if ...:\n        raise ValueError(...)\n    return ...\n```"
      ],
      "solution": "def convert(resp, amount, to):\n    rate = resp.get(\"rates\", {}).get(to)\n    if rate is None:\n        raise ValueError(f\"Нет курса для {to}\")\n    return round(amount * rate, 2)",
      "explanation": "",
@@ -2395,10 +2627,10 @@
   {
    "id": "l5_09",
    "title": "Основы тестирования",
-   "minutes": 25,
+   "minutes": 35,
    "summary": "assert, unittest, тестовые случаи, граничные значения.",
    "isProject": false,
-   "theory": "## Зачем тесты\n**Тест** — код, который проверяет другой код. Тесты ловят ошибки раньше пользователя и позволяют менять программу без страха что-то сломать. Проверка заданий в этом приложении — тоже тесты!\n\n## assert\nПростейшая проверка: если условие ложно — AssertionError.\n```\nassert add(2, 3) == 5, \"2 + 3 должно быть 5\"\n```\n\n## Модуль unittest\n```\nimport unittest\n\nclass TestMath(unittest.TestCase):\n    def test_add(self):\n        self.assertEqual(add(2, 3), 5)\n    def test_negative(self):\n        self.assertEqual(add(-1, -1), -2)\n    def test_type_error(self):\n        with self.assertRaises(TypeError):\n            add(\"a\", 1)\n\nunittest.main()\n```\nМетоды проверки: `assertEqual`, `assertTrue`, `assertFalse`, `assertIn`, `assertIsNone`, `assertRaises`, `assertAlmostEqual` (для float).\n\nНа компьютере популярен **pytest**: тесты — обычные функции `test_...` с assert.\n\n## Что проверять\n- **Обычные случаи**: типичные входные данные.\n- **Граничные значения**: 0, 1, пустой список, максимальное значение, отрицательные числа.\n- **Ошибочный ввод**: функция должна вызывать правильное исключение.\n- **Разные входные данные**: несколько разных примеров, а не один.\n\n## Структура теста: Arrange — Act — Assert\n1. Подготовить данные. 2. Вызвать функцию. 3. Проверить результат.\n\n## TDD\nTest-Driven Development: сначала пишут тест, потом код, который его проходит.\n\n## Частые ошибки новичков\n! Тестировать только «хороший» случай.\n! Сравнивать float через `==`: используйте `assertAlmostEqual` или `round`.\n! Тесты, зависящие друг от друга или от порядка запуска.",
+   "theory": "## Зачем тесты\n**Тест** — код, который проверяет другой код. Тесты ловят ошибки раньше пользователя и позволяют менять программу без страха что-то сломать. Проверка заданий в этом приложении — тоже тесты!\n\n## assert\nПростейшая проверка: если условие ложно — AssertionError.\n```\nassert add(2, 3) == 5, \"2 + 3 должно быть 5\"\n```\n\n## Модуль unittest\n```\nimport unittest\n\nclass TestMath(unittest.TestCase):\n    def test_add(self):\n        self.assertEqual(add(2, 3), 5)\n    def test_negative(self):\n        self.assertEqual(add(-1, -1), -2)\n    def test_type_error(self):\n        with self.assertRaises(TypeError):\n            add(\"a\", 1)\n\nunittest.main()\n```\nМетоды проверки: `assertEqual`, `assertTrue`, `assertFalse`, `assertIn`, `assertIsNone`, `assertRaises`, `assertAlmostEqual` (для float).\n\nНа компьютере популярен **pytest**: тесты — обычные функции `test_...` с assert.\n\n## Что проверять\n- **Обычные случаи**: типичные входные данные.\n- **Граничные значения**: 0, 1, пустой список, максимальное значение, отрицательные числа.\n- **Ошибочный ввод**: функция должна вызывать правильное исключение.\n- **Разные входные данные**: несколько разных примеров, а не один.\n\n## Структура теста: Arrange — Act — Assert\n1. Подготовить данные. 2. Вызвать функцию. 3. Проверить результат.\n\n## TDD\nTest-Driven Development: сначала пишут тест, потом код, который его проходит.\n\n## Частые ошибки новичков\n! Тестировать только «хороший» случай.\n! Сравнивать float через `==`: используйте `assertAlmostEqual` или `round`.\n! Тесты, зависящие друг от друга или от порядка запуска.\n\n## Что делает assert — по шагам\n```\nassert absolute(-5) == 5\n```\n1. Вычисляется выражение справа от assert: `absolute(-5) == 5` → True или False.\n2. True — ничего не происходит, программа идёт дальше.\n3. False — **AssertionError**, программа останавливается на этой строке.\n\nМожно добавить пояснение: `assert x > 0, \"x должен быть положительным\"`.\n\n## Какие случаи проверять\nХороший набор тестов покрывает разные **классы** входных данных, а не десять похожих:\n```\nфункция absolute(x)        функция median(nums)\nположительное: 5           нечётная длина: [3, 1, 2]\nотрицательное: -5          чётная длина: [1, 2, 3, 4]\nграница: 0                 один элемент: [7]\nдробное: -2.5              неотсортированный: [5, 1, 3]\n```\n> Особенно внимательно — к границам: 0, пустой список, один элемент, чётная/нечётная длина. Ошибки живут именно там.\n\n## unittest — по шагам\n```\nimport unittest\n\ndef add(a, b):\n    return a + b\n\nclass TestAdd(unittest.TestCase):     # класс-набор тестов\n    def test_positive(self):          # каждый тест — метод, имя начинается с test\n        self.assertEqual(add(2, 3), 5)\n    def test_negative(self):\n        self.assertEqual(add(-1, -1), -2)\n```\nГлавные проверки:\n```\nassertEqual(a, b)     a == b\nassertTrue(x)         x истинно\nassertFalse(x)        x ложно\nassertRaises(Err)     код внутри with должен выбросить Err\n```\n```\nwith self.assertRaises(ValueError):\n    withdraw(100, 500)\n```\n\n## Как найти баг тестами\n1. Выпишите классы входных данных (таблица выше).\n2. Для каждого посчитайте ответ **вручную**.\n3. Сравните с ответом функции. Первое расхождение — найденный баг.\n\nНапример, `median([1, 2, 3, 4])` должна дать (2 + 3) / 2 = 2.5. Если функция берёт только `nums[n // 2]`, она вернёт 3 — ошибка для чётной длины.\n\n## Тест подсказывает, где ошибка\n`count_vowels(\"ОКНО\")` вернула 0 вместо 2 → гласные ищутся только среди строчных букв → нужно привести строку к нижнему регистру **до** проверки.",
    "examples": [
     {
      "title": "unittest в действии",
@@ -2442,6 +2674,23 @@
      "output": "Провалено: []",
      "why": "Граничные значения (90 и 89, 60 и 59) ловят самые частые ошибки: > вместо >=.",
      "stdin": ""
+    },
+    {
+     "title": "Тесты находят ошибку на границе",
+     "code": "def median(nums):\n    nums = sorted(nums)\n    return nums[len(nums) // 2]\n\ncases = [([3, 1, 2], 2), ([7], 7), ([1, 2, 3, 4], 2.5)]\nfor data, expected in cases:\n    got = median(data)\n    status = \"ok\" if got == expected else \"ОШИБКА\"\n    print(data, \"ждём\", expected, \"получили\", got, status)",
+     "lines": [
+      "Функция с ошибкой.",
+      "Сортирует копию.",
+      "Берёт средний элемент — верно только для нечётной длины.",
+      "Набор случаев: (входные данные, правильный ответ, посчитанный вручную).",
+      "Перебираем случаи.",
+      "Ответ функции.",
+      "Сравниваем с ожидаемым.",
+      "Печатаем результат проверки."
+     ],
+     "output": "[3, 1, 2] ждём 2 получили 2 ok\n[7] ждём 7 получили 7 ok\n[1, 2, 3, 4] ждём 2.5 получили 3 ОШИБКА",
+     "why": "Таблица «вход → ожидаемый ответ» — простейший тест, и он сразу показывает проблемный случай.",
+     "stdin": ""
     }
    ],
    "note": {
@@ -2472,7 +2721,8 @@
      "prompt": "Дана функция `absolute(x)` (уже в коде). Допишите минимум 4 проверки `assert`: положительное, отрицательное, ноль и дробное число. Программа должна вывести `OK` после всех assert.",
      "starter": "def absolute(x):\n    return x if x >= 0 else -x\n\n# ваши assert\nprint('OK')",
      "hints": [
-      "assert absolute(-5) == 5"
+      "assert absolute(-5) == 5",
+      "Каркас решения — замените `...` своим кодом:\n```\ndef absolute(x):\n    return ...\n\n...\n...\n...\n...\nprint(...)\n```"
      ],
      "solution": "def absolute(x):\n    return x if x >= 0 else -x\n\nassert absolute(5) == 5\nassert absolute(-5) == 5\nassert absolute(0) == 0\nassert absolute(-2.5) == 2.5\nprint('OK')",
      "explanation": "",
@@ -2494,8 +2744,10 @@
      "prompt": "Напишите функцию `is_palindrome(s)` (без учёта регистра и пробелов) и класс `TestPalindrome(unittest.TestCase)` минимум с тремя тестами. Проверка запустит ваши тесты и функцию.",
      "starter": "",
      "hints": [
+      "План:\n- is_palindrome: уберите пробелы (`replace(\" \", \"\")`), приведите к нижнему регистру, сравните с разворотом.\n- Класс TestPalindrome(unittest.TestCase) с тремя методами test_…: простое слово (assertTrue), фраза с пробелами и заглавными (assertTrue), не палиндром (assertFalse).",
       "Класс наследует unittest.TestCase.",
-      "Методы называются test_..."
+      "Методы называются test_...",
+      "Каркас решения — замените `...` своим кодом:\n```\nimport unittest\n\ndef is_palindrome(s):\n    t = ...\n    return ...\n\nclass TestPalindrome(unittest.TestCase):\n    def test_simple(self):\n        self.assertTrue(...)\n    def test_phrase(self):\n        self.assertTrue(...)\n    def test_not(self):\n        self.assertFalse(...)\n```"
      ],
      "solution": "import unittest\n\ndef is_palindrome(s):\n    t = s.replace(' ', '').lower()\n    return t == t[::-1]\n\nclass TestPalindrome(unittest.TestCase):\n    def test_simple(self):\n        self.assertTrue(is_palindrome('шалаш'))\n    def test_phrase(self):\n        self.assertTrue(is_palindrome('А роза упала на лапу Азора'))\n    def test_not(self):\n        self.assertFalse(is_palindrome('python'))",
      "explanation": "",
@@ -2517,8 +2769,10 @@
      "prompt": "Тест показывает, что функция `count_vowels` неверно считает гласные в словах с заглавными буквами. Исправьте функцию.",
      "starter": "def count_vowels(s):\n    return sum(1 for ch in s if ch in 'аеёиоуыэюя')\n\nassert count_vowels('Мама') == 2\nassert count_vowels('ОКНО') == 2\nprint('тесты пройдены')",
      "hints": [
+      "Как искать ошибку: в списке гласных только строчные буквы, а в слове есть заглавные. Приведите строку к нижнему регистру перед подсчётом.",
       "Заглавные гласные не находятся в строке 'аеёиоуыэюя'.",
-      "Приведите строку к нижнему регистру."
+      "Приведите строку к нижнему регистру.",
+      "Где искать: строка 2: `return sum(1 for ch in s if ch in 'аеёиоуыэюя')`. Остальные строки верные."
      ],
      "solution": "def count_vowels(s):\n    return sum(1 for ch in s.lower() if ch in 'аеёиоуыэюя')\n\nassert count_vowels('Мама') == 2\nassert count_vowels('ОКНО') == 2\nprint('тесты пройдены')",
      "explanation": "",
@@ -2540,8 +2794,10 @@
      "prompt": "Функция `median(nums)` (дана) содержит ошибку для одного из случаев. Напишите функцию `find_bug()`, которая возвращает список (входные данные), на котором median возвращает неправильный ответ. Подсказка: проверьте списки разной длины и неотсортированные.\nЗатем исправьте median и сохраните исправленную версию под именем `median_fixed`.",
      "starter": "def median(nums):\n    nums = sorted(nums)\n    n = len(nums)\n    return nums[n // 2]\n\ndef find_bug():\n    return []\n\ndef median_fixed(nums):\n    pass",
      "hints": [
+      "План:\n- Проверьте median на классах данных из теории: нечётная длина, один элемент, чётная длина.\n- find_bug возвращает список, где ответ неверный (подсказка: чётная длина).\n- median_fixed: для нечётной длины — средний элемент, для чётной — среднее двух средних `(nums[n//2 - 1] + nums[n//2]) / 2`.",
       "Для чётного количества медиана — среднее двух центральных.",
-      "Начните с [1, 2, 3, 4]."
+      "Начните с [1, 2, 3, 4].",
+      "Каркас решения — замените `...` своим кодом:\n```\ndef median(nums):\n    nums = ...\n    n = ...\n    return ...\n\ndef find_bug():\n    return ...\n\ndef median_fixed(nums):\n    nums = ...\n    n = ...\n    if ...:\n        return ...\n    return ...\n```"
      ],
      "solution": "def median(nums):\n    nums = sorted(nums)\n    n = len(nums)\n    return nums[n // 2]\n\ndef find_bug():\n    return [1, 2, 3, 4]\n\ndef median_fixed(nums):\n    nums = sorted(nums)\n    n = len(nums)\n    if n % 2:\n        return nums[n // 2]\n    return (nums[n // 2 - 1] + nums[n // 2]) / 2",
      "explanation": "",
@@ -2677,10 +2933,10 @@
   {
    "id": "l5_10",
    "title": "Отладка кода",
-   "minutes": 20,
+   "minutes": 30,
    "summary": "Поиск ошибок: чтение traceback, print-отладка, logging, pdb.",
    "isProject": false,
-   "theory": "## Что такое отладка\n**Отладка (debugging)** — поиск и исправление ошибок (багов). Программисты тратят на это больше времени, чем на написание кода, поэтому важно делать это системно.\n\n## Алгоритм отладки\n1. **Воспроизвести** ошибку: найти входные данные, на которых она появляется.\n2. **Прочитать сообщение**: traceback снизу вверх — тип ошибки и строка.\n3. **Сузить место**: где значения перестают быть такими, как вы ожидаете?\n4. **Выдвинуть гипотезу** и проверить её.\n5. **Исправить** и написать тест, чтобы ошибка не вернулась.\n\n## print-отладка\nСамый простой способ — выводить промежуточные значения:\n```\nprint(f\"DEBUG: i={i}, total={total}\")\n```\nf-строка с `=` выводит имя и значение: `print(f\"{total=}\")` → `total=15`.\n\n## logging — «умный print»\n```\nimport logging\nlogging.basicConfig(level=logging.DEBUG)\nlogging.debug(\"подробности\")\nlogging.warning(\"что-то странное\")\n```\nУровни: DEBUG, INFO, WARNING, ERROR, CRITICAL. Отладочные сообщения можно отключить одной настройкой, не удаляя код.\n\n## Отладчик\n`breakpoint()` останавливает программу (на компьютере), и можно пошагово выполнять код и смотреть переменные (pdb, или отладчик в VS Code/PyCharm).\n\n## Метод «резиновой уточки»\nОбъясните код построчно вслух (хоть игрушке). Часто ошибка находится в процессе объяснения.\n\n## Типичные логические ошибки\n- Off-by-one: `range(1, n)` вместо `range(1, n + 1)`.\n- Неправильный отступ: строка внутри цикла вместо после.\n- `=` и `==`, `and` и `or`.\n- Изменение списка во время перебора.\n- Целочисленное деление `//` вместо `/`.\n\n## Частые ошибки новичков\n! Менять код наугад, не понимая причины.\n! Исправлять много мест сразу — потом непонятно, что помогло.",
+   "theory": "## Что такое отладка\n**Отладка (debugging)** — поиск и исправление ошибок (багов). Программисты тратят на это больше времени, чем на написание кода, поэтому важно делать это системно.\n\n## Алгоритм отладки\n1. **Воспроизвести** ошибку: найти входные данные, на которых она появляется.\n2. **Прочитать сообщение**: traceback снизу вверх — тип ошибки и строка.\n3. **Сузить место**: где значения перестают быть такими, как вы ожидаете?\n4. **Выдвинуть гипотезу** и проверить её.\n5. **Исправить** и написать тест, чтобы ошибка не вернулась.\n\n## print-отладка\nСамый простой способ — выводить промежуточные значения:\n```\nprint(f\"DEBUG: i={i}, total={total}\")\n```\nf-строка с `=` выводит имя и значение: `print(f\"{total=}\")` → `total=15`.\n\n## logging — «умный print»\n```\nimport logging\nlogging.basicConfig(level=logging.DEBUG)\nlogging.debug(\"подробности\")\nlogging.warning(\"что-то странное\")\n```\nУровни: DEBUG, INFO, WARNING, ERROR, CRITICAL. Отладочные сообщения можно отключить одной настройкой, не удаляя код.\n\n## Отладчик\n`breakpoint()` останавливает программу (на компьютере), и можно пошагово выполнять код и смотреть переменные (pdb, или отладчик в VS Code/PyCharm).\n\n## Метод «резиновой уточки»\nОбъясните код построчно вслух (хоть игрушке). Часто ошибка находится в процессе объяснения.\n\n## Типичные логические ошибки\n- Off-by-one: `range(1, n)` вместо `range(1, n + 1)`.\n- Неправильный отступ: строка внутри цикла вместо после.\n- `=` и `==`, `and` и `or`.\n- Изменение списка во время перебора.\n- Целочисленное деление `//` вместо `/`.\n\n## Частые ошибки новичков\n! Менять код наугад, не понимая причины.\n! Исправлять много мест сразу — потом непонятно, что помогло.\n\n## Алгоритм, который работает всегда\n1. **Воспроизведите** ошибку на самом маленьком входе. `[1, 2, 3]` лучше, чем тысяча строк.\n2. **Посчитайте вручную**, каким должен быть ответ.\n3. **Посмотрите, что происходит на самом деле**: напечатайте переменные внутри цикла.\n4. Найдите **первое место**, где реальное значение разошлось с ожидаемым. Ошибка — там или чуть выше.\n5. Исправьте **одну** вещь и проверьте снова.\n\n## Отладочная печать — пример\n```\ndef count_positive(nums):\n    count = 0\n    for n in nums:\n        if n > 0:\n            count += 1\n        return count        # ← отступ!\n```\nДобавляем печать:\n```\nfor n in nums:\n    print(\"n =\", n, \"count =\", count)\n```\nДля `[1, 2, 3]` видна только одна строка `n = 1 count = 0` — значит, функция выходит на первом шаге. Причина: `return` стоит внутри цикла.\n\n## Типичные логические ошибки и как их узнать\n```\nсимптом                                  вероятная причина\nне хватает последнего элемента           range(1, n) вместо range(1, n + 1)\nработает только первый шаг цикла         return/break с лишним отступом\nчасть элементов пропускается             удаление из списка во время for\nрезультат None                           забыт return\nсумма склеивается в строку               не преобразовали input/CSV в число\nусловие никогда не срабатывает           = вместо ==, лишнее not, and вместо or\nзначения «накапливаются» между вызовами  изменяемое значение по умолчанию (=[])\n```\n\n## Несколько ошибок сразу\nКогда ошибок несколько, проверяйте **каждое требование отдельно**, на своём маленьком входе:\n```\nтребование                 вход        ожидаем\nпустой текст               \"\"          {\"words\": 0, …}\nколичество слов            \"a bb\"      2\nсамое длинное (первое)     \"ab cd e\"   \"ab\"\nсредняя длина              \"a bbb\"     2.0\n```\nИсправив одну ошибку, снова прогоните **все** проверки: исправление могло сломать что-то другое.\n\n## Метод «резиновой уточки»\nОбъясните код вслух строка за строкой — воображаемому слушателю. Фраза «а здесь мы… стоп, а почему?» обычно и указывает на ошибку.\n\n## logging вместо print\n```\nimport logging\nlogging.basicConfig(level=logging.DEBUG)\nlogging.debug(\"count = %s\", count)\n```\nОтладочные сообщения можно отключить одной настройкой (`level=logging.WARNING`), не удаляя их из кода.",
    "examples": [
     {
      "title": "Отладочный вывод с =",
@@ -2712,6 +2968,23 @@
      "output": "1 1 0 ОШИБКА\n3 6 3 ОШИБКА\n4 10 6 ОШИБКА",
      "why": "Результат всегда меньше ровно на n — значит, последнее число не включается. Исправление: range(1, n + 1).",
      "stdin": ""
+    },
+    {
+     "title": "Печать внутри цикла показывает ошибку",
+     "code": "def count_positive(nums):\n    count = 0\n    for n in nums:\n        print(\"  шаг: n =\", n, \"count =\", count)\n        if n > 0:\n            count += 1\n        return count\n\nprint(\"ответ:\", count_positive([1, 2, 3]))",
+     "lines": [
+      "Функция с ошибкой.",
+      "Счётчик.",
+      "Цикл по числам.",
+      "Отладочная печать: что видит программа на каждом шаге.",
+      "Положительное…",
+      "…считаем.",
+      "return с отступом внутри цикла — функция выйдет на первом шаге.",
+      "Ждём 3, а печать покажет только один шаг."
+     ],
+     "output": "  шаг: n = 1 count = 0\nответ: 1",
+     "why": "Один шаг вместо трёх сразу указывает на return внутри цикла: нужно сдвинуть его влево, на уровень for.",
+     "stdin": ""
     }
    ],
    "note": {
@@ -2742,7 +3015,9 @@
      "prompt": "Функция `squares_up_to(n)` должна возвращать квадраты от 1 до n включительно. Исправьте ошибку.",
      "starter": "def squares_up_to(n):\n    return [i * i for i in range(1, n)]",
      "hints": [
-      "range не включает конец."
+      "Как искать ошибку: проверьте n = 3 вручную — должно быть [1, 4, 9]. Сравните, до какого числа доходит range: правая граница не включается.",
+      "range не включает конец.",
+      "Где искать: строка 2: `return [i * i for i in range(1, n)]`. Остальные строки верные."
      ],
      "solution": "def squares_up_to(n):\n    return [i * i for i in range(1, n + 1)]",
      "explanation": "",
@@ -2770,7 +3045,9 @@
      "prompt": "Функция `count_positive(nums)` должна считать положительные числа, но возвращает результат после первой итерации. Исправьте.",
      "starter": "def count_positive(nums):\n    count = 0\n    for n in nums:\n        if n > 0:\n            count += 1\n        return count",
      "hints": [
-      "Где стоит return относительно цикла?"
+      "Как искать ошибку: добавьте print внутрь цикла — увидите только один шаг. Посмотрите на отступ return: он должен стоять на уровне for, а не внутри цикла.",
+      "Где стоит return относительно цикла?",
+      "Где искать: строка 6: `return count`. Остальные строки верные."
      ],
      "solution": "def count_positive(nums):\n    count = 0\n    for n in nums:\n        if n > 0:\n            count += 1\n    return count",
      "explanation": "",
@@ -2804,6 +3081,7 @@
      "prompt": "Функция `remove_short(words)` должна удалять из списка слова короче 3 букв и возвращать список, но пропускает некоторые. Исправьте (верните новый список).",
      "starter": "def remove_short(words):\n    for w in words:\n        if len(w) < 3:\n            words.remove(w)\n    return words",
      "hints": [
+      "Как искать ошибку: удаление из списка во время перебора сдвигает элементы, и следующий пропускается. Вместо удаления верните новый список из слов длиной не меньше 3.",
       "Изменять список во время for нельзя.",
       "Создайте новый список."
      ],
@@ -2833,9 +3111,11 @@
      "prompt": "Функция `stats(text)` должна возвращать словарь: `words` — число слов, `longest` — самое длинное слово (первое из самых длинных), `avg` — средняя длина слова, округлённая до 2 знаков. Для пустого текста: `{\"words\": 0, \"longest\": \"\", \"avg\": 0}`. В коде три ошибки — найдите их.",
      "starter": "def stats(text):\n    words = text.split(\" \")\n    longest = words[0]\n    for w in words:\n        if len(w) >= len(longest):\n            longest = w\n    avg = round(sum(len(w) for w in words) / len(text), 2)\n    return {\"words\": len(words), \"longest\": longest, \"avg\": avg}",
      "hints": [
+      "План (по таблице из теории):\n- Слова: `split()` без аргумента — иначе лишние пробелы и пустой текст дают пустые «слова».\n- Пустой текст: верните словарь с нулями ДО обращения к words[0] и деления.\n- Самое длинное: при равной длине остаётся первое — нужно строгое `>`.\n- Средняя длина: сумма длин слов / количество слов, round до 2.\n- После каждого исправления прогоняйте все проверки заново.",
       "Проверьте пустой текст.",
       "Сравнение >= заменяет первое самое длинное слово.",
-      "Среднее — сумма длин, делённая на количество слов, а не символов."
+      "Среднее — сумма длин, делённая на количество слов, а не символов.",
+      "Где искать: строка 2: `words = text.split(\" \")`; строка 5: `if len(w) >= len(longest):`; строка 7: `avg = round(sum(len(w) for w in words) / len(text), 2)`. Остальные строки верные."
      ],
      "solution": "def stats(text):\n    words = text.split()\n    if not words:\n        return {\"words\": 0, \"longest\": \"\", \"avg\": 0}\n    longest = words[0]\n    for w in words:\n        if len(w) > len(longest):\n            longest = w\n    avg = round(sum(len(w) for w in words) / len(words), 2)\n    return {\"words\": len(words), \"longest\": longest, \"avg\": avg}",
      "explanation": "",
