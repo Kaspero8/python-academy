@@ -4,7 +4,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 OUT = os.path.join(HERE, "..", "..", "app", "src", "main", "assets", "course")
 # Увеличивайте при каждом изменении курса: приложения скачают его из репозитория.
-COURSE_VERSION = 3
+COURSE_VERSION = 4
 # Формат JSON; увеличивается только при несовместимых изменениях структуры.
 COURSE_FORMAT = 1
 

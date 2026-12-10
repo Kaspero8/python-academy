@@ -147,14 +147,29 @@ def load_lessons():
     return lessons
 
 
+def _extend_note(les, extra):
+    """Шпаргалка к конспекту (версия курса 4): дополняем только существующие поля,
+    поэтому новое видно и в старых версиях приложения."""
+    n = les["note"]
+    n["rules"] = list(n["rules"]) + list(extra.get("rules", []))
+    if extra.get("syntax"):
+        n["syntax"] = (n["syntax"].rstrip() + "\n\n" + d(extra["syntax"])).strip("\n")
+    n["remarks"] = list(n["remarks"]) + list(extra.get("remarks", []))
+
+
 def add_to(levels):
     """Дополняет уроки уровней 2–6 (вызывается из build.load_levels после остальных дополнений)."""
     deep = load_lessons()
+    from deep.notes import NOTES
+    known = {les["id"] for lv in levels for les in lv["lessons"]}
+    assert not set(NOTES) - known, set(NOTES) - known
     for lv in levels:
         if lv["id"] < 2:
             continue
         for les in lv["lessons"]:
             data = deep.get(les["id"])
+            if les["id"] in NOTES:
+                _extend_note(les, NOTES[les["id"]])
             plans = {}
             if data:
                 les["theory"] = les["theory"] + "\n\n" + d(data["theory"])
