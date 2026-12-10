@@ -6,10 +6,10 @@
   {
    "id": "l6_01",
    "title": "Проект 1. Калькулятор",
-   "minutes": 30,
+   "minutes": 40,
    "summary": "Консольный калькулятор: разбор выражения, операции, обработка ошибок.",
    "isProject": true,
-   "theory": "    ## Что строим\n    Калькулятор, который читает строки вида `12 * 3` и выводит результат. Поддерживает `+ - * / // % **`, сообщает об ошибках и работает в цикле до команды `выход`.\n\n    ## Что повторим\n    input/print, преобразование типов, условия, функции, словари, исключения, цикл while.\n\n    ## Архитектура\n    - `parse(line)` → (a, op, b): разбор строки на число, оператор, число.\n    - `calculate(a, op, b)` → результат: выбор операции через словарь функций.\n    - `format_number(x)` — красивый вывод: `6.0` → `6`.\n    - `main()` — цикл: ввод, разбор, вычисление, вывод, обработка ошибок.\n\n    ## Словарь операций вместо цепочки if\n    ```\n    import operator\n    OPS = {\"+\": operator.add, \"-\": operator.sub, \"*\": operator.mul, \"/\": operator.truediv}\n    ```\n    Добавить новую операцию — одна строка в словаре.\n\n## Как работать над проектом\n1. Прочитайте план проекта и примеры.\n2. Решайте задания по порядку: каждое — часть будущей программы.\n3. После всех шагов соберите программу целиком в редакторе и сохраните её в «Мои программы».\n4. Перепишите конспект — в нём архитектура проекта.",
+   "theory": "    ## Что строим\n    Калькулятор, который читает строки вида `12 * 3` и выводит результат. Поддерживает `+ - * / // % **`, сообщает об ошибках и работает в цикле до команды `выход`.\n\n    ## Что повторим\n    input/print, преобразование типов, условия, функции, словари, исключения, цикл while.\n\n    ## Архитектура\n    - `parse(line)` → (a, op, b): разбор строки на число, оператор, число.\n    - `calculate(a, op, b)` → результат: выбор операции через словарь функций.\n    - `format_number(x)` — красивый вывод: `6.0` → `6`.\n    - `main()` — цикл: ввод, разбор, вычисление, вывод, обработка ошибок.\n\n    ## Словарь операций вместо цепочки if\n    ```\n    import operator\n    OPS = {\"+\": operator.add, \"-\": operator.sub, \"*\": operator.mul, \"/\": operator.truediv}\n    ```\n    Добавить новую операцию — одна строка в словаре.\n\n## Как работать над проектом\n1. Прочитайте план проекта и примеры.\n2. Решайте задания по порядку: каждое — часть будущей программы.\n3. После всех шагов соберите программу целиком в редакторе и сохраните её в «Мои программы».\n4. Перепишите конспект — в нём архитектура проекта.\n\n## Как разбить проект на шаги и не застрять\nБольшая программа пугает, если думать о ней целиком. Каждый шаг этого проекта — отдельная функция с понятным входом и выходом. Решайте и проверяйте их по одной:\n```\nparse(\"12 * 3\")              → (12.0, \"*\", 3.0)\ncalculate(12.0, \"*\", 3.0)    → 36.0\nformat_number(36.0)          → \"36\"\n```\nПрограмма целиком — это просто цепочка: `format_number(calculate(*parse(line)))`. Звёздочка раскладывает кортеж из трёх элементов на три аргумента.\n\n## Словарь функций вместо длинного if\n```\nimport operator\nOPS = {\"+\": operator.add, \"-\": operator.sub, \"*\": operator.mul, \"/\": operator.truediv}\nOPS[\"*\"](12, 3)     # 36 — достали функцию по ключу и сразу вызвали\n```\nПроверка «оператор известен» — `if op not in OPS: raise ValueError(...)`. Добавить новую операцию — одна строка в словаре.\n\n## Красивое число — по шагам\n```\nx = 0.1 + 0.2          # 0.30000000000000004 — так хранятся дроби в компьютере\nx = round(x, 6)        # 0.3\nx == int(x)?           # нет → дробное\nf\"{x:.6f}\"             # '0.300000'\n.rstrip(\"0\")           # '0.3'\n.rstrip(\".\")           # для '6.' дал бы '6'\n```\nЕсли `x == int(x)` (например 6.0), сразу возвращаем `str(int(x))` → `\"6\"`.\n\n## Главный цикл с обработкой ошибок\n```\nwhile True:\n    line = input().strip()\n    if line == \"выход\":\n        print(\"Пока!\")\n        break\n    if not line:\n        continue                       # пустую строку пропускаем\n    try:\n        print(format_number(calculate(*parse(line))))\n    except ValueError as e:\n        print(\"Ошибка:\", e)            # текст из raise ValueError(\"...\")\n```\nВсе функции сообщают о проблемах через `raise ValueError(\"понятный текст\")`, а цикл ловит их в одном месте и печатает. Так ошибка в любом шаге не роняет программу.\n\n## Токены: регулярное выражение для чисел и знаков\n```\nimport re\nre.findall(r\"\\d+(?:\\.\\d+)?|[-+*/()]\", \"2*(3.5+4)\")\n# ['2', '*', '(', '3.5', '+', '4', ')']\n```\n```\n\\d+          одна или больше цифр\n(?:\\.\\d+)?   необязательно: точка и цифры (дробная часть)\n|            ИЛИ\n[-+*/()]     один из символов: - + * / ( )\n```\n\n## Скобки и приоритет — рекурсивный спуск по шагам\nТри функции, каждая отвечает за свой уровень приоритета:\n```\nexpr   = term   (+|- term)*      сумма слагаемых\nterm   = factor (*|/ factor)*    произведение множителей\nfactor = число | ( expr )        число или выражение в скобках\n```\nТрассировка `2 * (3 + 4)`, токены `2 * ( 3 + 4 )`:\n```\nexpr → term → factor: берём \"2\" → 2\n       term видит \"*\" → берёт его → factor: видит \"(\" →\n           expr → term → factor \"3\" → 3; expr видит \"+\" → term → factor \"4\" → 4\n           expr = 3 + 4 = 7; factor забирает \")\" → 7\n       term = 2 * 7 = 14\nexpr: дальше токенов нет → 14\n```\nУмножение «сильнее» сложения, потому что term вызывается **внутри** expr: прежде чем сложить, expr просит term полностью посчитать произведение.\nПозиция в списке токенов хранится в общей переменной `pos`, а внутренние функции меняют её через `nonlocal`.",
    "examples": [
     {
      "title": "Словарь операций",
@@ -40,6 +40,29 @@
      "output": "> 2 + 2\nВы ввели: 2 + 2\n> выход\nПока!",
      "why": "Это каркас программы: позже вместо эха будет вычисление.",
      "stdin": "2 + 2\nвыход"
+    },
+    {
+     "title": "Калькулятор из маленьких функций",
+     "code": "import operator\nOPS = {\"+\": operator.add, \"*\": operator.mul, \"/\": operator.truediv}\n\ndef parse(line):\n    a, op, b = line.split()\n    return float(a), op, float(b)\n\ndef fmt(x):\n    x = round(x, 6)\n    return str(int(x)) if x == int(x) else f\"{x:.6f}\".rstrip(\"0\")\n\nfor line in [\"2 * 3\", \"0.1 + 0.2\", \"1 / 0\"]:\n    try:\n        a, op, b = parse(line)\n        print(line, \"=\", fmt(OPS[op](a, b)))\n    except ZeroDivisionError:\n        print(line, \"→ ошибка: деление на ноль\")",
+     "lines": [
+      "Готовые функции для операторов.",
+      "Словарь «знак → функция».",
+      "Разбор строки на три части.",
+      "Распаковка: ровно три части через пробел.",
+      "Числа — float, знак — строка.",
+      "Форматирование результата.",
+      "Убираем «хвосты» дробей.",
+      "Целое — без .0, дробное — без лишних нулей.",
+      "Несколько строк для проверки.",
+      "Каждую обрабатываем отдельно.",
+      "Разбор.",
+      "Достаём функцию по знаку и вызываем.",
+      "Деление на ноль…",
+      "…не роняет программу."
+     ],
+     "output": "2 * 3 = 6\n0.1 + 0.2 = 0.3\n1 / 0 → ошибка: деление на ноль",
+     "why": "Маленькие функции легко проверить по отдельности, а потом соединить в цепочку.",
+     "stdin": ""
     }
    ],
    "note": {
@@ -70,8 +93,10 @@
      "prompt": "Напишите `parse(line)`, возвращающую кортеж (a, op, b), где a и b — float. Числа и оператор разделены пробелами. Если частей не три или числа некорректны — ValueError с сообщением `Формат: число оператор число`.",
      "starter": "",
      "hints": [
+      "План: `parts = line.split()` → не 3 части → ValueError → `a, op, b = parts` → в try верните `(float(a), op, float(b))`; except ValueError → ValueError с тем же сообщением.",
       "split() без аргументов игнорирует лишние пробелы.",
-      "float() внутри try."
+      "float() внутри try.",
+      "Каркас решения — замените `...` своим кодом:\n```\ndef parse(line):\n    parts = ...\n    if ...:\n        raise ValueError(...)\n    a, op, b = ...\n    try:\n        return ...\n    except ValueError:\n        raise ValueError(...)\n```"
      ],
      "solution": "def parse(line):\n    parts = line.split()\n    if len(parts) != 3:\n        raise ValueError(\"Формат: число оператор число\")\n    a, op, b = parts\n    try:\n        return float(a), op, float(b)\n    except ValueError:\n        raise ValueError(\"Формат: число оператор число\")",
      "explanation": "",
@@ -105,8 +130,10 @@
      "prompt": "Напишите `calculate(a, op, b)` для операторов `+ - * / // % **` через словарь. Неизвестный оператор — ValueError `Неизвестная операция: op`; деление (/, //, %) на 0 — ValueError `Деление на ноль`.",
      "starter": "",
      "hints": [
+      "План:\n- Словарь OPS: знак → функция из модуля operator (add, sub, mul, truediv, floordiv, mod, pow).\n- op не в OPS → ValueError с текстом и знаком.\n- op в (\"/\", \"//\", \"%\") и b == 0 → ValueError(\"Деление на ноль\").\n- Верните `OPS[op](a, b)`.",
       "Словарь оператор → функция из модуля operator.",
-      "Проверьте делитель до вызова."
+      "Проверьте делитель до вызова.",
+      "Каркас решения — замените `...` своим кодом:\n```\nimport operator\n\nOPS = ...\n\ndef calculate(a, op, b):\n    if ...:\n        raise ValueError(...)\n    if ...:\n        raise ValueError(...)\n    return ...\n```"
      ],
      "solution": "import operator\n\nOPS = {\"+\": operator.add, \"-\": operator.sub, \"*\": operator.mul, \"/\": operator.truediv,\n       \"//\": operator.floordiv, \"%\": operator.mod, \"**\": operator.pow}\n\ndef calculate(a, op, b):\n    if op not in OPS:\n        raise ValueError(f\"Неизвестная операция: {op}\")\n    if op in (\"/\", \"//\", \"%\") and b == 0:\n        raise ValueError(\"Деление на ноль\")\n    return OPS[op](a, b)",
      "explanation": "",
@@ -140,8 +167,10 @@
      "prompt": "Напишите `format_number(x)`: целые значения выводятся без `.0` (`6.0` → `6`), дробные — округляются до 6 знаков и без лишних нулей (`0.1 + 0.2` → `0.3`, `2.5` → `2.5`). Возвращайте строку.",
      "starter": "",
      "hints": [
+      "План (по шагам из теории): round(x, 6) → если x == int(x), вернуть str(int(x)) → иначе `f\"{x:.6f}\"` без нулей и точки справа.",
       "round(x, 6) уберёт хвосты вроде 0.30000000000000004.",
-      "x == int(x) — целое ли значение."
+      "x == int(x) — целое ли значение.",
+      "Каркас решения — замените `...` своим кодом:\n```\ndef format_number(x):\n    x = ...\n    if ...:\n        return ...\n    return ...\n```"
      ],
      "solution": "def format_number(x):\n    x = round(x, 6)\n    if x == int(x):\n        return str(int(x))\n    return f\"{x:.6f}\".rstrip('0').rstrip('.')",
      "explanation": "",
@@ -187,8 +216,10 @@
      "prompt": "Соберите калькулятор: читайте строки до `выход`. Для каждой выводите результат (через format_number) или `Ошибка: СООБЩЕНИЕ`. После `выход` выведите `Пока!`. Пустые строки пропускайте.\nФункции parse, calculate, format_number напишите заново (или скопируйте из прошлых шагов).",
      "starter": "",
      "hints": [
+      "План:\n- Перенесите parse, calculate, format_number из шагов 1–3.\n- Главный цикл из теории: strip, «выход» → «Пока!» и break, пустая строка → continue.\n- В try печатайте `format_number(calculate(*parse(line)))`, в `except ValueError as e` — «Ошибка:» и e.",
       "Цикл while True, внутри try/except ValueError.",
-      "calculate(*parse(line)) — распаковка кортежа в аргументы."
+      "calculate(*parse(line)) — распаковка кортежа в аргументы.",
+      "Каркас решения — замените `...` своим кодом:\n```\nimport operator\n\nOPS = ...\n\ndef parse(line):\n    parts = ...\n    if ...:\n        raise ValueError(...)\n    a, op, b = ...\n    try:\n        return ...\n    except ValueError:\n        raise ValueError(...)\n\ndef calculate(a, op, b):\n    if ...:\n        raise ValueError(...)\n    if ...:\n        raise ValueError(...)\n    return ...\n\ndef format_number(x):\n    x = ...\n    if ...:\n        return ...\n    return ...\n\ndef main():\n    while ...:\n        line = ...\n        if ...:\n            print(...)\n            break\n        if ...:\n            continue\n        try:\n            print(...)\n        except ValueError as e:\n            print(...)\n\nmain()\n```"
      ],
      "solution": "import operator\n\nOPS = {\"+\": operator.add, \"-\": operator.sub, \"*\": operator.mul, \"/\": operator.truediv,\n       \"//\": operator.floordiv, \"%\": operator.mod, \"**\": operator.pow}\n\ndef parse(line):\n    parts = line.split()\n    if len(parts) != 3:\n        raise ValueError(\"Формат: число оператор число\")\n    a, op, b = parts\n    try:\n        return float(a), op, float(b)\n    except ValueError:\n        raise ValueError(\"Формат: число оператор число\")\n\ndef calculate(a, op, b):\n    if op not in OPS:\n        raise ValueError(f\"Неизвестная операция: {op}\")\n    if op in (\"/\", \"//\", \"%\") and b == 0:\n        raise ValueError(\"Деление на ноль\")\n    return OPS[op](a, b)\n\ndef format_number(x):\n    x = round(x, 6)\n    if x == int(x):\n        return str(int(x))\n    return f\"{x:.6f}\".rstrip(\"0\").rstrip(\".\")\n\ndef main():\n    while True:\n        line = input().strip()\n        if line == \"выход\":\n            print(\"Пока!\")\n            break\n        if not line:\n            continue\n        try:\n            print(format_number(calculate(*parse(line))))\n        except ValueError as e:\n            print(\"Ошибка:\", e)\n\nmain()",
      "explanation": "",
@@ -216,8 +247,10 @@
      "prompt": "Добавьте класс `History` с методами `add(expr, result)`, `last(n)` — последние n записей строками `expr = result` от новых к старым, и `clear()`.",
      "starter": "",
      "hints": [
+      "План:\n- `__init__`: пустой список записей.\n- add: добавить строку `f\"{expr} = {result}\"`.\n- last(n): последние n записей от новых к старым — срез с конца и разворот.\n- clear: очистить список.",
       "Храните строки в списке.",
-      "Последние n в обратном порядке: [::-1][:n]."
+      "Последние n в обратном порядке: [::-1][:n].",
+      "Каркас решения — замените `...` своим кодом:\n```\nclass History:\n    def __init__(self):\n        self.items = ...\n    def add(self, expr, result):\n        self.items.append(...)\n    def last(self, n):\n        return ...\n    def clear(self):\n        self.items = ...\n```"
      ],
      "solution": "class History:\n    def __init__(self):\n        self.items = []\n    def add(self, expr, result):\n        self.items.append(f\"{expr} = {result}\")\n    def last(self, n):\n        return self.items[::-1][:n]\n    def clear(self):\n        self.items = []",
      "explanation": "",
@@ -239,8 +272,10 @@
      "prompt": "Чтобы считать выражения со скобками, строку сначала делят на «токены». Напишите `tokenize(expr)` — список токенов: числа (как строки, могут быть дробными через точку), операторы `+ - * /` и скобки. Пробелы игнорируются.\n\nПример: `tokenize('2 * (3.5+4)')` → `['2', '*', '(', '3.5', '+', '4', ')']`.",
      "starter": "",
      "hints": [
+      "План: уберите пробелы и найдите все совпадения регулярного выражения из теории через `re.findall`.",
       "Удобно использовать re.findall с шаблоном «число или один из символов».",
-      "Шаблон числа: \\d+(?:\\.\\d+)? — цифры и необязательная дробная часть."
+      "Шаблон числа: \\d+(?:\\.\\d+)? — цифры и необязательная дробная часть.",
+      "Каркас решения — замените `...` своим кодом:\n```\nimport re\n\ndef tokenize(expr):\n    return ...\n```"
      ],
      "solution": "import re\n\ndef tokenize(expr):\n    return re.findall(r\"\\d+(?:\\.\\d+)?|[-+*/()]\", expr.replace(\" \", \"\"))",
      "explanation": "",
@@ -268,9 +303,11 @@
      "prompt": "Напишите `evaluate(expr)` — значение выражения с `+ - * /` и скобками с правильным приоритетом (сначала скобки, потом умножение и деление, потом сложение и вычитание). Результат — float. Не используйте eval(): это небезопасно.\n\nПодсказка по устройству: функция `expr` складывает «слагаемые», `term` перемножает «множители», `factor` — это число или выражение в скобках.",
      "starter": "",
      "hints": [
+      "План (рекурсивный спуск из теории):\n- Токены (шаг 6), счётчик pos и две помощницы: peek() — текущий токен или None, take() — взять и сдвинуть pos (nonlocal).\n- factor: взять токен; \"(\" → v = expr(), забрать \")\"; иначе float(токен).\n- term: v = factor(); пока peek() в (\"*\", \"/\") — взять знак и умножить/разделить на factor().\n- expr: то же для \"+\" и \"-\" с term(). Ответ — expr().",
       "Разбейте задачу на три функции: expr, term, factor — каждая вызывает следующую.",
       "factor: если токен '(' — посчитать expr() и пропустить ')'; иначе вернуть float(токен).",
-      "Вычитание выполняйте слева направо в цикле while, тогда 8 - 2 - 1 = 5."
+      "Вычитание выполняйте слева направо в цикле while, тогда 8 - 2 - 1 = 5.",
+      "Каркас решения — замените `...` своим кодом:\n```\nimport re\n\ndef tokenize(s):\n    return ...\n\ndef evaluate(s):\n    tokens = ...\n    pos = ...\n\n    def peek():\n        return ...\n\n    def take():\n        nonlocal pos\n        pos += ...\n        return ...\n\n    def factor():\n        t = ...\n        if ...:\n            v = ...\n            take()\n            return ...\n        return ...\n\n    def term():\n        v = ...\n        while ...:\n            if ...:\n                v *= ...\n            else:\n                v /= ...\n        return ...\n\n    def expr():\n        v = ...\n        while ...:\n            if ...:\n                v += ...\n            else:\n                v -= ...\n        return ...\n\n    return ...\n```"
      ],
      "solution": "import re\n\ndef tokenize(s):\n    return re.findall(r\"\\d+(?:\\.\\d+)?|[-+*/()]\", s.replace(\" \", \"\"))\n\ndef evaluate(s):\n    tokens = tokenize(s)\n    pos = 0\n\n    def peek():\n        return tokens[pos] if pos < len(tokens) else None\n\n    def take():\n        nonlocal pos\n        pos += 1\n        return tokens[pos - 1]\n\n    def factor():\n        t = take()\n        if t == \"(\":\n            v = expr()\n            take()\n            return v\n        return float(t)\n\n    def term():\n        v = factor()\n        while peek() in (\"*\", \"/\"):\n            if take() == \"*\":\n                v *= factor()\n            else:\n                v /= factor()\n        return v\n\n    def expr():\n        v = term()\n        while peek() in (\"+\", \"-\"):\n            if take() == \"+\":\n                v += term()\n            else:\n                v -= term()\n        return v\n\n    return expr()",
      "explanation": "Это «рекурсивный спуск»: приоритет операций задаётся тем, какая функция какую вызывает.",
@@ -382,10 +419,10 @@
   {
    "id": "l6_02",
    "title": "Проект 2. Генератор паролей",
-   "minutes": 25,
+   "minutes": 35,
    "summary": "Надёжные пароли модулем secrets, настройки и оценка стойкости.",
    "isProject": true,
-   "theory": "    ## Что строим\n    Генератор паролей с настройками: длина, наличие цифр, символов, заглавных; гарантия, что в пароле есть символ каждого выбранного типа; оценка надёжности.\n\n    ## Важно: secrets, а не random\n    Модуль `random` предсказуем и не годится для паролей. Для безопасности используйте **`secrets`**: `secrets.choice(alphabet)`, `secrets.token_urlsafe()`.\n\n    ## Архитектура\n    - `build_alphabet(digits, symbols, upper)` — набор символов.\n    - `generate(length, ...)` — пароль с гарантией категорий.\n    - `strength(password)` — оценка: слабый / средний / надёжный.\n    - `entropy_bits(length, alphabet_size)` — энтропия ≈ length · log2(alphabet_size).\n\n    ## Модуль string\n    `string.ascii_lowercase`, `string.ascii_uppercase`, `string.digits`, `string.punctuation`.\n\n## Как работать над проектом\n1. Прочитайте план проекта и примеры.\n2. Решайте задания по порядку: каждое — часть будущей программы.\n3. После всех шагов соберите программу целиком в редакторе и сохраните её в «Мои программы».\n4. Перепишите конспект — в нём архитектура проекта.",
+   "theory": "    ## Что строим\n    Генератор паролей с настройками: длина, наличие цифр, символов, заглавных; гарантия, что в пароле есть символ каждого выбранного типа; оценка надёжности.\n\n    ## Важно: secrets, а не random\n    Модуль `random` предсказуем и не годится для паролей. Для безопасности используйте **`secrets`**: `secrets.choice(alphabet)`, `secrets.token_urlsafe()`.\n\n    ## Архитектура\n    - `build_alphabet(digits, symbols, upper)` — набор символов.\n    - `generate(length, ...)` — пароль с гарантией категорий.\n    - `strength(password)` — оценка: слабый / средний / надёжный.\n    - `entropy_bits(length, alphabet_size)` — энтропия ≈ length · log2(alphabet_size).\n\n    ## Модуль string\n    `string.ascii_lowercase`, `string.ascii_uppercase`, `string.digits`, `string.punctuation`.\n\n## Как работать над проектом\n1. Прочитайте план проекта и примеры.\n2. Решайте задания по порядку: каждое — часть будущей программы.\n3. После всех шагов соберите программу целиком в редакторе и сохраните её в «Мои программы».\n4. Перепишите конспект — в нём архитектура проекта.\n\n## Почему secrets, а не random\n`random` предсказуем: зная несколько выданных чисел, можно вычислить следующие. Для паролей и токенов нужен модуль `secrets` — он использует криптографически стойкий источник случайности операционной системы.\n```\nimport secrets\nsecrets.choice(\"abc\")        # случайный символ\nsecrets.randbelow(10)        # случайное число 0..9\nsecrets.token_hex(16)        # случайная строка из 32 шестнадцатеричных символов\n```\n\n## Алфавит из флагов\n```\nimport string\nstring.ascii_lowercase   # 'abcdefghijklmnopqrstuvwxyz'\nstring.ascii_uppercase   # 'ABC…Z'\nstring.digits            # '0123456789'\nstring.punctuation       # '!\"#$%&…'\n```\nФлаги-параметры решают, какие наборы склеить:\n```\nalphabet = string.ascii_lowercase\nif upper:\n    alphabet += string.ascii_uppercase\nif digits:\n    alphabet += string.digits\n```\n\n## Как гарантировать каждую категорию — по шагам\nЕсли просто выбрать 8 случайных символов из общего алфавита, цифры может не оказаться. Надёжная схема:\n```\ngroups = [строчные, заглавные, цифры]        1. список включённых наборов\nchars = [secrets.choice(g) for g in groups]  2. по одному символу из КАЖДОГО набора\nдобрать length - len(chars) символов         3. остальные — из общего алфавита\nперемешать chars                              4. иначе первые символы предсказуемы\n\"\".join(chars)                                5. склеить\n```\nЕсли length меньше числа наборов, выполнить гарантию невозможно → ValueError.\nПеремешать безопасно: `secrets.SystemRandom().shuffle(chars)`.\n\n## Баллы из условий: True — это 1\nВ Python `True + True == 2`. Поэтому проверки можно складывать:\n```\np = \"Abc12345\"\nscore = (len(p) >= 8) + (len(p) >= 12)   # 1 + 0 = 1\nscore += any(c.isupper() for c in p)     # +1\nscore += any(c.isdigit() for c in p)     # +1\n```\n«Другие символы» — те, что не буквы и не цифры: `not c.isalnum()`.\n\n## Разбор шага «парольная фраза»\n```\nchosen = [secrets.choice(words).capitalize() for _ in range(n)]\nphrase = sep.join(chosen) + str(secrets.randbelow(10))\n# 'Кот-Река-Лампа7'\n```\nПлан: n раз выбрать слово → сделать первую букву заглавной → склеить через sep → приписать цифру.\n\n## Уникальные пароли\nЧтобы получить n **разных** паролей, удобно копить их в множестве, пока не наберётся нужное количество:\n```\nresult = set()\nwhile len(result) < n:\n    result.add(новый_пароль)\n```\nПовтор просто не добавится, и цикл сделает ещё одну попытку.",
    "examples": [
     {
      "title": "Пароль модулем secrets",
@@ -412,6 +449,24 @@
      ],
      "output": "алфавит 10, длина 4: 13 бит\nалфавит 26, длина 8: 38 бит\nалфавит 62, длина 12: 71 бит",
      "why": "PIN из 4 цифр — 13 бит (10 000 вариантов). 12 символов из букв и цифр — около 71 бита: перебрать практически невозможно.",
+     "stdin": ""
+    },
+    {
+     "title": "Пароль с гарантией категорий",
+     "code": "import secrets, string\ngroups = [string.ascii_lowercase, string.ascii_uppercase, string.digits]\nlength = 10\nchars = [secrets.choice(g) for g in groups]\nalphabet = \"\".join(groups)\nchars += [secrets.choice(alphabet) for _ in range(length - len(chars))]\nsecrets.SystemRandom().shuffle(chars)\np = \"\".join(chars)\nprint(len(p), any(c.islower() for c in p), any(c.isupper() for c in p), any(c.isdigit() for c in p))",
+     "lines": [
+      "Модули для паролей.",
+      "Включённые наборы символов.",
+      "Нужная длина.",
+      "По одному символу из каждого набора — гарантия.",
+      "Общий алфавит.",
+      "Добираем до нужной длины.",
+      "Перемешиваем, чтобы гарантированные символы не стояли в начале.",
+      "Склеиваем пароль.",
+      "Проверяем длину и наличие всех категорий (сам пароль каждый раз разный)."
+     ],
+     "output": "10 True True True",
+     "why": "Сначала гарантируем обязательные символы, потом добираем случайные и перемешиваем.",
      "stdin": ""
     }
    ],
@@ -443,7 +498,8 @@
      "prompt": "Напишите `build_alphabet(digits=True, symbols=False, upper=True)`: строчные латинские буквы всегда, плюс заглавные/цифры/`string.punctuation` по флагам.",
      "starter": "",
      "hints": [
-      "Начните со string.ascii_lowercase и добавляйте наборы."
+      "Начните со string.ascii_lowercase и добавляйте наборы.",
+      "Каркас решения — замените `...` своим кодом:\n```\nimport string\n\ndef build_alphabet(digits=True, symbols=False, upper=True):\n    a = ...\n    if ...:\n        a += ...\n    if ...:\n        a += ...\n    if ...:\n        a += ...\n    return ...\n```"
      ],
      "solution": "import string\n\ndef build_alphabet(digits=True, symbols=False, upper=True):\n    a = string.ascii_lowercase\n    if upper:\n        a += string.ascii_uppercase\n    if digits:\n        a += string.digits\n    if symbols:\n        a += string.punctuation\n    return a",
      "explanation": "",
@@ -477,8 +533,10 @@
      "prompt": "Напишите `generate(length, digits=True, symbols=False, upper=True)`: пароль из secrets, в котором точно есть хотя бы одна строчная, и по одной из каждой включённой категории. Если length меньше числа категорий — ValueError.",
      "starter": "",
      "hints": [
+      "План (схема из теории):\n- groups: строчные всегда; заглавные, цифры, знаки — по флагам.\n- length < len(groups) → ValueError.\n- По одному символу из каждой группы, остальное — из общего алфавита.\n- Перемешать `secrets.SystemRandom().shuffle(chars)` и склеить.",
       "Сначала возьмите по одному символу из каждой группы.",
-      "Остальное — из общего алфавита, затем перемешайте."
+      "Остальное — из общего алфавита, затем перемешайте.",
+      "Каркас решения — замените `...` своим кодом:\n```\nimport secrets\nimport string\n\ndef generate(length, digits=True, symbols=False, upper=True):\n    groups = ...\n    if ...:\n        groups.append(...)\n    if ...:\n        groups.append(...)\n    if ...:\n        groups.append(...)\n    if ...:\n        raise ValueError(...)\n    chars = ...\n    alphabet = ...\n    chars += ...\n    secrets.SystemRandom(...)\n    return ...\n```"
      ],
      "solution": "import secrets\nimport string\n\ndef generate(length, digits=True, symbols=False, upper=True):\n    groups = [string.ascii_lowercase]\n    if upper:\n        groups.append(string.ascii_uppercase)\n    if digits:\n        groups.append(string.digits)\n    if symbols:\n        groups.append(string.punctuation)\n    if length < len(groups):\n        raise ValueError('Слишком короткий пароль')\n    chars = [secrets.choice(g) for g in groups]\n    alphabet = ''.join(groups)\n    chars += [secrets.choice(alphabet) for _ in range(length - len(chars))]\n    secrets.SystemRandom().shuffle(chars)\n    return ''.join(chars)",
      "explanation": "",
@@ -512,7 +570,9 @@
      "prompt": "Напишите `strength(p)`: баллы — +1 за длину ≥ 8, +1 за длину ≥ 12, +1 за строчные, +1 за заглавные, +1 за цифры, +1 за другие символы. 0–2 → `слабый`, 3–4 → `средний`, 5–6 → `надёжный`.",
      "starter": "",
      "hints": [
-      "True + True = 2 — логические значения складываются как числа."
+      "План: сложите шесть проверок (каждая True = 1, см. теорию) → score ≤ 2 → «слабый», ≤ 4 → «средний», иначе «надёжный».",
+      "True + True = 2 — логические значения складываются как числа.",
+      "Каркас решения — замените `...` своим кодом:\n```\ndef strength(p):\n    score = ...\n    score += ...\n    score += ...\n    score += ...\n    score += ...\n    if ...:\n        return ...\n    if ...:\n        return ...\n    return ...\n```"
      ],
      "solution": "def strength(p):\n    score = (len(p) >= 8) + (len(p) >= 12)\n    score += any(c.islower() for c in p)\n    score += any(c.isupper() for c in p)\n    score += any(c.isdigit() for c in p)\n    score += any(not c.isalnum() for c in p)\n    if score <= 2:\n        return 'слабый'\n    if score <= 4:\n        return 'средний'\n    return 'надёжный'",
      "explanation": "",
@@ -574,8 +634,10 @@
      "prompt": "Напишите `passphrase(words, n, sep='-')`: n случайных слов из списка words через secrets, соединённых sep, первая буква каждого слова заглавная, в конце — случайная цифра. Если слов в списке меньше 2 — ValueError.",
      "starter": "",
      "hints": [
+      "План: слов меньше 2 → ValueError → n раз `secrets.choice(words).capitalize()` → `sep.join(...)` → плюс `str(secrets.randbelow(10))`.",
       "secrets.choice(words)",
-      "secrets.randbelow(10) — цифра 0–9."
+      "secrets.randbelow(10) — цифра 0–9.",
+      "Каркас решения — замените `...` своим кодом:\n```\nimport secrets\n\ndef passphrase(words, n, sep='-'):\n    if ...:\n        raise ValueError(...)\n    chosen = ...\n    return ...\n```"
      ],
      "solution": "import secrets\n\ndef passphrase(words, n, sep='-'):\n    if len(words) < 2:\n        raise ValueError('Нужно больше слов')\n    chosen = [secrets.choice(words).capitalize() for _ in range(n)]\n    return sep.join(chosen) + str(secrets.randbelow(10))",
      "explanation": "",
@@ -661,8 +723,10 @@
      "prompt": "Напишите `generate_many(n, length)`: список из n **разных** паролей длины length из латинских букв и цифр, созданных модулем `secrets`. Если n > 1000 — ValueError `Слишком много паролей`.",
      "starter": "",
      "hints": [
+      "План:\n- n > 1000 → ValueError с текстом из условия.\n- Алфавит: `string.ascii_letters + string.digits`.\n- Множество result; пока в нём меньше n паролей — добавляйте новый из length символов `secrets.choice`.\n- Верните список.",
       "Уникальность удобно обеспечить множеством set: повторы в него не добавятся.",
-      "secrets.choice(алфавит) — случайный символ, подходящий для паролей."
+      "secrets.choice(алфавит) — случайный символ, подходящий для паролей.",
+      "Каркас решения — замените `...` своим кодом:\n```\nimport secrets\nimport string\n\nALPHABET = ...\n\ndef generate_many(n, length):\n    if ...:\n        raise ValueError(...)\n    result = ...\n    while ...:\n        result.add(...)\n    return ...\n```"
      ],
      "solution": "import secrets\nimport string\n\nALPHABET = string.ascii_letters + string.digits\n\ndef generate_many(n, length):\n    if n > 1000:\n        raise ValueError(\"Слишком много паролей\")\n    result = set()\n    while len(result) < n:\n        result.add(\"\".join(secrets.choice(ALPHABET) for _ in range(length)))\n    return list(result)",
      "explanation": "",
@@ -750,10 +814,10 @@
   {
    "id": "l6_03",
    "title": "Проект 3. To-do приложение",
-   "minutes": 35,
+   "minutes": 45,
    "summary": "Менеджер задач: классы, JSON-хранилище, команды, фильтры.",
    "isProject": true,
-   "theory": "    ## Что строим\n    Консольный менеджер задач с командами: `add`, `done`, `list`, `delete`, `stats`. Задачи сохраняются в JSON-файл и не теряются между запусками.\n\n    ## Что повторим\n    Классы, списки словарей, JSON, файлы, исключения, разбор команд.\n\n    ## Архитектура (слои)\n    - **Модель**: класс `Task` (id, title, done, priority).\n    - **Хранилище**: `TaskRepository` — загрузка/сохранение JSON.\n    - **Логика**: `TodoService` — добавить, выполнить, удалить, отфильтровать.\n    - **Интерфейс**: функция `handle(command)` разбирает текст команды и вызывает сервис.\n\n    Разделение на слои позволяет заменить JSON на SQLite или консоль на Telegram-бота, не трогая логику.\n\n## Как работать над проектом\n1. Прочитайте план проекта и примеры.\n2. Решайте задания по порядку: каждое — часть будущей программы.\n3. После всех шагов соберите программу целиком в редакторе и сохраните её в «Мои программы».\n4. Перепишите конспект — в нём архитектура проекта.",
+   "theory": "    ## Что строим\n    Консольный менеджер задач с командами: `add`, `done`, `list`, `delete`, `stats`. Задачи сохраняются в JSON-файл и не теряются между запусками.\n\n    ## Что повторим\n    Классы, списки словарей, JSON, файлы, исключения, разбор команд.\n\n    ## Архитектура (слои)\n    - **Модель**: класс `Task` (id, title, done, priority).\n    - **Хранилище**: `TaskRepository` — загрузка/сохранение JSON.\n    - **Логика**: `TodoService` — добавить, выполнить, удалить, отфильтровать.\n    - **Интерфейс**: функция `handle(command)` разбирает текст команды и вызывает сервис.\n\n    Разделение на слои позволяет заменить JSON на SQLite или консоль на Telegram-бота, не трогая логику.\n\n## Как работать над проектом\n1. Прочитайте план проекта и примеры.\n2. Решайте задания по порядку: каждое — часть будущей программы.\n3. После всех шагов соберите программу целиком в редакторе и сохраните её в «Мои программы».\n4. Перепишите конспект — в нём архитектура проекта.\n\n## Модель, сервис, интерфейс — три слоя\n```\nTask            одна задача: данные + как её показать/сохранить\nTodoService     операции над списком задач: добавить, найти, удалить\nцикл команд     общение с пользователем: читает строки, печатает ответы\n```\nКаждый слой можно проверить отдельно. Цикл команд ничего не знает о хранении, а Task — о командах.\n\n## to_dict и from_dict — объект ↔ словарь\nJSON не умеет хранить объекты, только словари и списки. Поэтому у модели два метода:\n```\nclass Task:\n    def __init__(self, id, title, done=False):\n        self.id, self.title, self.done = id, title, done\n    def to_dict(self):\n        return {\"id\": self.id, \"title\": self.title, \"done\": self.done}\n    @classmethod\n    def from_dict(cls, d):\n        return cls(d[\"id\"], d[\"title\"], d.get(\"done\", False))\n```\n`@classmethod` получает первым аргументом **класс** (`cls`), а не объект. Вызов `Task.from_dict({...})` создаёт новый объект — это «альтернативный конструктор».\n\n## Новый id и поиск по id\n```\nnew_id = max((t.id for t in tasks), default=0) + 1\ntask = next((t for t in tasks if t.id == n), None)\n```\n`next(генератор, None)` возвращает первый подходящий элемент или None, если подходящих нет. Это короткая запись цикла «ищем и выходим».\n\n## Разбор команды: partition\n```\n\"add Купить хлеб\".partition(\" \")   # ('add', ' ', 'Купить хлеб')\n\"list\".partition(\" \")              # ('list', '', '')\ncmd, _, arg = line.partition(\" \")\n```\nВ отличие от split, partition делит строку **только по первому** пробелу и всегда возвращает три части — текст задачи с пробелами не развалится.\n\n## Проверка номера\n`\"12\".isdigit()` → True, `\"abc\".isdigit()` → False. Проверяйте **до** `int(arg)`, чтобы не получить ValueError.\n\n## Процент целым числом\n```\ndone * 100 // total      # 2 из 3 → 200 // 3 = 66\n```\nСначала умножаем на 100, потом целочисленно делим — так нет дробей и округление идёт вниз. Пустой список проверяем отдельно: `if total else 0`.\n\n## Сортировка по нескольким признакам\n```\nORDER = {\"high\": 0, \"medium\": 1, \"low\": 2}\nsorted(tasks, key=lambda t: (t[\"done\"], ORDER[t[\"priority\"]], t[\"title\"]))\n```\n`False < True`, поэтому невыполненные (`done=False`) идут первыми; затем по весу приоритета; затем по названию.\n\n## Даты-строки ISO можно сравнивать как строки\n`\"2026-01-05\" < \"2026-01-10\"` — True: формат ГГГГ-ММ-ДД устроен так, что алфавитный порядок совпадает с порядком дат.",
    "examples": [
     {
      "title": "Модель задачи",
@@ -788,6 +852,31 @@
      "output": "add | Купить тетрадь для конспектов",
      "why": "partition возвращает (до, разделитель, после) — удобно для команд с текстом.",
      "stdin": ""
+    },
+    {
+     "title": "Разбор команд через partition",
+     "code": "tasks = {}\nfor line in [\"add Купить хлеб\", \"add Позвонить маме\", \"done 1\", \"done x\", \"list\"]:\n    cmd, _, arg = line.partition(\" \")\n    if cmd == \"add\":\n        new_id = max(tasks, default=0) + 1\n        tasks[new_id] = [arg, False]\n        print(\"Добавлено:\", new_id)\n    elif cmd == \"done\":\n        if not arg.isdigit():\n            print(\"Нужен номер задачи\")\n        else:\n            tasks[int(arg)][1] = True\n            print(\"Готово:\", arg)\n    elif cmd == \"list\":\n        for i, (title, done) in tasks.items():\n            print(f\"[{'x' if done else ' '}] {i}. {title}\")",
+     "lines": [
+      "Задачи: id → [название, выполнена].",
+      "Набор команд вместо ввода с клавиатуры.",
+      "Делим строку по ПЕРВОМУ пробелу: команда и аргумент.",
+      "Команда add…",
+      "…новый id: максимум ключей + 1 (для пустого — 1).",
+      "Сохраняем задачу — название целиком, с пробелами.",
+      "Сообщаем номер.",
+      "Команда done…",
+      "…аргумент не число?",
+      "Сообщаем об ошибке, без падения.",
+      "Иначе…",
+      "…отмечаем задачу выполненной.",
+      "Сообщаем.",
+      "Команда list…",
+      "…перебираем задачи, раскладывая [название, done].",
+      "Флажок [x] или [ ]."
+     ],
+     "output": "Добавлено: 1\nДобавлено: 2\nГотово: 1\nНужен номер задачи\n[x] 1. Купить хлеб\n[ ] 2. Позвонить маме",
+     "why": "partition сохраняет текст задачи целиком, а isdigit защищает от ValueError на int().",
+     "stdin": ""
     }
    ],
    "note": {
@@ -818,8 +907,10 @@
      "prompt": "Создайте класс `Task(id, title, done=False)` с методами `to_dict()` и классовым методом `from_dict(d)` (`@classmethod`), а также `__str__` как в примере: `[ ] 1. Название` / `[x] 1. Название`.",
      "starter": "",
      "hints": [
+      "План: `__init__` сохраняет три поля → to_dict возвращает словарь из них → `@classmethod from_dict(cls, d)` возвращает `cls(d[\"id\"], d[\"title\"], d.get(\"done\", False))` → `__str__` с флажком `x` или пробелом.",
       "@classmethod получает cls вместо self.",
-      "return cls(...)"
+      "return cls(...)",
+      "Каркас решения — замените `...` своим кодом:\n```\nclass Task:\n    def __init__(self, id, title, done=False):\n        self.id = ...\n        self.title = ...\n        self.done = ...\n    def to_dict(self):\n        return ...\n    @classmethod\n    def from_dict(cls, d):\n        return ...\n    def __str__(self):\n        return ...\n```"
      ],
      "solution": "class Task:\n    def __init__(self, id, title, done=False):\n        self.id = id\n        self.title = title\n        self.done = done\n    def to_dict(self):\n        return {'id': self.id, 'title': self.title, 'done': self.done}\n    @classmethod\n    def from_dict(cls, d):\n        return cls(d['id'], d['title'], d.get('done', False))\n    def __str__(self):\n        return f\"[{'x' if self.done else ' '}] {self.id}. {self.title}\"",
      "explanation": "",
@@ -847,8 +938,10 @@
      "prompt": "Класс `TodoService` (задачи в списке `self.tasks` объектов Task):\n- `add(title)` → Task с новым id (max+1, первая — 1). Пустое название — ValueError;\n- `complete(id)` → True/False (нашлась ли);\n- `delete(id)` → True/False;\n- `pending()` и `completed()` — списки задач;\n- `stats()` → `(всего, выполнено, процент_целым_числом)`.\nКласс Task напишите сами (как в шаге 1).",
      "starter": "",
      "hints": [
+      "План:\n- Класс Task (как в шаге 1) и `self.tasks = []`.\n- add: strip, пустое → ValueError; id = max + 1 (default=0); добавить и вернуть Task.\n- Помощник _find(id) через `next(..., None)`.\n- complete/delete: нашли → изменить/удалить; вернуть `t is not None`.\n- pending/completed — списковые включения; stats → (всего, выполнено, процент через // с проверкой пустого списка).",
       "max(..., default=0) + 1 для нового id.",
-      "next(генератор, None) — найти первый подходящий элемент."
+      "next(генератор, None) — найти первый подходящий элемент.",
+      "Каркас решения — замените `...` своим кодом:\n```\nclass Task:\n    def __init__(self, id, title, done=False):\n        self.id, self.title, self.done = ...\n\nclass TodoService:\n    def __init__(self):\n        self.tasks = ...\n    def add(self, title):\n        title = ...\n        if ...:\n            raise ValueError(...)\n        t = ...\n        self.tasks.append(...)\n        return ...\n    def _find(self, id):\n        return ...\n    def complete(self, id):\n        t = ...\n        if ...:\n            t.done = ...\n        return ...\n    def delete(self, id):\n        t = ...\n        if ...:\n            self.tasks.remove(...)\n        return ...\n    def pending(self):\n        return ...\n    def completed(self):\n        return ...\n    def stats(self):\n        total = ...\n        done = ...\n        return ...\n```"
      ],
      "solution": "class Task:\n    def __init__(self, id, title, done=False):\n        self.id, self.title, self.done = id, title, done\n\nclass TodoService:\n    def __init__(self):\n        self.tasks = []\n    def add(self, title):\n        title = title.strip()\n        if not title:\n            raise ValueError('Пустое название')\n        t = Task(max((t.id for t in self.tasks), default=0) + 1, title)\n        self.tasks.append(t)\n        return t\n    def _find(self, id):\n        return next((t for t in self.tasks if t.id == id), None)\n    def complete(self, id):\n        t = self._find(id)\n        if t:\n            t.done = True\n        return t is not None\n    def delete(self, id):\n        t = self._find(id)\n        if t:\n            self.tasks.remove(t)\n        return t is not None\n    def pending(self):\n        return [t for t in self.tasks if not t.done]\n    def completed(self):\n        return [t for t in self.tasks if t.done]\n    def stats(self):\n        total = len(self.tasks)\n        done = len(self.completed())\n        return total, done, (done * 100 // total if total else 0)",
      "explanation": "",
@@ -876,8 +969,10 @@
      "prompt": "Напишите функции `save_tasks(tasks, path)` (список словарей → JSON с ensure_ascii=False) и `load_tasks(path)` (возвращает список словарей; при отсутствии файла или ошибке JSON — пустой список).",
      "starter": "",
      "hints": [
+      "План: save — json.dump списка в файл с ensure_ascii=False; load — try/json.load, except (FileNotFoundError, json.JSONDecodeError) → [].",
       "json.dump / json.load.",
-      "Ловите FileNotFoundError и json.JSONDecodeError."
+      "Ловите FileNotFoundError и json.JSONDecodeError.",
+      "Каркас решения — замените `...` своим кодом:\n```\nimport json\n\ndef save_tasks(tasks, path):\n    with ... as f:\n        json.dump(...)\n\ndef load_tasks(path):\n    try:\n        with ... as f:\n            return ...\n    except (FileNotFoundError, json.JSONDecodeError):\n        return ...\n```"
      ],
      "solution": "import json\n\ndef save_tasks(tasks, path):\n    with open(path, 'w', encoding='utf-8') as f:\n        json.dump(tasks, f, ensure_ascii=False, indent=2)\n\ndef load_tasks(path):\n    try:\n        with open(path, encoding='utf-8') as f:\n            return json.load(f)\n    except (FileNotFoundError, json.JSONDecodeError):\n        return []",
      "explanation": "",
@@ -905,9 +1000,11 @@
      "prompt": "Напишите программу, читающую команды до `exit`:\n- `add ТЕКСТ` → `Добавлено: N`\n- `done N` → `Готово: N` или `Нет задачи N`\n- `del N` → `Удалено: N` или `Нет задачи N`\n- `list` → все задачи (`[ ] 1. Текст`), или `Список пуст`\n- `stats` → `Всего: A, выполнено: B (C%)`\n- иначе → `Неизвестная команда`\nНомер, который не является числом, — `Нужен номер задачи`.",
      "starter": "",
      "hints": [
+      "План:\n- Класс Task с `__str__`, список tasks, помощник find(n).\n- Цикл: строка → `cmd, _, arg = line.partition(\" \")`; exit → break.\n- add: новый id, «Добавлено: N».\n- done/del: `arg.isdigit()` нет → «Нужен номер задачи»; задачи нет → «Нет задачи N»; иначе действие.\n- list и stats — как в теории; остальное → «Неизвестная команда».",
       "line.partition(' ') делит команду и аргумент.",
       "arg.isdigit() — проверка номера.",
-      "Новый id: max(id) + 1."
+      "Новый id: max(id) + 1.",
+      "Каркас решения — замените `...` своим кодом:\n```\nclass Task:\n    def __init__(self, id, title):\n        self.id, self.title, self.done = ...\n    def __str__(self):\n        return ...\n\ntasks = ...\n\ndef find(n):\n    return ...\n\nwhile ...:\n    line = ...\n    if ...:\n        break\n    cmd, _, arg = ...\n    if ...:\n        t = ...\n        tasks.append(...)\n        print(...)\n    elif ...:\n        if ...:\n            print(...)\n            continue\n        t = ...\n        if ...:\n            print(...)\n        elif ...:\n            t.done = ...\n            print(...)\n        else:\n            tasks.remove(...)\n            print(...)\n    elif ...:\n        if ...:\n            print(...)\n        for t in ...:\n            print(...)\n    elif ...:\n        done = ...\n        pct = ...\n        print(...)\n    else:\n        print(...)\n```"
      ],
      "solution": "class Task:\n    def __init__(self, id, title):\n        self.id, self.title, self.done = id, title, False\n    def __str__(self):\n        return f\"[{'x' if self.done else ' '}] {self.id}. {self.title}\"\n\ntasks = []\n\ndef find(n):\n    return next((t for t in tasks if t.id == n), None)\n\nwhile True:\n    line = input().strip()\n    if line == 'exit':\n        break\n    cmd, _, arg = line.partition(' ')\n    if cmd == 'add' and arg:\n        t = Task(max((t.id for t in tasks), default=0) + 1, arg)\n        tasks.append(t)\n        print('Добавлено:', t.id)\n    elif cmd in ('done', 'del'):\n        if not arg.isdigit():\n            print('Нужен номер задачи')\n            continue\n        t = find(int(arg))\n        if t is None:\n            print('Нет задачи', arg)\n        elif cmd == 'done':\n            t.done = True\n            print('Готово:', t.id)\n        else:\n            tasks.remove(t)\n            print('Удалено:', t.id)\n    elif cmd == 'list':\n        if not tasks:\n            print('Список пуст')\n        for t in tasks:\n            print(t)\n    elif cmd == 'stats':\n        done = sum(t.done for t in tasks)\n        pct = done * 100 // len(tasks) if tasks else 0\n        print(f'Всего: {len(tasks)}, выполнено: {done} ({pct}%)')\n    else:\n        print('Неизвестная команда')",
      "explanation": "",
@@ -935,8 +1032,10 @@
      "prompt": "Напишите `sort_tasks(tasks)`, сортирующую список словарей `{title, priority, done}`: сначала невыполненные, внутри — по приоритету (`high`, `medium`, `low`), затем по названию. Возвращайте список названий.",
      "starter": "",
      "hints": [
+      "План: словарь весов приоритета → `sorted` с ключом-кортежем (done, вес, название) → вернуть список названий.",
       "Ключ сортировки — кортеж (done, приоритет, название).",
-      "False < True, поэтому невыполненные будут первыми."
+      "False < True, поэтому невыполненные будут первыми.",
+      "Каркас решения — замените `...` своим кодом:\n```\nORDER = ...\n\ndef sort_tasks(tasks):\n    return ...\n```"
      ],
      "solution": "ORDER = {'high': 0, 'medium': 1, 'low': 2}\n\ndef sort_tasks(tasks):\n    return [t['title'] for t in sorted(tasks, key=lambda t: (t['done'], ORDER[t['priority']], t['title']))]",
      "explanation": "",
@@ -958,8 +1057,10 @@
      "prompt": "Задачи — словари `{\"title\", \"due\", \"done\"}`, где due — строка даты `ГГГГ-ММ-ДД` или None. Напишите `overdue(tasks, today)` — список названий невыполненных задач со сроком раньше today, по возрастанию срока.",
      "starter": "",
      "hints": [
+      "План: оставьте задачи, где не done, due не None и `due < today` (строки ISO сравниваются правильно) → отсортируйте по due → названия.",
       "Даты в формате ГГГГ-ММ-ДД можно сравнивать как строки.",
-      "Сначала отфильтруйте, потом отсортируйте по ключу due."
+      "Сначала отфильтруйте, потом отсортируйте по ключу due.",
+      "Каркас решения — замените `...` своим кодом:\n```\ndef overdue(tasks, today):\n    late = ...\n    return ...\n```"
      ],
      "solution": "def overdue(tasks, today):\n    late = [t for t in tasks if not t[\"done\"] and t[\"due\"] and t[\"due\"] < today]\n    return [t[\"title\"] for t in sorted(late, key=lambda t: t[\"due\"])]",
      "explanation": "",
@@ -1016,8 +1117,10 @@
      "prompt": "Напишите `summary(tasks)` → строка `Всего: N, выполнено: K (P%)`, где P — целый процент (округление вниз). Для пустого списка — `Задач нет`.",
      "starter": "",
      "hints": [
+      "План: пустой список → «Задач нет»; иначе посчитайте выполненные (`sum(t[\"done\"] for t in tasks)`), процент `done * 100 // total` и соберите строку f-строкой.",
       "Число выполненных: sum(1 for t in tasks if t['done']).",
-      "Целый процент: done * 100 // len(tasks)."
+      "Целый процент: done * 100 // len(tasks).",
+      "Каркас решения — замените `...` своим кодом:\n```\ndef summary(tasks):\n    if ...:\n        return ...\n    done = ...\n    return ...\n```"
      ],
      "solution": "def summary(tasks):\n    if not tasks:\n        return \"Задач нет\"\n    done = sum(1 for t in tasks if t[\"done\"])\n    return f\"Всего: {len(tasks)}, выполнено: {done} ({done * 100 // len(tasks)}%)\"",
      "explanation": "",
@@ -1105,10 +1208,10 @@
   {
    "id": "l6_04",
    "title": "Проект 4. Конвертер валют с API",
-   "minutes": 35,
+   "minutes": 45,
    "summary": "Курсы валют из открытого API Frankfurter, кэш, оффлайн-режим.",
    "isProject": true,
-   "theory": "    ## Что строим\n    Конвертер валют, который получает актуальные курсы из открытого API **Frankfurter** (данные Европейского центрального банка, ключ не нужен), кэширует их и работает без интернета на последних сохранённых курсах.\n\n    ## API\n    Запрос: `GET https://api.frankfurter.dev/v1/latest?base=USD&symbols=EUR,GBP`\n    Ответ (JSON):\n    ```\n    {\"amount\": 1.0, \"base\": \"USD\", \"date\": \"2026-11-27\", \"rates\": {\"EUR\": 0.86, \"GBP\": 0.75}}\n    ```\n    Курсы обновляются по рабочим дням. Перед использованием любого API читайте его документацию и условия.\n\n    ## Архитектура\n    - `fetch_rates(base, opener)` — запрос к API (opener можно подменить в тестах).\n    - `RatesCache` — сохранение последнего ответа в JSON-файл с датой.\n    - `convert(amount, src, dst, rates, base)` — пересчёт, в том числе **кросс-курс** через базовую валюту.\n    - Интерфейс: ввод суммы и валют, вывод результата и даты курса.\n\n    ## Кросс-курс\n    Если известны курсы к USD: 1 USD = 0.86 EUR и 1 USD = 80 RUB, то 1 EUR = 80 / 0.86 RUB.\n\n    ## Деньги и float\n    Для денег лучше `decimal.Decimal` или округление до копеек при выводе: `round(x, 2)`.\n\n## Как работать над проектом\n1. Прочитайте план проекта и примеры.\n2. Решайте задания по порядку: каждое — часть будущей программы.\n3. После всех шагов соберите программу целиком в редакторе и сохраните её в «Мои программы».\n4. Перепишите конспект — в нём архитектура проекта.",
+   "theory": "    ## Что строим\n    Конвертер валют, который получает актуальные курсы из открытого API **Frankfurter** (данные Европейского центрального банка, ключ не нужен), кэширует их и работает без интернета на последних сохранённых курсах.\n\n    ## API\n    Запрос: `GET https://api.frankfurter.dev/v1/latest?base=USD&symbols=EUR,GBP`\n    Ответ (JSON):\n    ```\n    {\"amount\": 1.0, \"base\": \"USD\", \"date\": \"2026-11-27\", \"rates\": {\"EUR\": 0.86, \"GBP\": 0.75}}\n    ```\n    Курсы обновляются по рабочим дням. Перед использованием любого API читайте его документацию и условия.\n\n    ## Архитектура\n    - `fetch_rates(base, opener)` — запрос к API (opener можно подменить в тестах).\n    - `RatesCache` — сохранение последнего ответа в JSON-файл с датой.\n    - `convert(amount, src, dst, rates, base)` — пересчёт, в том числе **кросс-курс** через базовую валюту.\n    - Интерфейс: ввод суммы и валют, вывод результата и даты курса.\n\n    ## Кросс-курс\n    Если известны курсы к USD: 1 USD = 0.86 EUR и 1 USD = 80 RUB, то 1 EUR = 80 / 0.86 RUB.\n\n    ## Деньги и float\n    Для денег лучше `decimal.Decimal` или округление до копеек при выводе: `round(x, 2)`.\n\n## Как работать над проектом\n1. Прочитайте план проекта и примеры.\n2. Решайте задания по порядку: каждое — часть будущей программы.\n3. После всех шагов соберите программу целиком в редакторе и сохраните её в «Мои программы».\n4. Перепишите конспект — в нём архитектура проекта.\n\n## Кросс-курс — по шагам\nAPI даёт курсы относительно одной базовой валюты. Пусть base = EUR:\n```\nrates = {\"USD\": 1.08, \"RUB\": 97.2}   # 1 EUR = 1.08 USD = 97.2 RUB\n```\nКак перевести 100 USD в RUB:\n```\n1. USD → EUR:   100 / 1.08  = 92.59 EUR    (делим на курс исходной)\n2. EUR → RUB:   92.59 * 97.2 = 9000 RUB     (умножаем на курс целевой)\n```\nФормула: `amount / rate(src) * rate(dst)`. Курс самой базовой валюты к себе — 1.0, в словаре rates его нет, поэтому нужна маленькая функция:\n```\ndef rate(code):\n    if code == base:\n        return 1.0\n    if code not in rates:\n        raise ValueError(f\"Неизвестная валюта: {code}\")\n    return rates[code]\n```\n\n## Онлайн, кэш, оффлайн\n```\ntry:\n    данные = запрос в сеть               # может бросить OSError\n    сохранить данные в файл\n    return дата, курсы, \"online\"\nexcept OSError:\n    try:\n        прочитать файл\n        return дата, курсы, \"offline\"\n    except (OSError, ValueError, KeyError):\n        raise RuntimeError(\"Нет сети и сохранённых курсов\")\n```\nВложенный try: внешний ловит отсутствие сети, внутренний — отсутствие или порчу файла. `json.JSONDecodeError` — наследник ValueError, поэтому ловится им.\n\n## Деньги с пробелами между тысячами\n```\nf\"{1234.5:,.2f}\"                    # '1,234.50'\nf\"{1234.5:,.2f}\".replace(\",\", \" \")  # '1 234.50'\n```\n\n## Разбор фразы пользователя\n`\"2,5 EUR to USD\"` → `(2.5, \"EUR\", \"USD\")`:\n```\nparts = text.split()                 # ['2,5', 'EUR', 'to', 'USD']\nlen(parts) == 4?                     # иначе формат неверный\nparts[2].lower() in (\"в\", \"to\", \"->\")\nfloat(parts[0].replace(\",\", \".\"))    # десятичная запятая → точка\nparts[1].upper(), parts[3].upper()\n```\nЛюбое несоответствие → один и тот же ValueError с подсказкой формата.\n\n## Проверка кода валюты\nРовно 3 латинские буквы: `len(c) == 3 and c.isalpha() and c.isascii()`. Без `isascii()` прошли бы и русские буквы.\n\n## Таблица с выравниванием\n```\nf\"{'USD':<5}{1.08:>10.4f}\"     # 'USD      1.0800'\n```\n`<5` — влево в поле шириной 5, `>10.4f` — вправо в поле 10 с 4 знаками.",
    "examples": [
     {
      "title": "Запрос к Frankfurter API (нужен интернет)",
@@ -1139,6 +1242,31 @@
      ],
      "output": "9302.33\n43.0",
      "why": "100 EUR = 100 / 0.86 ≈ 116.28 USD = 116.28 · 80 ≈ 9302.33 RUB.",
+     "stdin": ""
+    },
+    {
+     "title": "Кросс-курс через базовую валюту",
+     "code": "base = \"EUR\"\nrates = {\"USD\": 1.08, \"RUB\": 97.2}\n\ndef rate(code):\n    if code == base:\n        return 1.0\n    if code not in rates:\n        raise ValueError(f\"Неизвестная валюта: {code}\")\n    return rates[code]\n\ndef convert(amount, src, dst):\n    return round(amount / rate(src) * rate(dst), 2)\n\nprint(convert(100, \"USD\", \"RUB\"), convert(10, \"EUR\", \"USD\"), convert(97.2, \"RUB\", \"EUR\"))\ntry:\n    convert(1, \"USD\", \"XYZ\")\nexcept ValueError as e:\n    print(e)\nprint(f\"{9000:,.2f}\".replace(\",\", \" \"))",
+     "lines": [
+      "Курсы даны относительно евро.",
+      "1 EUR = 1.08 USD = 97.2 RUB.",
+      "Курс любой валюты к базе.",
+      "Сама база…",
+      "…курс 1.",
+      "Неизвестная валюта…",
+      "…понятная ошибка.",
+      "Курс из словаря.",
+      "Перевод суммы.",
+      "Делим на курс исходной, умножаем на курс целевой.",
+      "USD→RUB через EUR; EUR→USD; RUB→EUR.",
+      "Неизвестный код…",
+      "…вызывает ValueError.",
+      "Ловим…",
+      "…и печатаем сообщение.",
+      "Форматирование суммы с пробелами."
+     ],
+     "output": "9000.0 10.8 1.0\nНеизвестная валюта: XYZ\n9 000.00",
+     "why": "Любая пара валют считается через базовую: сначала в base, потом из base.",
      "stdin": ""
     }
    ],
@@ -1171,7 +1299,8 @@
      "starter": "",
      "hints": [
       "','.join(...)",
-      "upper()"
+      "upper()",
+      "Каркас решения — замените `...` своим кодом:\n```\ndef rates_url(base, symbols):\n    url = ...\n    if ...:\n        url += ...\n    return ...\n```"
      ],
      "solution": "def rates_url(base, symbols):\n    url = f'https://api.frankfurter.dev/v1/latest?base={base.upper()}'\n    if symbols:\n        url += '&symbols=' + ','.join(s.upper() for s in symbols)\n    return url",
      "explanation": "",
@@ -1199,8 +1328,10 @@
      "prompt": "Напишите `convert(amount, src, dst, rates, base)` с кросс-курсом (rates — курсы к base). Неизвестная валюта — ValueError `Неизвестная валюта: XXX`. Результат округлите до 2 знаков.",
      "starter": "",
      "hints": [
+      "План: вспомогательная rate(code) из теории (база → 1.0, неизвестная → ValueError) → `round(amount / rate(src) * rate(dst), 2)`.",
       "Курс базовой валюты к самой себе = 1.",
-      "amount / rate(src) * rate(dst)."
+      "amount / rate(src) * rate(dst).",
+      "Каркас решения — замените `...` своим кодом:\n```\ndef convert(amount, src, dst, rates, base):\n    def rate(c):\n        if ...:\n            return ...\n        if ...:\n            raise ValueError(...)\n        return ...\n    return ...\n```"
      ],
      "solution": "def convert(amount, src, dst, rates, base):\n    def rate(c):\n        if c == base:\n            return 1.0\n        if c not in rates:\n            raise ValueError(f'Неизвестная валюта: {c}')\n        return rates[c]\n    return round(amount / rate(src) * rate(dst), 2)",
      "explanation": "",
@@ -1228,7 +1359,9 @@
      "prompt": "Напишите `fetch_rates(base, opener)`: opener(url) возвращает строку JSON-ответа (в приложении это urlopen, в тесте — имитация). Верните кортеж (date, rates). Если в ответе нет `rates` — ValueError.",
      "starter": "",
      "hints": [
-      "json.loads(opener(url))"
+      "План: `data = json.loads(opener(url))` → нет ключа \"rates\" → ValueError → вернуть `(data[\"date\"], data[\"rates\"])`.",
+      "json.loads(opener(url))",
+      "Каркас решения — замените `...` своим кодом:\n```\nimport json\n\ndef fetch_rates(base, opener):\n    data = ...\n    if ...:\n        raise ValueError(...)\n    return ...\n```"
      ],
      "solution": "import json\n\ndef fetch_rates(base, opener):\n    data = json.loads(opener(f'https://api.frankfurter.dev/v1/latest?base={base}'))\n    if 'rates' not in data:\n        raise ValueError('Некорректный ответ API')\n    return data.get('date'), data['rates']",
      "explanation": "",
@@ -1256,8 +1389,10 @@
      "prompt": "Класс `RatesService(opener, path)`: метод `get(base)` пытается загрузить свежие курсы (opener может бросить `OSError` при отсутствии сети), сохраняет их в JSON-файл path вместе с датой и base и возвращает `(date, rates, \"online\")`. Если сети нет — возвращает последние сохранённые курсы `(date, rates, \"offline\")`. Если и кэша нет — RuntimeError `Нет сети и сохранённых курсов`.",
      "starter": "",
      "hints": [
+      "План (схема «онлайн, кэш, оффлайн» из теории):\n- try: json.loads(opener(url)) → записать в path словарь {base, date, rates} → вернуть (date, rates, \"online\").\n- except OSError: внутренний try читает файл → (date, rates, \"offline\").\n- Внутренний except (OSError, ValueError, KeyError) → RuntimeError с текстом из условия.",
       "URLError и TimeoutError — наследники OSError.",
-      "Сначала try сети, в except — чтение кэша."
+      "Сначала try сети, в except — чтение кэша.",
+      "Каркас решения — замените `...` своим кодом:\n```\nimport json\n\nclass RatesService:\n    def __init__(self, opener, path):\n        self.opener = ...\n        self.path = ...\n    def get(self, base):\n        try:\n            data = ...\n            with ... as f:\n                json.dump(...)\n            return ...\n        except OSError:\n            try:\n                with ... as f:\n                    c = ...\n                return ...\n            except (OSError, ValueError, KeyError):\n                raise RuntimeError(...)\n```"
      ],
      "solution": "import json\n\nclass RatesService:\n    def __init__(self, opener, path):\n        self.opener = opener\n        self.path = path\n    def get(self, base):\n        try:\n            data = json.loads(self.opener(f'https://api.frankfurter.dev/v1/latest?base={base}'))\n            with open(self.path, 'w', encoding='utf-8') as f:\n                json.dump({'base': base, 'date': data['date'], 'rates': data['rates']}, f)\n            return data['date'], data['rates'], 'online'\n        except OSError:\n            try:\n                with open(self.path, encoding='utf-8') as f:\n                    c = json.load(f)\n                return c['date'], c['rates'], 'offline'\n            except (OSError, ValueError, KeyError):\n                raise RuntimeError('Нет сети и сохранённых курсов')",
      "explanation": "",
@@ -1285,7 +1420,9 @@
      "prompt": "Напишите `format_result(amount, src, result, dst, date, mode)` → строка `100 USD = 8000.00 RUB (курс на 2026-11-27)`, а для mode == 'offline' добавьте в конце ` — без сети, сохранённый курс`. Суммы — с двумя знаками и пробелами между тысячами: `1 234.50`.",
      "starter": "",
      "hints": [
-      "f\"{x:,.2f}\" даёт 1,234.50 — замените запятую на пробел."
+      "План: помощник money(x) → `f\"{x:,.2f}\".replace(\",\", \" \")` → основная строка f-строкой → для \"offline\" дописать хвост.",
+      "f\"{x:,.2f}\" даёт 1,234.50 — замените запятую на пробел.",
+      "Каркас решения — замените `...` своим кодом:\n```\ndef money(x):\n    return ...\n\ndef format_result(amount, src, result, dst, date, mode):\n    s = ...\n    if ...:\n        s += ...\n    return ...\n```"
      ],
      "solution": "def money(x):\n    return f'{x:,.2f}'.replace(',', ' ')\n\ndef format_result(amount, src, result, dst, date, mode):\n    s = f'{money(amount)} {src} = {money(result)} {dst} (курс на {date})'\n    if mode == 'offline':\n        s += ' — без сети, сохранённый курс'\n    return s",
      "explanation": "",
@@ -1313,8 +1450,10 @@
      "prompt": "Напишите `valid_code(code)`: убирает пробелы по краям и возвращает код в верхнем регистре, если это ровно 3 латинские буквы. Иначе — ValueError `Неверный код валюты: <code>` (исходная строка).",
      "starter": "",
      "hints": [
+      "План: c = code.strip() → проверка «3 символа, буквы, ASCII» → вернуть `c.upper()`, иначе ValueError с исходной строкой.",
       "Сначала strip() и upper().",
-      "Кириллица не входит в диапазон 'A'..'Z' — так её легко отсечь."
+      "Кириллица не входит в диапазон 'A'..'Z' — так её легко отсечь.",
+      "Каркас решения — замените `...` своим кодом:\n```\ndef valid_code(code):\n    c = ...\n    if ...:\n        raise ValueError(...)\n    return ...\n```"
      ],
      "solution": "def valid_code(code):\n    c = code.strip().upper()\n    if len(c) != 3 or not all(\"A\" <= ch <= \"Z\" for ch in c):\n        raise ValueError(f\"Неверный код валюты: {code}\")\n    return c",
      "explanation": "",
@@ -1365,8 +1504,10 @@
      "prompt": "Напишите `parse_request(text)`: разбирает фразы вида `100 usd в rub`, `2,5 EUR to USD`, `10 cny -> eur` и возвращает кортеж (сумма float, ИЗ, В) с кодами в верхнем регистре. Разделитель — `в`, `to` или `->`; десятичная запятая допустима. Любой другой формат — ValueError `Формат: 100 USD в RUB`.",
      "starter": "",
      "hints": [
+      "План (разбор фразы из теории): split → ровно 4 части и разделитель из списка → float суммы с заменой запятой в try → коды в верхнем регистре. Все ошибки — один ValueError с подсказкой формата.",
       "Разбейте строку split() — должно получиться 4 части.",
-      "Запятую замените точкой перед float()."
+      "Запятую замените точкой перед float().",
+      "Каркас решения — замените `...` своим кодом:\n```\ndef parse_request(text):\n    parts = ...\n    if ...:\n        raise ValueError(...)\n    try:\n        amount = ...\n    except ValueError:\n        raise ValueError(...)\n    return ...\n```"
      ],
      "solution": "def parse_request(text):\n    parts = text.split()\n    if len(parts) != 4 or parts[2].lower() not in (\"в\", \"to\", \"->\"):\n        raise ValueError(\"Формат: 100 USD в RUB\")\n    try:\n        amount = float(parts[0].replace(\",\", \".\"))\n    except ValueError:\n        raise ValueError(\"Формат: 100 USD в RUB\")\n    return amount, parts[1].upper(), parts[3].upper()",
      "explanation": "",
@@ -1457,10 +1598,10 @@
   {
    "id": "l6_05",
    "title": "Проект 5. Парсер данных",
-   "minutes": 30,
+   "minutes": 40,
    "summary": "Извлечение данных из текста и HTML: re, html.parser, отчёты.",
    "isProject": true,
-   "theory": "    ## Что строим\n    Парсер, который извлекает структурированные данные из «сырого» текста: email и телефоны из текста, ссылки и заголовки из HTML-страницы, и формирует отчёт в CSV/JSON.\n\n    ## Инструменты стандартной библиотеки\n    - **re** — регулярные выражения для поиска шаблонов в тексте.\n    - **html.parser.HTMLParser** — разбор HTML по тегам.\n    - csv/json — сохранение результата.\n\n    ## Регулярные выражения — минимум\n    - `\\d` — цифра, `\\w` — буква/цифра/_, `\\s` — пробел.\n    - `+` — один и более, `*` — ноль и более, `?` — необязательно, `{2,4}` — от 2 до 4.\n    - `[abc]` — один из символов, `( )` — группа.\n    - `re.findall(шаблон, текст)` — все совпадения; `re.search` — первое; `re.sub` — замена.\n    - Пишите шаблоны в сырых строках: `r\"\\d+\"`.\n\n    ## Этика и законность парсинга сайтов\n    - Проверяйте условия использования сайта и файл `robots.txt`.\n    - Не перегружайте сервер: паузы между запросами.\n    - Если есть официальный API — используйте его.\n    - Не собирайте персональные данные без законных оснований.\n\n## Как работать над проектом\n1. Прочитайте план проекта и примеры.\n2. Решайте задания по порядку: каждое — часть будущей программы.\n3. После всех шагов соберите программу целиком в редакторе и сохраните её в «Мои программы».\n4. Перепишите конспект — в нём архитектура проекта.",
+   "theory": "    ## Что строим\n    Парсер, который извлекает структурированные данные из «сырого» текста: email и телефоны из текста, ссылки и заголовки из HTML-страницы, и формирует отчёт в CSV/JSON.\n\n    ## Инструменты стандартной библиотеки\n    - **re** — регулярные выражения для поиска шаблонов в тексте.\n    - **html.parser.HTMLParser** — разбор HTML по тегам.\n    - csv/json — сохранение результата.\n\n    ## Регулярные выражения — минимум\n    - `\\d` — цифра, `\\w` — буква/цифра/_, `\\s` — пробел.\n    - `+` — один и более, `*` — ноль и более, `?` — необязательно, `{2,4}` — от 2 до 4.\n    - `[abc]` — один из символов, `( )` — группа.\n    - `re.findall(шаблон, текст)` — все совпадения; `re.search` — первое; `re.sub` — замена.\n    - Пишите шаблоны в сырых строках: `r\"\\d+\"`.\n\n    ## Этика и законность парсинга сайтов\n    - Проверяйте условия использования сайта и файл `robots.txt`.\n    - Не перегружайте сервер: паузы между запросами.\n    - Если есть официальный API — используйте его.\n    - Не собирайте персональные данные без законных оснований.\n\n## Как работать над проектом\n1. Прочитайте план проекта и примеры.\n2. Решайте задания по порядку: каждое — часть будущей программы.\n3. После всех шагов соберите программу целиком в редакторе и сохраните её в «Мои программы».\n4. Перепишите конспект — в нём архитектура проекта.\n\n## Регулярные выражения — минимум для проекта\n```\n\\d        цифра                    \\w      буква, цифра или _\n\\s        пробельный символ        .       любой символ\n+         1 или больше раз          *       0 или больше\n?         0 или 1 раз               {4}     ровно 4 раза\n[abc]     один из символов          [^abc]  любой, КРОМЕ этих\n( )       группа — часть, которую нужно достать\n^ $       начало и конец строки\n```\nПишите регулярки в «сырых» строках `r\"...\"`, чтобы обратный слэш не съедался.\n\n## Три главные функции re\n```\nre.findall(r\"-?\\d+\", \"было -5, стало 12\")      # ['-5', '12'] — все совпадения\nm = re.match(r\"(\\d+)-(\\d+)\", \"10-20\")           # совпадение в НАЧАЛЕ строки\nm.groups()                                      # ('10', '20')\nre.sub(r\"\\s+\", \" \", \"a   b\")                    # 'a b' — замена\n```\nЕсли в шаблоне есть **группы**, findall возвращает их содержимое: `re.findall(r\"(\\d\\d)\\.(\\d\\d)\", \"01.02 и 03.04\")` → `[('01', '02'), ('03', '04')]`.\n\n## Разбор строки лога — по шагам\n```\n2026-11-30 10:15:02 ERROR [db] Нет соединения\n```\n```\n^(\\d{4}-\\d{2}-\\d{2})     дата        → '2026-11-30'\n (\\d{2}:\\d{2}:\\d{2})      время       → '10:15:02'\n (\\w+)                    уровень     → 'ERROR'\n \\[(\\w+)\\]                модуль      → 'db'  (скобки [ ] экранированы)\n (.+)$                    сообщение   → 'Нет соединения'\n```\n`m = PATTERN.match(line)` → если `m` не None, `m.groups()` даёт пять частей сразу. Некорректная строка даёт None — её просто пропускаем.\n\n## Email: имя@домен\n```\nre.findall(r\"[\\w.+-]+@([\\w-]+\\.[\\w.-]+)\", text)\n```\nГруппа вокруг части после `@` — значит, findall вернёт только домены. Дальше знакомый счётчик со словарём и `lower()`.\n\n## HTMLParser: реагируем на теги\nРегулярками HTML разбирать ненадёжно. Стандартный `HTMLParser` сам вызывает ваши методы:\n```\nfrom html.parser import HTMLParser\n\nclass P(HTMLParser):\n    def __init__(self):\n        super().__init__()\n        self.found = []\n    def handle_starttag(self, tag, attrs):   # <a href=\"/x\"> → tag='a', attrs=[('href', '/x')]\n        if tag == \"a\":\n            for name, value in attrs:\n                if name == \"href\":\n                    self.found.append(value)\n\np = P()\np.feed('<p><a href=\"/x\">X</a></p>')\np.found     # ['/x']\n```\nДля текста внутри тега есть `handle_data(self, data)`, для закрывающего — `handle_endtag(self, tag)`. Чтобы собрать текст заголовка, запомните в атрибуте «сейчас внутри h1», копите данные в handle_data и сохраните их в handle_endtag.\n\n## Относительные ссылки → абсолютные\n```\nfrom urllib.parse import urljoin\nurljoin(\"https://site.ru/blog/\", \"post1\")    # 'https://site.ru/blog/post1'\nurljoin(\"https://site.ru/blog/\", \"/about\")   # 'https://site.ru/about'\n```",
    "examples": [
     {
      "title": "Регулярные выражения",
@@ -1496,6 +1637,28 @@
      "output": "['https://docs.python.org', '/news']",
      "why": "HTMLParser вызывает handle_starttag для каждого тега; attrs — список пар (имя, значение).",
      "stdin": ""
+    },
+    {
+     "title": "Разбор строк лога регулярным выражением",
+     "code": "import re\nPATTERN = re.compile(r\"^(\\d{4}-\\d{2}-\\d{2}) (\\d{2}:\\d{2}:\\d{2}) (\\w+) \\[(\\w+)\\] (.+)$\")\nlog = \"2026-11-30 10:15:02 ERROR [db] Нет соединения\\nмусорная строка\\n2026-11-30 10:16:00 INFO [web] Старт\"\ncounts = {}\nfor line in log.splitlines():\n    m = PATTERN.match(line)\n    if not m:\n        print(\"пропуск:\", line)\n        continue\n    date, time, level, module, msg = m.groups()\n    counts[level] = counts.get(level, 0) + 1\n    print(level, module, \"|\", msg)\nprint(counts, re.findall(r\"-?\\d+\", \"t=-5..12\"))",
+     "lines": [
+      "Модуль регулярных выражений.",
+      "Шаблон строки лога: пять групп (дата, время, уровень, модуль, сообщение).",
+      "Три строки: две правильные и одна «мусорная».",
+      "Счётчик уровней.",
+      "Перебираем строки.",
+      "Пробуем сопоставить строку с шаблоном.",
+      "Не подошла (m — None)…",
+      "…сообщаем…",
+      "…и переходим к следующей.",
+      "groups() отдаёт содержимое пяти групп.",
+      "Считаем уровни.",
+      "Печатаем разобранные части.",
+      "Итог и бонус: findall находит числа со знаком."
+     ],
+     "output": "ERROR db | Нет соединения\nпропуск: мусорная строка\nINFO web | Старт\n{'ERROR': 1, 'INFO': 1} ['-5', '12']",
+     "why": "Группы в скобках превращают строку в готовые поля, а match возвращает None для неподходящих строк.",
+     "stdin": ""
     }
    ],
    "note": {
@@ -1526,7 +1689,9 @@
      "prompt": "Напишите `numbers(text)`, возвращающую список целых чисел (int), найденных в тексте, включая отрицательные (`-5`).",
      "starter": "",
      "hints": [
-      "Шаблон r'-?\\d+'."
+      "План: `re.findall(r\"-?\\d+\", text)` даёт строки → превратите каждую в int.",
+      "Шаблон r'-?\\d+'.",
+      "Каркас решения — замените `...` своим кодом:\n```\nimport re\n\ndef numbers(text):\n    return ...\n```"
      ],
      "solution": "import re\n\ndef numbers(text):\n    return [int(x) for x in re.findall(r'-?\\d+', text)]",
      "explanation": "",
@@ -1554,8 +1719,10 @@
      "prompt": "Напишите `email_domains(text)` — словарь домен → количество адресов с этим доменом (адреса в любом регистре; домен приводите к нижнему). Порядок — по первому появлению.",
      "starter": "",
      "hints": [
+      "План: findall с группой вокруг домена (см. теорию) → для каждого домена `.lower()` и счётчик через get → вернуть словарь.",
       "Группа ( ) в шаблоне — findall вернёт только её содержимое.",
-      "Домен: части через точку."
+      "Домен: части через точку.",
+      "Каркас решения — замените `...` своим кодом:\n```\nimport re\n\ndef email_domains(text):\n    res = ...\n    for email in ...:\n        d = ...\n        res[d] = ...\n    return ...\n```"
      ],
      "solution": "import re\n\ndef email_domains(text):\n    res = {}\n    for email in re.findall(r'[\\w.+-]+@([\\w-]+(?:\\.[\\w-]+)+)', text):\n        d = email.lower()\n        res[d] = res.get(d, 0) + 1\n    return res",
      "explanation": "",
@@ -1577,8 +1744,10 @@
      "prompt": "Напишите класс `HeadingParser(HTMLParser)`, собирающий текст всех заголовков h1–h3 в список `self.headings` как пары (`h1`, `Текст`). Функция `headings(html)` возвращает этот список.",
      "starter": "",
      "hints": [
+      "План:\n- `__init__`: super().__init__(), self.headings = [], self.current = None, буфер текста.\n- handle_starttag: тег в (\"h1\", \"h2\", \"h3\") → запомнить его в current, очистить буфер.\n- handle_data: если current не None — добавить data в буфер.\n- handle_endtag: тег == current → добавить пару (тег, текст.strip()), current = None.\n- headings(html): создать парсер, feed, вернуть headings.",
       "Запоминайте текущий заголовок в handle_starttag.",
-      "Накапливайте текст в handle_data, сохраняйте в handle_endtag."
+      "Накапливайте текст в handle_data, сохраняйте в handle_endtag.",
+      "Каркас решения — замените `...` своим кодом:\n```\nfrom html.parser import HTMLParser\n\nclass HeadingParser(HTMLParser):\n    def __init__(self):\n        super(...)\n        self.headings = ...\n        self.current = ...\n    def handle_starttag(self, tag, attrs):\n        if ...:\n            self.current = ...\n    def handle_data(self, data):\n        if ...:\n            self.current[1] += ...\n    def handle_endtag(self, tag):\n        if ...:\n            self.headings.append(...)\n            self.current = ...\n\ndef headings(html):\n    p = ...\n    p.feed(...)\n    return ...\n```"
      ],
      "solution": "from html.parser import HTMLParser\n\nclass HeadingParser(HTMLParser):\n    def __init__(self):\n        super().__init__()\n        self.headings = []\n        self.current = None\n    def handle_starttag(self, tag, attrs):\n        if tag in ('h1', 'h2', 'h3'):\n            self.current = [tag, '']\n    def handle_data(self, data):\n        if self.current:\n            self.current[1] += data\n    def handle_endtag(self, tag):\n        if self.current and tag == self.current[0]:\n            self.headings.append((tag, self.current[1].strip()))\n            self.current = None\n\ndef headings(html):\n    p = HeadingParser()\n    p.feed(html)\n    return p.headings",
      "explanation": "",
@@ -1600,8 +1769,10 @@
      "prompt": "Строки лога: `2026-11-30 10:15:02 ERROR [db] Нет соединения`. Напишите `parse_log(text)` → список словарей `{\"date\", \"time\", \"level\", \"module\", \"message\"}` для корректных строк (некорректные пропускать), и `summary(entries)` → словарь уровень → количество, отсортированный по убыванию количества (при равенстве — по алфавиту уровня).",
      "starter": "",
      "hints": [
+      "План:\n- Шаблон из теории (пять групп) через re.compile.\n- parse_log: для каждой строки match; есть совпадение → словарь из m.groups().\n- summary: счётчик уровней → `dict(sorted(c.items(), key=lambda kv: (-kv[1], kv[0])))`.",
       "re.compile для шаблона с группами.",
-      "m.groups() возвращает кортеж групп."
+      "m.groups() возвращает кортеж групп.",
+      "Каркас решения — замените `...` своим кодом:\n```\nimport re\n\nPATTERN = ...\n\ndef parse_log(text):\n    res = ...\n    for line in ...:\n        m = ...\n        if ...:\n            d, t, lvl, mod, msg = ...\n            res.append(...)\n    return ...\n\ndef summary(entries):\n    c = ...\n    for e in ...:\n        c[e['level']] = ...\n    return ...\n```"
      ],
      "solution": "import re\n\nPATTERN = re.compile(r'^(\\d{4}-\\d{2}-\\d{2}) (\\d{2}:\\d{2}:\\d{2}) (\\w+) \\[(\\w+)\\] (.+)$')\n\ndef parse_log(text):\n    res = []\n    for line in text.splitlines():\n        m = PATTERN.match(line.strip())\n        if m:\n            d, t, lvl, mod, msg = m.groups()\n            res.append({'date': d, 'time': t, 'level': lvl, 'module': mod, 'message': msg})\n    return res\n\ndef summary(entries):\n    c = {}\n    for e in entries:\n        c[e['level']] = c.get(e['level'], 0) + 1\n    return dict(sorted(c.items(), key=lambda kv: (-kv[1], kv[0])))",
      "explanation": "",
@@ -1623,8 +1794,10 @@
      "prompt": "Напишите `to_csv(entries, path)`: записать список словарей в CSV с заголовком из ключей первого словаря (DictWriter). Для пустого списка — создать пустой файл. Верните число записанных строк данных.",
      "starter": "",
      "hints": [
+      "План: open(path, \"w\", newline=\"\", encoding=\"utf-8\") → пустой список → вернуть 0 (файл уже создан) → иначе DictWriter с fieldnames из ключей первого словаря → writeheader, writerows → вернуть len(entries).",
       "csv.DictWriter(f, fieldnames=...)",
-      "writeheader(), writerows()."
+      "writeheader(), writerows().",
+      "Каркас решения — замените `...` своим кодом:\n```\nimport csv\n\ndef to_csv(entries, path):\n    with ... as f:\n        if ...:\n            return ...\n        w = ...\n        w.writeheader()\n        w.writerows(...)\n    return ...\n```"
      ],
      "solution": "import csv\n\ndef to_csv(entries, path):\n    with open(path, 'w', newline='', encoding='utf-8') as f:\n        if not entries:\n            return 0\n        w = csv.DictWriter(f, fieldnames=list(entries[0]))\n        w.writeheader()\n        w.writerows(entries)\n    return len(entries)",
      "explanation": "",
@@ -1652,8 +1825,10 @@
      "prompt": "Напишите `dates(text)`: найти в тексте даты вида `ДД.ММ.ГГГГ` и вернуть их списком в формате ISO `ГГГГ-ММ-ДД` в порядке появления.",
      "starter": "",
      "hints": [
+      "План: `re.findall(r\"(\\d{2})\\.(\\d{2})\\.(\\d{4})\", text)` даёт тройки (день, месяц, год) → соберите `f\"{y}-{m}-{d}\"`.",
       "Группы в шаблоне re.findall вернут кортежи (день, месяц, год).",
-      "Шаблон: (\\d{2})\\.(\\d{2})\\.(\\d{4}) — точку экранируйте."
+      "Шаблон: (\\d{2})\\.(\\d{2})\\.(\\d{4}) — точку экранируйте.",
+      "Каркас решения — замените `...` своим кодом:\n```\nimport re\n\ndef dates(text):\n    return ...\n```"
      ],
      "solution": "import re\n\ndef dates(text):\n    return [f\"{y}-{m}-{d}\" for d, m, y in re.findall(r\"\\b(\\d{2})\\.(\\d{2})\\.(\\d{4})\\b\", text)]",
      "explanation": "",
@@ -1704,9 +1879,11 @@
      "prompt": "Напишите `links(html, base)`: найти все ссылки `<a href=\"...\">` и вернуть список абсолютных адресов (относительные достраиваются от base через urllib.parse.urljoin), без повторов, в порядке появления. Используйте html.parser.HTMLParser.",
      "starter": "",
      "hints": [
+      "План: класс-парсер из теории собирает href тегов a → для каждого `urljoin(base, href)` → добавляйте в результат, только если такого ещё нет.",
       "Унаследуйте класс от HTMLParser и переопределите handle_starttag(tag, attrs).",
       "attrs — список пар (имя, значение).",
-      "urljoin('https://e.com/dir/', 'page.html') достраивает адрес."
+      "urljoin('https://e.com/dir/', 'page.html') достраивает адрес.",
+      "Каркас решения — замените `...` своим кодом:\n```\nfrom html.parser import HTMLParser\nfrom urllib.parse import urljoin\n\nclass LinkParser(HTMLParser):\n    def __init__(self):\n        super(...)\n        self.found = ...\n\n    def handle_starttag(self, tag, attrs):\n        if ...:\n            for name, value in ...:\n                if ...:\n                    self.found.append(...)\n\ndef links(html, base):\n    p = ...\n    p.feed(...)\n    result = ...\n    for href in ...:\n        url = ...\n        if ...:\n            result.append(...)\n    return ...\n```"
      ],
      "solution": "from html.parser import HTMLParser\nfrom urllib.parse import urljoin\n\nclass LinkParser(HTMLParser):\n    def __init__(self):\n        super().__init__()\n        self.found = []\n\n    def handle_starttag(self, tag, attrs):\n        if tag == \"a\":\n            for name, value in attrs:\n                if name == \"href\" and value:\n                    self.found.append(value)\n\ndef links(html, base):\n    p = LinkParser()\n    p.feed(html)\n    result = []\n    for href in p.found:\n        url = urljoin(base, href)\n        if url not in result:\n            result.append(url)\n    return result",
      "explanation": "",
@@ -1799,10 +1976,10 @@
   {
    "id": "l6_06",
    "title": "Проект 6. Приложение для работы с файлами",
-   "minutes": 30,
+   "minutes": 40,
    "summary": "Органайзер файлов: pathlib, сортировка по типам, отчёт о размерах.",
    "isProject": true,
-   "theory": "    ## Что строим\n    «Органайзер папки загрузок»: сканирует папку, раскладывает файлы по подпапкам по типу (Изображения, Документы, Архивы…), находит дубликаты по содержимому и показывает отчёт о занятом месте.\n\n    ## pathlib — современная работа с путями\n    ```\n    from pathlib import Path\n    p = Path(\"downloads\")\n    p.mkdir(exist_ok=True)               # создать папку\n    for f in p.iterdir():                # содержимое\n        print(f.name, f.suffix, f.stat().st_size)\n    (p / \"notes.txt\").write_text(\"привет\", encoding=\"utf-8\")\n    ```\n    - `p / \"имя\"` — склейка путей.\n    - `.name`, `.stem`, `.suffix` — имя, имя без расширения, расширение.\n    - `.exists()`, `.is_file()`, `.is_dir()`.\n    - `.rglob(\"*.txt\")` — рекурсивный поиск.\n    - `shutil.move`, `shutil.copy` — перемещение и копирование.\n\n    ## Дубликаты\n    Одинаковое содержимое — одинаковый хеш: `hashlib.sha256(data).hexdigest()`.\n\n    ## Безопасность\n    - Сначала «пробный запуск» (dry run): показать, что будет сделано, и только потом менять файлы.\n    - Не перезаписывайте существующие файлы молча: добавляйте суффикс `(1)`.\n    - В приложении все операции выполняются в песочнице.\n\n## Как работать над проектом\n1. Прочитайте план проекта и примеры.\n2. Решайте задания по порядку: каждое — часть будущей программы.\n3. После всех шагов соберите программу целиком в редакторе и сохраните её в «Мои программы».\n4. Перепишите конспект — в нём архитектура проекта.",
+   "theory": "    ## Что строим\n    «Органайзер папки загрузок»: сканирует папку, раскладывает файлы по подпапкам по типу (Изображения, Документы, Архивы…), находит дубликаты по содержимому и показывает отчёт о занятом месте.\n\n    ## pathlib — современная работа с путями\n    ```\n    from pathlib import Path\n    p = Path(\"downloads\")\n    p.mkdir(exist_ok=True)               # создать папку\n    for f in p.iterdir():                # содержимое\n        print(f.name, f.suffix, f.stat().st_size)\n    (p / \"notes.txt\").write_text(\"привет\", encoding=\"utf-8\")\n    ```\n    - `p / \"имя\"` — склейка путей.\n    - `.name`, `.stem`, `.suffix` — имя, имя без расширения, расширение.\n    - `.exists()`, `.is_file()`, `.is_dir()`.\n    - `.rglob(\"*.txt\")` — рекурсивный поиск.\n    - `shutil.move`, `shutil.copy` — перемещение и копирование.\n\n    ## Дубликаты\n    Одинаковое содержимое — одинаковый хеш: `hashlib.sha256(data).hexdigest()`.\n\n    ## Безопасность\n    - Сначала «пробный запуск» (dry run): показать, что будет сделано, и только потом менять файлы.\n    - Не перезаписывайте существующие файлы молча: добавляйте суффикс `(1)`.\n    - В приложении все операции выполняются в песочнице.\n\n## Как работать над проектом\n1. Прочитайте план проекта и примеры.\n2. Решайте задания по порядку: каждое — часть будущей программы.\n3. После всех шагов соберите программу целиком в редакторе и сохраните её в «Мои программы».\n4. Перепишите конспект — в нём архитектура проекта.\n\n## pathlib — пути как объекты\n```\nfrom pathlib import Path\np = Path(\"downloads/photo.JPG\")\np.name          # 'photo.JPG'\np.stem          # 'photo'\np.suffix        # '.JPG'   → для сравнения: p.suffix.lower()\np.parent        # Path('downloads')\nPath(\"downloads\") / \"Изображения\"    # склейка путей оператором /\n```\nПолезное: `p.exists()`, `p.is_file()`, `p.is_dir()`, `p.mkdir(exist_ok=True)`, `p.iterdir()` (содержимое папки), `p.rglob(\"*\")` (всё, включая подпапки), `p.read_bytes()`, `p.stat().st_size`.\n\nТо же через os: `os.listdir`, `os.path.join`, `os.path.isfile`, `os.path.getsize`, `os.path.splitext(name)[1]` — расширение.\n\n## Безопасная работа с файлами: dry run\nПеремещение и удаление трудно отменить. Хорошая практика — сначала функция-**план**, которая только перечисляет, что будет сделано, а потом функция, которая делает. Так можно проверить логику, ничего не испортив.\n\n## Перемещение с уникальным именем — по шагам\nВ папке «Документы» уже есть `отчёт.txt`, переносим ещё один:\n```\nотчёт.txt существует?        да\nотчёт (1).txt существует?    да\nотчёт (2).txt существует?    нет → берём это имя\n```\n```\ndef unique_path(dst):\n    if not dst.exists():\n        return dst\n    i = 1\n    while True:\n        cand = dst.with_name(f\"{dst.stem} ({i}){dst.suffix}\")\n        if not cand.exists():\n            return cand\n        i += 1\n```\n! Перебирая папку, которую вы же меняете, сначала сделайте список: `for f in list(folder.iterdir()):` — иначе новые подпапки попадут в перебор.\n\n## Дубликаты по содержимому\nОдинаковые файлы могут называться по-разному. Сравнивают **хеш** содержимого — короткий «отпечаток»:\n```\nimport hashlib\nhashlib.sha256(b\"abc\").hexdigest()   # одинаковое содержимое → одинаковый хеш\n```\nДальше знакомая группировка: словарь хеш → список имён, оставить группы длиннее 1.\n`f.relative_to(folder).as_posix()` даёт путь относительно папки с `/` даже на Windows.\n\n## Человекочитаемый размер — по шагам для 1 572 864 байт\n```\nsize = 1572864, единица Б\n≥ 1024 → size = 1536.0, единица КБ\n≥ 1024 → size = 1.5,    единица МБ\n< 1024 → стоп: \"1.5 МБ\"\n```\nЦикл делит на 1024, пока число большое и единицы не кончились.\n\n## Накопление пар в словаре\n```\ncount, size = result.get(cat, (0, 0))\nresult[cat] = (count + 1, size + file_size)\n```\nКортеж нельзя изменить, поэтому каждый раз кладём новый.",
    "examples": [
     {
      "title": "Создание и обход файлов",
@@ -1832,6 +2009,37 @@
      ],
      "output": "True False 64",
      "why": "Одинаковые данные дают одинаковый хеш — так находят дубликаты, даже если у файлов разные имена.",
+     "stdin": ""
+    },
+    {
+     "title": "Сортировка файлов во временной папке",
+     "code": "import shutil\nfrom pathlib import Path\nroot = Path(\"sort_demo\")\nshutil.rmtree(root, ignore_errors=True)\nroot.mkdir()\nfor name in [\"a.txt\", \"b.JPG\", \"c.zip\"]:\n    (root / name).write_text(\"x\", encoding=\"utf-8\")\n(root / \"Документы\").mkdir()\n(root / \"Документы\" / \"a.txt\").write_text(\"old\", encoding=\"utf-8\")\ncats = {\".txt\": \"Документы\", \".jpg\": \"Изображения\"}\nfor f in sorted(list(root.iterdir())):\n    if not f.is_file():\n        continue\n    cat = cats.get(f.suffix.lower(), \"Другое\")\n    target = root / cat / f.name\n    i = 1\n    while target.exists():\n        target = root / cat / f\"{f.stem} ({i}){f.suffix}\"\n        i += 1\n    target.parent.mkdir(exist_ok=True)\n    f.rename(target)\nprint(sorted(p.relative_to(root).as_posix() for p in root.rglob(\"*\") if p.is_file()))",
+     "lines": [
+      "shutil — операции над папками целиком.",
+      "Path — удобная работа с путями.",
+      "Папка для опыта внутри рабочей папки программы.",
+      "Удаляем её, если осталась от прошлого запуска.",
+      "Создаём пустую.",
+      "Три файла…",
+      "…с любым содержимым.",
+      "Папка «Документы» уже существует…",
+      "…и в ней уже есть a.txt — будет конфликт имён.",
+      "Расширение → категория.",
+      "Перебираем СПИСОК содержимого (папка будет меняться).",
+      "Папки пропускаем…",
+      "…переходим к следующему.",
+      "Категория по расширению без учёта регистра.",
+      "Куда переносить.",
+      "Счётчик суффикса.",
+      "Пока имя занято…",
+      "…пробуем «имя (i).расширение»…",
+      "…следующий номер.",
+      "Создаём папку категории, если её нет.",
+      "Перемещаем файл.",
+      "Все файлы с путями относительно корня."
+     ],
+     "output": "['Документы/a (1).txt', 'Документы/a.txt', 'Другое/c.zip', 'Изображения/b.JPG']",
+     "why": "Новый a.txt получил имя «a (1).txt», а старый остался нетронутым.",
      "stdin": ""
     }
    ],
@@ -1864,8 +2072,10 @@
      "prompt": "Напишите `category(filename)`: `.jpg .jpeg .png .gif` → `Изображения`, `.pdf .docx .txt .md` → `Документы`, `.zip .rar .7z` → `Архивы`, `.mp3 .wav` → `Музыка`, иначе `Другое`. Регистр расширения не важен.",
      "starter": "",
      "hints": [
+      "План: расширение `os.path.splitext(filename)[1].lower()` → проверки `in` по кортежам расширений → иначе «Другое».",
       "Path(filename).suffix.lower()",
-      "Словарь категория → множество расширений."
+      "Словарь категория → множество расширений.",
+      "Каркас решения — замените `...` своим кодом:\n```\nfrom pathlib import Path\n\nCATS = ...\n\ndef category(filename):\n    ext = ...\n    for name, exts in ...:\n        if ...:\n            return ...\n    return ...\n```"
      ],
      "solution": "from pathlib import Path\n\nCATS = {\n    'Изображения': {'.jpg', '.jpeg', '.png', '.gif'},\n    'Документы': {'.pdf', '.docx', '.txt', '.md'},\n    'Архивы': {'.zip', '.rar', '.7z'},\n    'Музыка': {'.mp3', '.wav'},\n}\n\ndef category(filename):\n    ext = Path(filename).suffix.lower()\n    for name, exts in CATS.items():\n        if ext in exts:\n            return name\n    return 'Другое'",
      "explanation": "",
@@ -1887,7 +2097,9 @@
      "prompt": "Напишите `human_size(n)`: байты → строка с единицами `Б, КБ, МБ, ГБ` (основание 1024), одна цифра после точки для КБ и больше: 500 → `500 Б`, 1536 → `1.5 КБ`, 1048576 → `1.0 МБ`.",
      "starter": "",
      "hints": [
-      "Делите на 1024, пока размер ≥ 1024."
+      "План (трассировка из теории): меньше 1024 → `f\"{n} Б\"` → иначе делите на 1024, пока ≥ 1024 и есть следующая единица → `f\"{size:.1f} {единица}\"`.",
+      "Делите на 1024, пока размер ≥ 1024.",
+      "Каркас решения — замените `...` своим кодом:\n```\ndef human_size(n):\n    units = ...\n    if ...:\n        return ...\n    size = ...\n    i = ...\n    while ...:\n        size /= ...\n        i += ...\n    return ...\n```"
      ],
      "solution": "def human_size(n):\n    units = ['Б', 'КБ', 'МБ', 'ГБ', 'ТБ']\n    if n < 1024:\n        return f'{n} Б'\n    size = float(n)\n    i = 0\n    while size >= 1024 and i < len(units) - 1:\n        size /= 1024\n        i += 1\n    return f'{size:.1f} {units[i]}'",
      "explanation": "",
@@ -1909,7 +2121,9 @@
      "prompt": "Напишите `plan(folder)`: для каждого файла (не папки) в folder возвращает пару (имя_файла, категория) — список, отсортированный по имени. Ничего не перемещайте. Функцию category напишите тоже (как в шаге 1, достаточно категорий Изображения/Документы/Другое).",
      "starter": "",
      "hints": [
-      "Path(folder).iterdir() и f.is_file()."
+      "План: функция category → для каждого имени в папке (только файлы: `os.path.isfile` или `Path.is_file`) пара (имя, категория) → отсортируйте список.",
+      "Path(folder).iterdir() и f.is_file().",
+      "Каркас решения — замените `...` своим кодом:\n```\nfrom pathlib import Path\n\ndef category(name):\n    ext = ...\n    if ...:\n        return ...\n    if ...:\n        return ...\n    return ...\n\ndef plan(folder):\n    return ...\n```"
      ],
      "solution": "from pathlib import Path\n\ndef category(name):\n    ext = Path(name).suffix.lower()\n    if ext in ('.jpg', '.jpeg', '.png', '.gif'):\n        return 'Изображения'\n    if ext in ('.pdf', '.docx', '.txt', '.md'):\n        return 'Документы'\n    return 'Другое'\n\ndef plan(folder):\n    return sorted((f.name, category(f.name)) for f in Path(folder).iterdir() if f.is_file())",
      "explanation": "",
@@ -1931,8 +2145,10 @@
      "prompt": "Напишите `organize(folder)`: переместить каждый файл в подпапку своей категории (создавая её). Если файл с таким именем уже есть в подпапке — добавить суффикс ` (1)`, ` (2)`… перед расширением. Вернуть словарь категория → число перемещённых файлов.",
      "starter": "",
      "hints": [
+      "План:\n- category и unique_path из теории.\n- Перебирайте `list(folder.iterdir())`, только файлы.\n- Папка категории: `(folder / cat).mkdir(exist_ok=True)`.\n- `shutil.move` в unique_path(папка / имя); считайте в словаре category → количество.",
       "list(folder.iterdir()) — фиксируем список до перемещений.",
-      "dst.with_name(f'{stem} ({i}){suffix}')."
+      "dst.with_name(f'{stem} ({i}){suffix}').",
+      "Каркас решения — замените `...` своим кодом:\n```\nfrom pathlib import Path\nimport shutil\n\ndef category(name):\n    ext = ...\n    if ...:\n        return ...\n    if ...:\n        return ...\n    return ...\n\ndef unique_path(dst):\n    if ...:\n        return ...\n    i = ...\n    while ...:\n        cand = ...\n        if ...:\n            return ...\n        i += ...\n\ndef organize(folder):\n    folder = ...\n    counts = ...\n    for f in ...:\n        if ...:\n            continue\n        cat = ...\n        target_dir = ...\n        target_dir.mkdir(...)\n        shutil.move(...)\n        counts[cat] = ...\n    return ...\n```"
      ],
      "solution": "from pathlib import Path\nimport shutil\n\ndef category(name):\n    ext = Path(name).suffix.lower()\n    if ext in ('.jpg', '.jpeg', '.png', '.gif'):\n        return 'Изображения'\n    if ext in ('.pdf', '.docx', '.txt', '.md'):\n        return 'Документы'\n    return 'Другое'\n\ndef unique_path(dst):\n    if not dst.exists():\n        return dst\n    i = 1\n    while True:\n        cand = dst.with_name(f'{dst.stem} ({i}){dst.suffix}')\n        if not cand.exists():\n            return cand\n        i += 1\n\ndef organize(folder):\n    folder = Path(folder)\n    counts = {}\n    for f in list(folder.iterdir()):\n        if not f.is_file():\n            continue\n        cat = category(f.name)\n        target_dir = folder / cat\n        target_dir.mkdir(exist_ok=True)\n        shutil.move(str(f), str(unique_path(target_dir / f.name)))\n        counts[cat] = counts.get(cat, 0) + 1\n    return counts",
      "explanation": "",
@@ -1954,8 +2170,10 @@
      "prompt": "Напишите `duplicates(folder)`: рекурсивно найти файлы с одинаковым содержимым (sha256). Вернуть список групп — каждая группа список имён файлов (относительных путей с `/`), отсортированный; группы отсортированы по первому имени. Группы из одного файла не включать.",
      "starter": "",
      "hints": [
+      "План: `folder.rglob(\"*\")` → только файлы → sha256 от `read_bytes()` → словарь хеш → список относительных путей (as_posix) → группы длиной > 1, каждая отсортирована → отсортировать список групп.",
       "rglob('*') обходит папку рекурсивно.",
-      "relative_to(folder).as_posix() — путь с /."
+      "relative_to(folder).as_posix() — путь с /.",
+      "Каркас решения — замените `...` своим кодом:\n```\nfrom pathlib import Path\nimport hashlib\n\ndef duplicates(folder):\n    folder = ...\n    groups = ...\n    for f in ...:\n        if ...:\n            h = ...\n            groups.setdefault(...)\n    return ...\n```"
      ],
      "solution": "from pathlib import Path\nimport hashlib\n\ndef duplicates(folder):\n    folder = Path(folder)\n    groups = {}\n    for f in folder.rglob('*'):\n        if f.is_file():\n            h = hashlib.sha256(f.read_bytes()).hexdigest()\n            groups.setdefault(h, []).append(f.relative_to(folder).as_posix())\n    return sorted(sorted(g) for g in groups.values() if len(g) > 1)",
      "explanation": "",
@@ -1977,8 +2195,10 @@
      "prompt": "Напишите `safe_name(name)`: заменить символы `<>:\"/\\|?*` на `_`, убрать пробелы и точки по краям; если ничего не осталось — вернуть `file`.",
      "starter": "",
      "hints": [
+      "План: в цикле по символам `<>:\"/\\|?*` замените каждый на \"_\" → `strip(\" .\")` → пусто → \"file\".",
       "Переберите запрещённые символы в цикле и замените каждый.",
-      "strip(' .') убирает и пробелы, и точки по краям."
+      "strip(' .') убирает и пробелы, и точки по краям.",
+      "Каркас решения — замените `...` своим кодом:\n```\ndef safe_name(name):\n    for ch in ...:\n        name = ...\n    name = ...\n    return ...\n```"
      ],
      "solution": "def safe_name(name):\n    for ch in '<>:\"/\\\\|?*':\n        name = name.replace(ch, \"_\")\n    name = name.strip(\" .\")\n    return name or \"file\"",
      "explanation": "",
@@ -2029,8 +2249,10 @@
      "prompt": "Напишите `report(folder)` → словарь `категория → (количество файлов, общий размер)` для файлов прямо в folder (без подпапок). Категорию определяйте функцией `category` из шага 1 (включите её в решение): `.jpg .png` → `Изображения`, `.txt .pdf` → `Документы`, остальное — `Другое`.",
      "starter": "",
      "hints": [
+      "План: category из условия → цикл по `os.listdir(folder)` → только файлы → накопление пары (количество, размер) через get(cat, (0, 0)) → вернуть словарь.",
       "Перебирайте os.listdir(folder) и пропускайте папки (os.path.isfile).",
-      "Для накопления удобно result.get(cat, (0, 0))."
+      "Для накопления удобно result.get(cat, (0, 0)).",
+      "Каркас решения — замените `...` своим кодом:\n```\nimport os\n\ndef category(filename):\n    ext = ...\n    if ...:\n        return ...\n    if ...:\n        return ...\n    return ...\n\ndef report(folder):\n    result = ...\n    for name in ...:\n        path = ...\n        if ...:\n            continue\n        cat = ...\n        count, size = ...\n        result[cat] = ...\n    return ...\n```"
      ],
      "solution": "import os\n\ndef category(filename):\n    ext = os.path.splitext(filename)[1].lower()\n    if ext in (\".jpg\", \".png\"):\n        return \"Изображения\"\n    if ext in (\".txt\", \".pdf\"):\n        return \"Документы\"\n    return \"Другое\"\n\ndef report(folder):\n    result = {}\n    for name in os.listdir(folder):\n        path = os.path.join(folder, name)\n        if not os.path.isfile(path):\n            continue\n        cat = category(name)\n        count, size = result.get(cat, (0, 0))\n        result[cat] = (count + 1, size + os.path.getsize(path))\n    return result",
      "explanation": "",
@@ -2117,10 +2339,10 @@
   {
    "id": "l6_07",
    "title": "Проект 7. Telegram-бот",
-   "minutes": 35,
+   "minutes": 45,
    "summary": "Бот на Telegram Bot API: getUpdates, sendMessage, команды и состояние.",
    "isProject": true,
-   "theory": "    ## Что строим\n    Telegram-бот «Помощник по Python»: отвечает на команды `/start`, `/help`, `/tip` (совет дня), `/quiz` (вопрос с проверкой ответа) и хранит прогресс пользователя.\n\n    ## Как работает Telegram Bot API\n    1. Создайте бота у **@BotFather** в Telegram — он выдаст **токен**. Токен — секрет: храните его в переменной окружения, не публикуйте.\n    2. Все методы вызываются HTTPS-запросами: `https://api.telegram.org/bot<ТОКЕН>/МЕТОД`.\n    3. **getUpdates** — получить новые сообщения (long polling, параметры `offset`, `timeout`).\n    4. **sendMessage** — отправить ответ (`chat_id`, `text`).\n\n    Пример ответа getUpdates:\n    ```\n    {\"ok\": true, \"result\": [{\"update_id\": 101,\n      \"message\": {\"chat\": {\"id\": 555}, \"text\": \"/start\", \"from\": {\"first_name\": \"Аня\"}}}]}\n    ```\n    После обработки обновления следующий запрос делают с `offset = update_id + 1`, чтобы не получать его снова.\n\n    ## Архитектура\n    - **Транспорт**: функции `get_updates(offset)` и `send_message(chat_id, text)` — HTTP.\n    - **Логика**: `handle_message(text, user_state)` → текст ответа. Логика не знает про HTTP — её легко тестировать.\n    - **Состояние**: словарь chat_id → данные пользователя (в реальном боте — SQLite).\n    - **Цикл**: получить обновления → обработать → отправить ответы → сдвинуть offset.\n\n    На компьютере для ботов часто используют библиотеки python-telegram-bot или aiogram, но принцип тот же.\n\n## Как работать над проектом\n1. Прочитайте план проекта и примеры.\n2. Решайте задания по порядку: каждое — часть будущей программы.\n3. После всех шагов соберите программу целиком в редакторе и сохраните её в «Мои программы».\n4. Перепишите конспект — в нём архитектура проекта.",
+   "theory": "    ## Что строим\n    Telegram-бот «Помощник по Python»: отвечает на команды `/start`, `/help`, `/tip` (совет дня), `/quiz` (вопрос с проверкой ответа) и хранит прогресс пользователя.\n\n    ## Как работает Telegram Bot API\n    1. Создайте бота у **@BotFather** в Telegram — он выдаст **токен**. Токен — секрет: храните его в переменной окружения, не публикуйте.\n    2. Все методы вызываются HTTPS-запросами: `https://api.telegram.org/bot<ТОКЕН>/МЕТОД`.\n    3. **getUpdates** — получить новые сообщения (long polling, параметры `offset`, `timeout`).\n    4. **sendMessage** — отправить ответ (`chat_id`, `text`).\n\n    Пример ответа getUpdates:\n    ```\n    {\"ok\": true, \"result\": [{\"update_id\": 101,\n      \"message\": {\"chat\": {\"id\": 555}, \"text\": \"/start\", \"from\": {\"first_name\": \"Аня\"}}}]}\n    ```\n    После обработки обновления следующий запрос делают с `offset = update_id + 1`, чтобы не получать его снова.\n\n    ## Архитектура\n    - **Транспорт**: функции `get_updates(offset)` и `send_message(chat_id, text)` — HTTP.\n    - **Логика**: `handle_message(text, user_state)` → текст ответа. Логика не знает про HTTP — её легко тестировать.\n    - **Состояние**: словарь chat_id → данные пользователя (в реальном боте — SQLite).\n    - **Цикл**: получить обновления → обработать → отправить ответы → сдвинуть offset.\n\n    На компьютере для ботов часто используют библиотеки python-telegram-bot или aiogram, но принцип тот же.\n\n## Как работать над проектом\n1. Прочитайте план проекта и примеры.\n2. Решайте задания по порядку: каждое — часть будущей программы.\n3. После всех шагов соберите программу целиком в редакторе и сохраните её в «Мои программы».\n4. Перепишите конспект — в нём архитектура проекта.\n\n## Как выглядит обновление Telegram\nБот получает от Telegram список «обновлений» — словарей:\n```\n{\"update_id\": 101,\n \"message\": {\"message_id\": 5,\n             \"from\": {\"id\": 42, \"first_name\": \"Аня\"},\n             \"chat\": {\"id\": 42},\n             \"text\": \"/start\"}}\n```\nПуть к нужным полям: `u[\"message\"][\"chat\"][\"id\"]`, `u[\"message\"][\"text\"]`, `u[\"message\"][\"from\"][\"first_name\"]`.\n! Не у каждого обновления есть message, и не у каждого сообщения есть text (стикер, фото). Проверяйте: `msg = u.get(\"message\")`, `if not msg or \"text\" not in msg: …`.\n\n## Команды\n```\n\"/tip python\".partition(\" \")   # ('/tip', ' ', 'python')\n\"/start@MyBot\".split(\"@\")[0]   # '/start' — в группах к команде добавляется имя бота\n```\nКоманда — первое слово без `/` и без `@имя`; аргументы — остаток строки.\n\n## Состояние пользователя — бот как автомат\nБот должен «помнить», что он спросил. Для каждого чата хранят словарь состояния:\n```\nstates = {}                               # chat_id → состояние\nstate = states.setdefault(chat_id, {})    # своё у каждого чата\n```\nВикторина — пример **конечного автомата**:\n```\nсостояние quiz=None   /quiz → задать вопрос, quiz=\"8\"\nсостояние quiz=\"8\"    любой текст → проверить ответ, quiz=None\n```\nПорядок проверок в handle важен: сначала команды (`/start`, `/quiz`, `/score`), потом «ответ на активный вопрос», и только потом «не понимаю».\n\n`state.clear(); state.update({...})` меняет **тот же** словарь, который хранится в states. Если написать `state = {...}`, поменяется лишь локальная переменная, а в states останется старое.\n\n## offset — чтобы не получать одно и то же\nПосле обработки обновлений бот запрашивает новые с `offset = максимальный update_id + 1` — тогда Telegram не пришлёт старые повторно.\n\n## Ограничение частоты — скользящее окно\n«Не больше limit сообщений за window секунд». Храним время последних сообщений чата в очереди и выбрасываем устаревшие:\n```\nlimit=2, window=10\nnow=0    очередь []        → разрешить, [0]\nnow=3    очередь [0]       → разрешить, [0, 3]\nnow=5    очередь [0, 3]    → 2 ≥ limit → запретить\nnow=10   убрать 0 (0 ≤ 10-10) → [3] → разрешить, [3, 10]\n```\n`collections.deque` удобно удаляет слева (`popleft`), а `defaultdict(deque)` сам создаёт очередь для нового чата.\n\n## Токен — только из окружения\n`os.environ.get(\"BOT_TOKEN\")` и понятная ошибка, если его нет. Токен в коде = доступ к вашему боту у любого, кто увидит репозиторий.\n\n## Экранирование HTML\n`html.escape(\"<b>&\")` → `'&lt;b&gt;&amp;'` — текст пользователя не сломает разметку сообщения.",
    "examples": [
     {
      "title": "Транспорт: запросы к Bot API (нужны интернет и токен)",
@@ -2163,6 +2385,35 @@
      "output": "Привет! Я помогу учить Python. /help — команды\n/tip — совет, /quiz — вопрос\nНе понимаю. Напишите /help\n{'score': 0}",
      "why": "Логика отделена от HTTP, поэтому её можно проверить без интернета и токена.",
      "stdin": ""
+    },
+    {
+     "title": "Бот-викторина как конечный автомат",
+     "code": "def handle(text, state):\n    if text == \"/start\":\n        state.clear()\n        state.update({\"score\": 0, \"quiz\": None})\n        return \"Привет!\"\n    if text == \"/quiz\":\n        state[\"quiz\"] = \"8\"\n        return \"Сколько будет 2 ** 3?\"\n    if state.get(\"quiz\") is not None:\n        right = state[\"quiz\"]\n        state[\"quiz\"] = None\n        if text.strip() == right:\n            state[\"score\"] += 1\n            return \"Верно! +1\"\n        return f\"Неверно, правильно: {right}\"\n    return \"Не понимаю\"\n\nstates = {}\nst = states.setdefault(42, {})\nfor msg in [\"/start\", \"/quiz\", \"8\", \"8\", \"/quiz\", \"7\"]:\n    print(msg, \"→\", handle(msg, st), st)",
+     "lines": [
+      "Обработчик: текст и состояние чата → ответ.",
+      "Команда /start…",
+      "…очищаем ТОТ ЖЕ словарь…",
+      "…и заполняем начальными значениями.",
+      "Ответ.",
+      "Команда /quiz…",
+      "…запоминаем правильный ответ — состояние «ждём ответ».",
+      "Задаём вопрос.",
+      "Если вопрос активен…",
+      "…берём правильный ответ…",
+      "…и закрываем вопрос.",
+      "Совпало…",
+      "…плюс балл…",
+      "…сообщаем.",
+      "Не совпало.",
+      "Ни команда, ни ответ.",
+      "Состояния всех чатов.",
+      "Состояние чата 42.",
+      "Имитация переписки.",
+      "Видно, как меняется состояние после каждого сообщения."
+     ],
+     "output": "/start → Привет! {'score': 0, 'quiz': None}\n/quiz → Сколько будет 2 ** 3? {'score': 0, 'quiz': '8'}\n8 → Верно! +1 {'score': 1, 'quiz': None}\n8 → Не понимаю {'score': 1, 'quiz': None}\n/quiz → Сколько будет 2 ** 3? {'score': 1, 'quiz': '8'}\n7 → Неверно, правильно: 8 {'score': 1, 'quiz': None}",
+     "why": "Ответ бота зависит не только от текста, но и от состояния — второе «8» уже не ответ на вопрос.",
+     "stdin": ""
     }
    ],
    "note": {
@@ -2194,8 +2445,10 @@
      "prompt": "Напишите `extract(update)` → кортеж (chat_id, text, first_name) из словаря обновления Telegram. Если нет message или text — вернуть None.",
      "starter": "",
      "hints": [
+      "План: msg = update.get(\"message\") → нет msg или нет \"text\" → None → вернуть (msg[\"chat\"][\"id\"], msg[\"text\"], имя из msg.get(\"from\", {}).get(\"first_name\")).",
       "update.get('message')",
-      "Стикеры и фото не имеют поля text."
+      "Стикеры и фото не имеют поля text.",
+      "Каркас решения — замените `...` своим кодом:\n```\ndef extract(update):\n    msg = ...\n    if ...:\n        return ...\n    return ...\n```"
      ],
      "solution": "def extract(update):\n    msg = update.get('message')\n    if not msg or 'text' not in msg:\n        return None\n    return msg['chat']['id'], msg['text'], msg.get('from', {}).get('first_name', '')",
      "explanation": "",
@@ -2223,8 +2476,10 @@
      "prompt": "Напишите `parse_command(text)` → (команда, аргументы-строка) для текста, начинающегося с `/`: `/tip python` → (`tip`, `python`), `/start@MyBot` → (`start`, ``). Для обычного текста → (None, text).",
      "starter": "",
      "hints": [
+      "План: не начинается с \"/\" → (None, text) → `cmd, _, args = text.partition(\" \")` → команда без \"/\", без части после \"@\" и в нижнем регистре → (команда, args.strip()).",
       "partition(' ') отделяет команду от аргументов.",
-      "split('@')[0] убирает имя бота."
+      "split('@')[0] убирает имя бота.",
+      "Каркас решения — замените `...` своим кодом:\n```\ndef parse_command(text):\n    if ...:\n        return ...\n    head, _, args = ...\n    cmd = ...\n    return ...\n```"
      ],
      "solution": "def parse_command(text):\n    if not text.startswith('/'):\n        return None, text\n    head, _, args = text.partition(' ')\n    cmd = head[1:].split('@')[0].lower()\n    return cmd, args.strip()",
      "explanation": "",
@@ -2246,8 +2501,10 @@
      "prompt": "Напишите `handle(text, state)` → ответ бота. state — словарь пользователя.\n- `/start` → сбросить `state` в `{\"score\": 0, \"quiz\": None}`, ответ `Привет! /quiz — вопрос, /score — счёт`;\n- `/quiz` → задать вопрос `Сколько будет 2 ** 3?`, запомнить ответ `8` в state[\"quiz\"], ответ — текст вопроса;\n- `/score` → `Счёт: N`;\n- любой другой текст при активном вопросе: правильный → `Верно! +1`, score += 1; неправильный → `Неверно, правильно: 8`; вопрос закрывается;\n- иначе → `Не понимаю. /quiz — вопрос`.",
      "starter": "",
      "hints": [
+      "План (автомат из примера):\n- /start: state.clear() + update начальными значениями, приветствие.\n- setdefault для score и quiz (на случай, если /start не было).\n- /quiz → state[\"quiz\"] = \"8\" и вопрос; /score → «Счёт: N».\n- Активный вопрос → закрыть, сравнить, ответить.\n- Иначе → «Не понимаю. /quiz — вопрос».",
       "Храните ожидаемый ответ в state['quiz'].",
-      "После ответа закрывайте вопрос: state['quiz'] = None."
+      "После ответа закрывайте вопрос: state['quiz'] = None.",
+      "Каркас решения — замените `...` своим кодом:\n```\ndef handle(text, state):\n    if ...:\n        state.clear()\n        state.update(...)\n        return ...\n    state.setdefault(...)\n    state.setdefault(...)\n    if ...:\n        state['quiz'] = ...\n        return ...\n    if ...:\n        return ...\n    if ...:\n        right = ...\n        state['quiz'] = ...\n        if ...:\n            state['score'] += ...\n            return ...\n        return ...\n    return ...\n```"
      ],
      "solution": "def handle(text, state):\n    if text == '/start':\n        state.clear()\n        state.update({'score': 0, 'quiz': None})\n        return 'Привет! /quiz — вопрос, /score — счёт'\n    state.setdefault('score', 0)\n    state.setdefault('quiz', None)\n    if text == '/quiz':\n        state['quiz'] = '8'\n        return 'Сколько будет 2 ** 3?'\n    if text == '/score':\n        return f\"Счёт: {state['score']}\"\n    if state['quiz'] is not None:\n        right = state['quiz']\n        state['quiz'] = None\n        if text.strip() == right:\n            state['score'] += 1\n            return 'Верно! +1'\n        return f'Неверно, правильно: {right}'\n    return 'Не понимаю. /quiz — вопрос'",
      "explanation": "",
@@ -2275,8 +2532,10 @@
      "prompt": "Напишите `process(updates, states, send)`: для каждого обновления (список словарей Telegram) извлечь chat_id и text (пропускать без текста), получить ответ функцией `reply(text, state)` (напишите простую: `/start` → `Привет, ИМЯ!`, иначе эхо `Вы написали: TEXT`), вызвать `send(chat_id, ответ)`. У каждого chat_id — своё состояние в словаре states. Вернуть новый offset (максимальный update_id + 1, или None, если обновлений нет).",
      "starter": "",
      "hints": [
+      "План:\n- reply(text, name, state): /start → «Привет, ИМЯ!», иначе «Вы написали: TEXT».\n- process: offset = None; для каждого обновления обновляйте offset = max(update_id + 1).\n- Нет message или text → continue.\n- chat_id, имя, `state = states.setdefault(chat_id, {})` → `send(chat_id, reply(...))`.\n- Верните offset.",
       "states.setdefault(chat_id, {}) — состояние пользователя.",
-      "offset = max(update_id) + 1."
+      "offset = max(update_id) + 1.",
+      "Каркас решения — замените `...` своим кодом:\n```\ndef reply(text, name, state):\n    state['count'] = ...\n    if ...:\n        return ...\n    return ...\n\ndef process(updates, states, send):\n    offset = ...\n    for u in ...:\n        offset = ...\n        msg = ...\n        if ...:\n            continue\n        chat_id = ...\n        name = ...\n        state = ...\n        send(...)\n    return ...\n```"
      ],
      "solution": "def reply(text, name, state):\n    state['count'] = state.get('count', 0) + 1\n    if text == '/start':\n        return f'Привет, {name}!'\n    return f'Вы написали: {text}'\n\ndef process(updates, states, send):\n    offset = None\n    for u in updates:\n        offset = u['update_id'] + 1 if offset is None else max(offset, u['update_id'] + 1)\n        msg = u.get('message')\n        if not msg or 'text' not in msg:\n            continue\n        chat_id = msg['chat']['id']\n        name = msg.get('from', {}).get('first_name', '')\n        state = states.setdefault(chat_id, {})\n        send(chat_id, reply(msg['text'], name, state))\n    return offset",
      "explanation": "",
@@ -2304,7 +2563,9 @@
      "prompt": "Функция `api_url(method)` строит адрес Bot API, но токен записан прямо в коде. Перепишите: брать токен из `os.environ['BOT_TOKEN']`; если его нет — RuntimeError `Не задан BOT_TOKEN`.",
      "starter": "def api_url(method):\n    token = '123456:ABC-SECRET'\n    return f'https://api.telegram.org/bot{token}/{method}'",
      "hints": [
-      "os.environ.get('BOT_TOKEN')"
+      "Как искать ошибку: токен записан строкой в коде. Импортируйте os, берите `os.environ.get(\"BOT_TOKEN\")`; нет → RuntimeError(\"Не задан BOT_TOKEN\"); адрес соберите f-строкой.",
+      "os.environ.get('BOT_TOKEN')",
+      "Где искать: в самом начале не хватает кода; строка 2: `token = '123456:ABC-SECRET'`. Остальные строки верные."
      ],
      "solution": "import os\n\ndef api_url(method):\n    token = os.environ.get('BOT_TOKEN')\n    if not token:\n        raise RuntimeError('Не задан BOT_TOKEN')\n    return f'https://api.telegram.org/bot{token}/{method}'",
      "explanation": "",
@@ -2332,6 +2593,7 @@
      "prompt": "Бот может показывать кнопки. Напишите `keyboard(rows)`: rows — список списков текстов кнопок; вернуть словарь reply_markup Telegram: `{\"keyboard\": [[{\"text\": ...}, ...], ...], \"resize_keyboard\": True}`.",
      "starter": "",
      "hints": [
+      "План: двойное списковое включение — для каждой строки кнопок список `{\"text\": t}` → словарь с ключами \"keyboard\" и \"resize_keyboard\": True.",
       "Удобно использовать вложенный генератор списков.",
       "Каждая кнопка — словарь {'text': текст}."
      ],
@@ -2384,8 +2646,10 @@
      "prompt": "Напишите класс `RateLimiter(limit, window)`: метод `allow(chat_id, now)` возвращает True, если за последние window секунд (не включая момент now - window) от этого чата было меньше limit сообщений, и учитывает текущее. Иначе — False (и сообщение не учитывается).",
      "starter": "",
      "hints": [
+      "План (скользящее окно из теории):\n- `self.hits = defaultdict(deque)`.\n- allow: q = hits[chat_id]; пока q не пуст и `q[0] <= now - window` — popleft.\n- len(q) ≥ limit → False (текущее не записываем).\n- Иначе q.append(now) → True.",
       "Для каждого чата храните очередь времён сообщений (deque).",
-      "Перед проверкой удалите из начала очереди всё, что старше now - window."
+      "Перед проверкой удалите из начала очереди всё, что старше now - window.",
+      "Каркас решения — замените `...` своим кодом:\n```\nfrom collections import defaultdict, deque\n\nclass RateLimiter:\n    def __init__(self, limit, window):\n        self.limit = ...\n        self.window = ...\n        self.hits = ...\n\n    def allow(self, chat_id, now):\n        q = ...\n        while ...:\n            q.popleft()\n        if ...:\n            return ...\n        q.append(...)\n        return ...\n```"
      ],
      "solution": "from collections import defaultdict, deque\n\nclass RateLimiter:\n    def __init__(self, limit, window):\n        self.limit = limit\n        self.window = window\n        self.hits = defaultdict(deque)\n\n    def allow(self, chat_id, now):\n        q = self.hits[chat_id]\n        while q and q[0] <= now - self.window:\n            q.popleft()\n        if len(q) >= self.limit:\n            return False\n        q.append(now)\n        return True",
      "explanation": "",
@@ -2476,10 +2740,10 @@
   {
    "id": "l6_08",
    "title": "Проект 8. REST API на Python",
-   "minutes": 35,
+   "minutes": 45,
    "summary": "Собственный REST API на http.server: маршруты, JSON, коды ответов.",
    "isProject": true,
-   "theory": "    ## Что строим\n    REST API «Заметки» на стандартной библиотеке (`http.server`): `GET /notes`, `GET /notes/ID`, `POST /notes`, `DELETE /notes/ID`, ответы в JSON с правильными кодами статуса и валидацией данных.\n\n    ## Почему http.server\n    Он есть везде и показывает, как всё устроено «внутри». В реальных проектах используют фреймворки **FastAPI**, **Flask**, **Django** — они делают то же самое удобнее, но принцип тот же: маршрут → обработчик → ответ.\n\n    ## Архитектура\n    - **Хранилище**: `NoteStore` — словарь заметок (позже — SQLite).\n    - **Маршрутизатор**: `route(method, path, body)` → (status, payload). Чистая функция без сети — её легко тестировать.\n    - **HTTP-слой**: класс `Handler(BaseHTTPRequestHandler)` читает запрос, вызывает route, пишет JSON-ответ.\n\n    ## Валидация\n    Проверяйте входные данные: тело — корректный JSON, обязательные поля есть, типы верные, длина в пределах. Ошибка → 400 с понятным описанием: `{\"error\": \"Поле text обязательно\"}`.\n\n    ## Запуск на компьютере\n    ```\n    python server.py\n    curl http://localhost:8000/notes\n    curl -X POST -d '{\"text\": \"Привет\"}' http://localhost:8000/notes\n    ```\n\n## Как работать над проектом\n1. Прочитайте план проекта и примеры.\n2. Решайте задания по порядку: каждое — часть будущей программы.\n3. После всех шагов соберите программу целиком в редакторе и сохраните её в «Мои программы».\n4. Перепишите конспект — в нём архитектура проекта.",
+   "theory": "    ## Что строим\n    REST API «Заметки» на стандартной библиотеке (`http.server`): `GET /notes`, `GET /notes/ID`, `POST /notes`, `DELETE /notes/ID`, ответы в JSON с правильными кодами статуса и валидацией данных.\n\n    ## Почему http.server\n    Он есть везде и показывает, как всё устроено «внутри». В реальных проектах используют фреймворки **FastAPI**, **Flask**, **Django** — они делают то же самое удобнее, но принцип тот же: маршрут → обработчик → ответ.\n\n    ## Архитектура\n    - **Хранилище**: `NoteStore` — словарь заметок (позже — SQLite).\n    - **Маршрутизатор**: `route(method, path, body)` → (status, payload). Чистая функция без сети — её легко тестировать.\n    - **HTTP-слой**: класс `Handler(BaseHTTPRequestHandler)` читает запрос, вызывает route, пишет JSON-ответ.\n\n    ## Валидация\n    Проверяйте входные данные: тело — корректный JSON, обязательные поля есть, типы верные, длина в пределах. Ошибка → 400 с понятным описанием: `{\"error\": \"Поле text обязательно\"}`.\n\n    ## Запуск на компьютере\n    ```\n    python server.py\n    curl http://localhost:8000/notes\n    curl -X POST -d '{\"text\": \"Привет\"}' http://localhost:8000/notes\n    ```\n\n## Как работать над проектом\n1. Прочитайте план проекта и примеры.\n2. Решайте задания по порядку: каждое — часть будущей программы.\n3. После всех шагов соберите программу целиком в редакторе и сохраните её в «Мои программы».\n4. Перепишите конспект — в нём архитектура проекта.\n\n## Путь запроса через сервер — слои\n```\nHTTP-запрос\n   ↓ parse_path       '/notes/12?x=1' → ('notes', 12)\n   ↓ route            метод + путь → вызов нужной операции\n   ↓ validate_note    проверка тела запроса\n   ↓ NoteStore        хранение данных\n   ↑ build_response   (статус, данные) → строка статуса, заголовки, байты тела\n```\nКаждый слой — отдельная функция или класс; их проще проверять по одному. Маршрутизатор построен так же, как в уроке «REST API» уровня 5.\n\n## Валидация: порядок проверок\n```\n1. Это вообще JSON?           json.loads в try → иначе «Некорректный JSON»\n2. Это словарь с полем text?  isinstance(data, dict) и data.get(\"text\")\n3. text — непустая строка?    isinstance(text, str) and text.strip()\n4. Длина в пределах?          len(text) <= 500\n```\nКаждая ошибка — `raise ValueError(\"сообщение\")`, а маршрутизатор превращает её в ответ `400, {\"error\": str(e)}`.\n\n## Коды ответа\n```\n200 OK            прочитали\n201 Created       создали (POST)\n204 No Content    удалили, тела нет\n400 Bad Request   клиент прислал плохие данные\n404 Not Found     нет такого ресурса\n405 Method Not Allowed   метод для этого пути не поддерживается\n```\n```\nfrom http import HTTPStatus\nHTTPStatus(201).phrase    # 'Created'\n```\n\n## Тело ответа — байты\nПо сети передаются байты, а не строки:\n```\nbody = json.dumps(payload, ensure_ascii=False).encode(\"utf-8\")\nheaders = {\"Content-Type\": \"application/json; charset=utf-8\",\n           \"Content-Length\": str(len(body))}\n```\n! Content-Length — длина в **байтах**. Русская буква занимает 2 байта, поэтому `len(text)` и `len(body)` различаются.\n\n## id никогда не повторяется\nЕсли брать `len(notes) + 1`, после удаления id может повториться — клиент перепутает заметки. Отдельный счётчик `next_id`, который только растёт, решает проблему.\n\n## Параметры запроса: parse_qs\n```\nfrom urllib.parse import parse_qs\nparse_qs(\"q=python&limit=2\")    # {'q': ['python'], 'limit': ['2']}\n```\nЗначения — **списки** (параметр может повторяться), и это строки. Поэтому `params[\"q\"][0]` и `int(params[\"limit\"][0])`. Необязательный параметр проверяйте через `in`.\n\n## Разбор пути с отбрасыванием query\n```\npath = \"/notes/12?sort=new\"\npath.split(\"?\")[0]                 # '/notes/12'\n.strip(\"/\").split(\"/\")             # ['notes', '12']\n```\n`\"12\".isdigit()` проверяет id до `int()`.",
    "examples": [
     {
      "title": "HTTP-слой (запускается на компьютере)",
@@ -2528,6 +2792,28 @@
      "output": "(200, [{'id': 1, 'text': 'Первая'}])\n(404, {'error': 'Нет заметки'})",
      "why": "route не зависит от сети: возвращает код и данные. HTTP-слой превращает их в ответ.",
      "stdin": ""
+    },
+    {
+     "title": "Ответ сервера: статус, заголовки, байты",
+     "code": "import json\nfrom http import HTTPStatus\n\ndef build_response(status, payload):\n    line = f\"HTTP/1.1 {status} {HTTPStatus(status).phrase}\"\n    if payload is None:\n        return line, {\"Content-Length\": \"0\"}, b\"\"\n    body = json.dumps(payload, ensure_ascii=False).encode(\"utf-8\")\n    return line, {\"Content-Type\": \"application/json; charset=utf-8\", \"Content-Length\": str(len(body))}, body\n\nline, headers, body = build_response(201, {\"id\": 1, \"text\": \"Привет\"})\nprint(line)\nprint(headers[\"Content-Length\"], len('{\"id\": 1, \"text\": \"Привет\"}'))\nprint(body.decode(\"utf-8\"))\nprint(build_response(204, None))",
+     "lines": [
+      "Модуль json.",
+      "Готовые названия статусов.",
+      "Сборка ответа.",
+      "Строка статуса, например «HTTP/1.1 201 Created».",
+      "Нет данных…",
+      "…пустое тело и длина 0.",
+      "JSON → строка → байты UTF-8.",
+      "Заголовки: тип и длина в байтах.",
+      "Ответ на создание заметки.",
+      "Строка статуса.",
+      "Байтов больше, чем символов: кириллица занимает по 2 байта.",
+      "Обратно в строку — для проверки.",
+      "Ответ на удаление: тела нет."
+     ],
+     "output": "HTTP/1.1 201 Created\n33 27\n{\"id\": 1, \"text\": \"Привет\"}\n('HTTP/1.1 204 No Content', {'Content-Length': '0'}, b'')",
+     "why": "Content-Length считается по байтам тела, а не по символам строки.",
+     "stdin": ""
     }
    ],
    "note": {
@@ -2559,8 +2845,10 @@
      "prompt": "Напишите `validate_note(body)`: body — строка JSON. Вернуть текст заметки (str, без пробелов по краям). Ошибки → ValueError: некорректный JSON — `Некорректный JSON`, нет поля text или оно не строка/пустое — `Поле text обязательно`, длина больше 500 — `Слишком длинная заметка`.",
      "starter": "",
      "hints": [
+      "План (порядок проверок из теории): json.loads в try (except JSONDecodeError/TypeError → ValueError) → text из словаря → не строка или пустая → ValueError → длина > 500 → ValueError → вернуть text.strip().",
       "json.loads внутри try.",
-      "isinstance(text, str)."
+      "isinstance(text, str).",
+      "Каркас решения — замените `...` своим кодом:\n```\nimport json\n\ndef validate_note(body):\n    try:\n        data = ...\n    except (json.JSONDecodeError, TypeError):\n        raise ValueError(...)\n    text = ...\n    if ...:\n        raise ValueError(...)\n    if ...:\n        raise ValueError(...)\n    return ...\n```"
      ],
      "solution": "import json\n\ndef validate_note(body):\n    try:\n        data = json.loads(body)\n    except (json.JSONDecodeError, TypeError):\n        raise ValueError('Некорректный JSON')\n    text = data.get('text') if isinstance(data, dict) else None\n    if not isinstance(text, str) or not text.strip():\n        raise ValueError('Поле text обязательно')\n    if len(text) > 500:\n        raise ValueError('Слишком длинная заметка')\n    return text.strip()",
      "explanation": "",
@@ -2588,7 +2876,9 @@
      "prompt": "Класс `NoteStore`: `create(text)` → заметка `{\"id\": N, \"text\": text}` (id с 1, без повторов даже после удаления), `get(id)` → заметка или None, `all()` → список по возрастанию id, `delete(id)` → True/False.",
      "starter": "",
      "hints": [
-      "Счётчик next_id не уменьшается при удалении."
+      "План: `__init__`: словарь notes и next_id = 1 → create: заметка с next_id, сохранить, next_id += 1 → get через .get → all: значения по возрастанию ключей → delete: `pop(id, None) is not None`.",
+      "Счётчик next_id не уменьшается при удалении.",
+      "Каркас решения — замените `...` своим кодом:\n```\nclass NoteStore:\n    def __init__(self):\n        self.notes = ...\n        self.next_id = ...\n    def create(self, text):\n        note = ...\n        self.notes[self.next_id] = ...\n        self.next_id += ...\n        return ...\n    def get(self, id):\n        return ...\n    def all(self):\n        return ...\n    def delete(self, id):\n        return ...\n```"
      ],
      "solution": "class NoteStore:\n    def __init__(self):\n        self.notes = {}\n        self.next_id = 1\n    def create(self, text):\n        note = {'id': self.next_id, 'text': text}\n        self.notes[self.next_id] = note\n        self.next_id += 1\n        return note\n    def get(self, id):\n        return self.notes.get(id)\n    def all(self):\n        return [self.notes[k] for k in sorted(self.notes)]\n    def delete(self, id):\n        return self.notes.pop(id, None) is not None",
      "explanation": "",
@@ -2610,8 +2900,10 @@
      "prompt": "Напишите `route(store, method, path, body)` → (status, payload):\n- `GET /notes` → 200, список; `GET /notes/ID` → 200 или 404 `{\"error\": \"Нет заметки\"}`;\n- `POST /notes` → 201, созданная заметка; ошибка валидации → 400 `{\"error\": сообщение}`;\n- `DELETE /notes/ID` → 204, None или 404;\n- ID не число → 400 `{\"error\": \"Неверный id\"}`; другой путь → 404 `{\"error\": \"Не найдено\"}`; другой метод → 405 `{\"error\": \"Метод не поддерживается\"}`.\nВключите в решение NoteStore и validate_note (из шагов 1–2).",
      "starter": "",
      "hints": [
+      "План:\n- Включите validate_note и NoteStore из шагов 1–2.\n- parts = путь без \"/\" по краям, split(\"/\"); не \"notes\" или частей > 2 → 404 «Не найдено».\n- Без id: GET → 200 список; POST → в try 201 и create(validate_note(body)), except ValueError → 400; иначе 405.\n- С id: не isdigit → 400 «Неверный id»; GET → 200/404; DELETE → 204/404; иначе 405.",
       "Сначала разберите путь, потом метод.",
-      "parts[1].isdigit() — проверка id."
+      "parts[1].isdigit() — проверка id.",
+      "Каркас решения — замените `...` своим кодом:\n```\nimport json\n\ndef validate_note(body):\n    try:\n        data = ...\n    except (json.JSONDecodeError, TypeError):\n        raise ValueError(...)\n    text = ...\n    if ...:\n        raise ValueError(...)\n    if ...:\n        raise ValueError(...)\n    return ...\n\nclass NoteStore:\n    def __init__(self):\n        self.notes, self.next_id = ...\n    def create(self, text):\n        n = ...\n        self.notes[self.next_id] = ...\n        self.next_id += ...\n        return ...\n    def get(self, id):\n        return ...\n    def all(self):\n        return ...\n    def delete(self, id):\n        return ...\n\ndef route(store, method, path, body):\n    parts = ...\n    if ...:\n        return ...\n    if ...:\n        if ...:\n            return ...\n        if ...:\n            try:\n                return ...\n            except ValueError as e:\n                return ...\n        return ...\n    if ...:\n        return ...\n    nid = ...\n    if ...:\n        n = ...\n        return ...\n    if ...:\n        return ...\n    return ...\n```"
      ],
      "solution": "import json\n\ndef validate_note(body):\n    try:\n        data = json.loads(body)\n    except (json.JSONDecodeError, TypeError):\n        raise ValueError('Некорректный JSON')\n    text = data.get('text') if isinstance(data, dict) else None\n    if not isinstance(text, str) or not text.strip():\n        raise ValueError('Поле text обязательно')\n    if len(text) > 500:\n        raise ValueError('Слишком длинная заметка')\n    return text.strip()\n\nclass NoteStore:\n    def __init__(self):\n        self.notes, self.next_id = {}, 1\n    def create(self, text):\n        n = {'id': self.next_id, 'text': text}\n        self.notes[self.next_id] = n\n        self.next_id += 1\n        return n\n    def get(self, id):\n        return self.notes.get(id)\n    def all(self):\n        return [self.notes[k] for k in sorted(self.notes)]\n    def delete(self, id):\n        return self.notes.pop(id, None) is not None\n\ndef route(store, method, path, body):\n    parts = path.strip('/').split('/')\n    if parts[0] != 'notes' or len(parts) > 2:\n        return 404, {'error': 'Не найдено'}\n    if len(parts) == 1:\n        if method == 'GET':\n            return 200, store.all()\n        if method == 'POST':\n            try:\n                return 201, store.create(validate_note(body))\n            except ValueError as e:\n                return 400, {'error': str(e)}\n        return 405, {'error': 'Метод не поддерживается'}\n    if not parts[1].isdigit():\n        return 400, {'error': 'Неверный id'}\n    nid = int(parts[1])\n    if method == 'GET':\n        n = store.get(nid)\n        return (200, n) if n else (404, {'error': 'Нет заметки'})\n    if method == 'DELETE':\n        return (204, None) if store.delete(nid) else (404, {'error': 'Нет заметки'})\n    return 405, {'error': 'Метод не поддерживается'}",
      "explanation": "",
@@ -2633,8 +2925,10 @@
      "prompt": "Напишите `build_response(status, payload)` → кортеж (строка статуса, заголовки-словарь, тело-байты). Строка статуса — `HTTP/1.1 201 Created` (используйте `http.HTTPStatus(status).phrase`). Для payload None тело пустое и без Content-Type; иначе JSON (ensure_ascii=False, UTF-8), заголовки `Content-Type: application/json; charset=utf-8` и `Content-Length`.",
      "starter": "",
      "hints": [
+      "План: строка статуса через HTTPStatus(status).phrase → payload None → пустые байты и Content-Length \"0\" → иначе JSON → encode(\"utf-8\") → два заголовка (длина — str(len(body))).",
       "HTTPStatus(404).phrase == 'Not Found'.",
-      "Content-Length — длина в байтах, не в символах."
+      "Content-Length — длина в байтах, не в символах.",
+      "Каркас решения — замените `...` своим кодом:\n```\nimport json\nfrom http import HTTPStatus\n\ndef build_response(status, payload):\n    line = ...\n    if ...:\n        return ...\n    body = ...\n    return ...\n```"
      ],
      "solution": "import json\nfrom http import HTTPStatus\n\ndef build_response(status, payload):\n    line = f'HTTP/1.1 {status} {HTTPStatus(status).phrase}'\n    if payload is None:\n        return line, {'Content-Length': '0'}, b''\n    body = json.dumps(payload, ensure_ascii=False).encode('utf-8')\n    return line, {'Content-Type': 'application/json; charset=utf-8', 'Content-Length': str(len(body))}, body",
      "explanation": "",
@@ -2690,8 +2984,10 @@
      "prompt": "Напишите `parse_path(path)` → (ресурс, id): `/notes` → (`notes`, None), `/notes/12` → (`notes`, 12), строка запроса после `?` игнорируется. Если id не целое число — ValueError `Неверный id`.",
      "starter": "",
      "hints": [
+      "План: отбросьте всё после \"?\" → strip(\"/\") и split(\"/\") → ресурс — первая часть → вторая есть: isdigit нет → ValueError(\"Неверный id\"), иначе int → нет второй → None.",
       "Сначала отрежьте всё после ?: path.split('?')[0].",
-      "strip('/') и split('/') дадут части пути."
+      "strip('/') и split('/') дадут части пути.",
+      "Каркас решения — замените `...` своим кодом:\n```\ndef parse_path(path):\n    parts = ...\n    resource = ...\n    if ...:\n        return ...\n    if ...:\n        raise ValueError(...)\n    return ...\n```"
      ],
      "solution": "def parse_path(path):\n    parts = path.split(\"?\")[0].strip(\"/\").split(\"/\")\n    resource = parts[0]\n    if len(parts) == 1:\n        return resource, None\n    if not parts[1].isdigit():\n        raise ValueError(\"Неверный id\")\n    return resource, int(parts[1])",
      "explanation": "",
@@ -2742,8 +3038,10 @@
      "prompt": "Напишите `filter_notes(notes, query)`: notes — список `{\"id\", \"text\"}`, query — строка запроса вида `q=python&limit=2`. Параметр `q` оставляет заметки, где текст содержит q без учёта регистра; `limit` — максимум результатов. Оба параметра необязательны. Используйте urllib.parse.parse_qs.",
      "starter": "",
      "hints": [
+      "План: params = parse_qs(query) → \"q\" есть → оставить заметки, где `q.lower()` входит в text.lower() → \"limit\" есть → срез `[:int(...)]` → вернуть.",
       "parse_qs('q=a&limit=2') вернёт {'q': ['a'], 'limit': ['2']} — значения в списках.",
-      "Сначала фильтр по q, затем срез по limit."
+      "Сначала фильтр по q, затем срез по limit.",
+      "Каркас решения — замените `...` своим кодом:\n```\nfrom urllib.parse import parse_qs\n\ndef filter_notes(notes, query):\n    params = ...\n    result = ...\n    if ...:\n        q = ...\n        result = ...\n    if ...:\n        result = ...\n    return ...\n```"
      ],
      "solution": "from urllib.parse import parse_qs\n\ndef filter_notes(notes, query):\n    params = parse_qs(query)\n    result = notes\n    if \"q\" in params:\n        q = params[\"q\"][0].lower()\n        result = [n for n in result if q in n[\"text\"].lower()]\n    if \"limit\" in params:\n        result = result[: int(params[\"limit\"][0])]\n    return result",
      "explanation": "",
@@ -2839,10 +3137,10 @@
   {
    "id": "l6_09",
    "title": "Проект 9. Простой Backend",
-   "minutes": 40,
+   "minutes": 50,
    "summary": "Backend сервиса привычек: слои, SQLite, бизнес-логика, авторизация по токену.",
    "isProject": true,
-   "theory": "    ## Что строим\n    Backend трекера привычек: пользователи, привычки, отметки выполнения, статистика и серия дней — как огонёк 🔥 в этом приложении. Данные — в SQLite, доступ — по токену.\n\n    ## Слоистая архитектура (как в настоящих проектах)\n    1. **Repository (данные)** — SQL-запросы к SQLite. Только он знает про базу данных.\n    2. **Service (бизнес-логика)** — правила: нельзя отметить привычку дважды за день, расчёт серии, проверка владельца.\n    3. **API (интерфейс)** — маршруты/обработчики. Проверяет токен, вызывает сервис, формирует ответ.\n\n    Зависимости направлены внутрь: API → Service → Repository. Сервис можно тестировать с базой в памяти (`:memory:`).\n\n    ## Авторизация по токену\n    При регистрации пользователь получает случайный токен (`secrets.token_hex(16)`). Каждый запрос передаёт его в заголовке `Authorization: Bearer <токен>`. Сервер находит пользователя по токену. В БД хранят **хеш** токена, а не сам токен.\n\n    ## Расчёт серии\n    Серия — количество подряд идущих дней с отметкой, заканчивающихся сегодня или вчера. Если вчера пропущен и сегодня не отмечено — серия 0.\n\n    ## Даты\n    Храните даты в формате ISO `ГГГГ-ММ-ДД` — их удобно сравнивать и сортировать как строки.\n\n## Как работать над проектом\n1. Прочитайте план проекта и примеры.\n2. Решайте задания по порядку: каждое — часть будущей программы.\n3. После всех шагов соберите программу целиком в редакторе и сохраните её в «Мои программы».\n4. Перепишите конспект — в нём архитектура проекта.",
+   "theory": "    ## Что строим\n    Backend трекера привычек: пользователи, привычки, отметки выполнения, статистика и серия дней — как огонёк 🔥 в этом приложении. Данные — в SQLite, доступ — по токену.\n\n    ## Слоистая архитектура (как в настоящих проектах)\n    1. **Repository (данные)** — SQL-запросы к SQLite. Только он знает про базу данных.\n    2. **Service (бизнес-логика)** — правила: нельзя отметить привычку дважды за день, расчёт серии, проверка владельца.\n    3. **API (интерфейс)** — маршруты/обработчики. Проверяет токен, вызывает сервис, формирует ответ.\n\n    Зависимости направлены внутрь: API → Service → Repository. Сервис можно тестировать с базой в памяти (`:memory:`).\n\n    ## Авторизация по токену\n    При регистрации пользователь получает случайный токен (`secrets.token_hex(16)`). Каждый запрос передаёт его в заголовке `Authorization: Bearer <токен>`. Сервер находит пользователя по токену. В БД хранят **хеш** токена, а не сам токен.\n\n    ## Расчёт серии\n    Серия — количество подряд идущих дней с отметкой, заканчивающихся сегодня или вчера. Если вчера пропущен и сегодня не отмечено — серия 0.\n\n    ## Даты\n    Храните даты в формате ISO `ГГГГ-ММ-ДД` — их удобно сравнивать и сортировать как строки.\n\n## Как работать над проектом\n1. Прочитайте план проекта и примеры.\n2. Решайте задания по порядку: каждое — часть будущей программы.\n3. После всех шагов соберите программу целиком в редакторе и сохраните её в «Мои программы».\n4. Перепишите конспект — в нём архитектура проекта.\n\n## Даты: date и timedelta\n```\nfrom datetime import date, timedelta\nd = date.fromisoformat(\"2026-03-01\")\nd - timedelta(days=1)          # date(2026, 2, 28) — Python сам знает длину месяцев\n(date(2026, 3, 1) - d).days    # 0\n```\nСравнивать даты строками можно, а вот вычитать и сдвигать — только объектами date.\n\n## Текущая серия — по шагам\nОтмечены дни 08, 09, 10 марта, сегодня 10-е:\n```\nmarked = {08, 09, 10}            множество — быстрые проверки и без повторов\nd = 10 (сегодня отмечен)         иначе начинаем со вчера: серия ещё не прервана\n10 в marked → count 1, d = 09\n09 в marked → count 2, d = 08\n08 в marked → count 3, d = 07\n07 нет → стоп. Серия: 3\n```\n\n## Лучшая серия — один проход по отсортированным датам\n```\nдни: 01, 02, 05, 06, 07\nd     разница с прошлым   cur   best\n01    —                   1     1\n02    1 день              2     2\n05    3 дня → обрыв       1     2\n06    1                   2     2\n07    1                   3     3\n```\nСначала `sorted(set(...))` — убрать повторы и упорядочить.\n\n## Последние 7 дней\n```\nweek = [today - timedelta(days=i) for i in range(6, -1, -1)]\n```\n`range(6, -1, -1)` даёт 6, 5, …, 0 — от самого раннего дня к сегодняшнему.\n\n## Почему в базе хранят хеш токена\n```\nimport secrets, hashlib\ntoken = secrets.token_hex(16)                        # отдаём пользователю один раз\nh = hashlib.sha256(token.encode()).hexdigest()       # храним в базе\n```\nПри входе пользователь присылает токен, сервер считает его хеш и ищет такой хеш в базе. Если база утечёт, по хешам токены восстановить нельзя.\n\n## Авторизация и права — порядок проверок\n```\n1. Кто это?        хеш токена → user_id, иначе PermissionError(\"Неверный токен\")\n2. Чья привычка?   habit_owner(habit_id) == user_id, иначе PermissionError(\"Нет доступа\")\n3. Данные верны?   название не пустое, иначе ValueError\n4. Действие        запись в базу\n```\n«Привычки нет» и «привычка чужая» отвечаем одинаково — так злоумышленник не узнает, какие id существуют.\n\n## Повторная отметка — ловим IntegrityError\nПервичный ключ `(habit_id, day)` не даст вставить одну и ту же пару дважды:\n```\ntry:\n    conn.execute(\"INSERT INTO checks VALUES (?, ?)\", (hid, day))\n    return True\nexcept sqlite3.IntegrityError:\n    return False\n```\n\n## Заголовок Authorization\n`\"Bearer abc123\".partition(\" \")` → `('Bearer', ' ', 'abc123')`. Имена заголовков не зависят от регистра, поэтому сравнивают `k.lower() == \"authorization\"`.",
    "examples": [
     {
      "title": "Схема базы данных",
@@ -2881,6 +3179,31 @@
      "output": "2\n0",
      "why": "Если сегодня ещё не занимались, серия не сгорает, пока не прошёл весь день — поэтому начинаем со вчерашнего дня.",
      "stdin": ""
+    },
+    {
+     "title": "Текущая и лучшая серия дней",
+     "code": "from datetime import date, timedelta\ndays = [\"2026-03-10\", \"2026-03-08\", \"2026-03-09\", \"2026-03-09\", \"2026-03-01\", \"2026-03-02\"]\nmarked = {date.fromisoformat(d) for d in days}\ntoday = date(2026, 3, 10)\nd, count = today, 0\nwhile d in marked:\n    count += 1\n    d -= timedelta(days=1)\nprint(\"текущая серия:\", count)\nbest = cur = 0\nprev = None\nfor d in sorted(marked):\n    cur = cur + 1 if prev is not None and (d - prev).days == 1 else 1\n    best = max(best, cur)\n    prev = d\nprint(\"лучшая серия:\", best, \"| дней отмечено:\", len(marked))",
+     "lines": [
+      "Даты и сдвиги.",
+      "Отметки в разном порядке, есть повтор.",
+      "Множество дат: повтор исчезнет.",
+      "Сегодня.",
+      "Начинаем с сегодня.",
+      "Пока день отмечен…",
+      "…считаем…",
+      "…и шагаем на день назад.",
+      "10, 9, 8 — три дня.",
+      "Лучшая серия: текущая и рекорд.",
+      "Предыдущая дата.",
+      "Даты по порядку.",
+      "Соседний день — продолжаем серию, иначе начинаем заново с 1.",
+      "Запоминаем рекорд.",
+      "Сдвигаем «предыдущую».",
+      "Повтор 09 не посчитан дважды."
+     ],
+     "output": "текущая серия: 3\nлучшая серия: 3 | дней отмечено: 5",
+     "why": "Множество убирает повторы, а timedelta правильно переходит через границы месяцев.",
+     "stdin": ""
     }
    ],
    "note": {
@@ -2912,8 +3235,10 @@
      "prompt": "Напишите `streak(days, today)`: days — список строк ISO-дат (могут повторяться, в любом порядке), today — строка. Верните текущую серию, как в примере.",
      "starter": "",
      "hints": [
+      "План (трассировка из теории): множество дат → старт = сегодня, если отмечен, иначе вчера → пока день в множестве: count += 1, день − 1 → вернуть count.",
       "date.fromisoformat",
-      "Множество убирает повторы."
+      "Множество убирает повторы.",
+      "Каркас решения — замените `...` своим кодом:\n```\nfrom datetime import date, timedelta\n\ndef streak(days, today):\n    marked = ...\n    t = ...\n    d = ...\n    count = ...\n    while ...:\n        count += ...\n        d -= ...\n    return ...\n```"
      ],
      "solution": "from datetime import date, timedelta\n\ndef streak(days, today):\n    marked = {date.fromisoformat(d) for d in days}\n    t = date.fromisoformat(today)\n    d = t if t in marked else t - timedelta(days=1)\n    count = 0\n    while d in marked:\n        count += 1\n        d -= timedelta(days=1)\n    return count",
      "explanation": "",
@@ -2959,6 +3284,7 @@
      "prompt": "Класс `Repo(conn)` создаёт таблицы (как в примере) и содержит методы:\n`add_user(name, token_hash)` → id; `user_by_token_hash(h)` → id или None; `add_habit(user_id, title)` → id; `habit_owner(habit_id)` → user_id или None; `add_check(habit_id, day)` → True, если добавлено, False, если уже было (ловите sqlite3.IntegrityError); `check_days(habit_id)` → список дней по возрастанию.",
      "starter": "",
      "hints": [
+      "План: `__init__` создаёт таблицы через executescript → каждый метод — один запрос с параметрами `?` → id через lastrowid → «одно значение или None» через fetchone → add_check ловит sqlite3.IntegrityError.",
       "executescript выполняет несколько команд.",
       "Повторная вставка первичного ключа вызывает sqlite3.IntegrityError."
      ],
@@ -2982,6 +3308,7 @@
      "prompt": "Класс `HabitService(repo)` (repo — объект с методами из шага 2; включите Repo в решение):\n- `register(name)` → токен (`secrets.token_hex(16)`), в репозитории — sha256-хеш;\n- `auth(token)` → user_id или PermissionError `Неверный токен`;\n- `create_habit(token, title)` → id (пустое название — ValueError);\n- `check(token, habit_id, day)` → `{\"added\": bool, \"streak\": N}`; чужая или несуществующая привычка — PermissionError `Нет доступа`.\nИспользуйте streak из шага 1.",
      "starter": "",
      "hints": [
+      "План:\n- Включите Repo и функцию streak.\n- Помощник: хеш = sha256(token.encode()).hexdigest().\n- register: token_hex(16), сохранить хеш, вернуть токен.\n- auth: найти user_id по хешу, иначе PermissionError.\n- create_habit: auth → пустое название → ValueError → add_habit.\n- check: auth → владелец не совпал → PermissionError(\"Нет доступа\") → add_check → {\"added\": …, \"streak\": streak(дни, day)}.",
       "Хеш: hashlib.sha256(token.encode()).hexdigest().",
       "Проверка владельца: repo.habit_owner(habit_id) == uid."
      ],
@@ -3011,8 +3338,10 @@
      "prompt": "Напишите `bearer_token(headers)`: headers — словарь (ключи в любом регистре). Вернуть токен из `Authorization: Bearer <токен>` или None, если заголовка нет или схема не Bearer.",
      "starter": "",
      "hints": [
+      "План: перебор headers.items() → ключ в нижнем регистре \"authorization\" → partition(\" \") → схема \"bearer\" (без учёта регистра) и непустой токен → вернуть токен; иначе None.",
       "Сравнивайте имя заголовка через lower().",
-      "partition(' ') отделит схему от токена."
+      "partition(' ') отделит схему от токена.",
+      "Каркас решения — замените `...` своим кодом:\n```\ndef bearer_token(headers):\n    for k, v in ...:\n        if ...:\n            scheme, _, token = ...\n            if ...:\n                return ...\n    return ...\n```"
      ],
      "solution": "def bearer_token(headers):\n    for k, v in headers.items():\n        if k.lower() == 'authorization':\n            scheme, _, token = v.strip().partition(' ')\n            if scheme.lower() == 'bearer' and token.strip():\n                return token.strip()\n    return None",
      "explanation": "",
@@ -3034,7 +3363,9 @@
      "prompt": "Напишите `week_stats(days, today)` → словарь: `done` — сколько из последних 7 дней (включая today) отмечены, `percent` — целый процент от 7, `calendar` — строка из 7 символов от самого раннего дня к сегодняшнему: `■` — отмечен, `□` — нет.",
      "starter": "",
      "hints": [
-      "Дни недели: today - timedelta(days=i) для i от 6 до 0."
+      "План: множество дат → список 7 дней от раннего к сегодня (`range(6, -1, -1)`) → строка из ■/□ → done = количество ■ → percent = done * 100 // 7.",
+      "Дни недели: today - timedelta(days=i) для i от 6 до 0.",
+      "Каркас решения — замените `...` своим кодом:\n```\nfrom datetime import date, timedelta\n\ndef week_stats(days, today):\n    marked = ...\n    t = ...\n    week = ...\n    cal = ...\n    done = ...\n    return ...\n```"
      ],
      "solution": "from datetime import date, timedelta\n\ndef week_stats(days, today):\n    marked = {date.fromisoformat(d) for d in days}\n    t = date.fromisoformat(today)\n    week = [t - timedelta(days=i) for i in range(6, -1, -1)]\n    cal = ''.join('■' if d in marked else '□' for d in week)\n    done = cal.count('■')\n    return {'done': done, 'percent': done * 100 // 7, 'calendar': cal}",
      "explanation": "",
@@ -3085,8 +3416,10 @@
      "prompt": "Напишите `clean_title(title)`: убрать пробелы по краям и схлопнуть повторяющиеся пробелы внутри. Пустое название — ValueError `Название не может быть пустым`, длиннее 40 символов — ValueError `Слишком длинное название`.",
      "starter": "",
      "hints": [
+      "План: `\" \".join(title.split())` убирает края и схлопывает пробелы → пусто → ValueError → длиннее 40 → ValueError → вернуть.",
       "' '.join(title.split()) убирает лишние пробелы везде.",
-      "Проверяйте длину уже очищенной строки."
+      "Проверяйте длину уже очищенной строки.",
+      "Каркас решения — замените `...` своим кодом:\n```\ndef clean_title(title):\n    t = ...\n    if ...:\n        raise ValueError(...)\n    if ...:\n        raise ValueError(...)\n    return ...\n```"
      ],
      "solution": "def clean_title(title):\n    t = \" \".join(title.split())\n    if not t:\n        raise ValueError(\"Название не может быть пустым\")\n    if len(t) > 40:\n        raise ValueError(\"Слишком длинное название\")\n    return t",
      "explanation": "",
@@ -3114,8 +3447,10 @@
      "prompt": "Напишите `best_streak(days)`: days — список строк ISO-дат (могут повторяться, в любом порядке). Верните длину самой длинной серии подряд идущих дней.",
      "starter": "",
      "hints": [
+      "План (таблица из теории): sorted(set дат) → для каждой: разница с предыдущей ровно 1 день → cur + 1, иначе 1 → best = max → вернуть best (для пустого — 0).",
       "Уберите повторы множеством и отсортируйте даты.",
-      "Разница соседних дат (d - prev).days == 1 продолжает серию."
+      "Разница соседних дат (d - prev).days == 1 продолжает серию.",
+      "Каркас решения — замените `...` своим кодом:\n```\nfrom datetime import date\n\ndef best_streak(days):\n    ds = ...\n    best = ...\n    prev = ...\n    for d in ...:\n        cur = ...\n        best = ...\n        prev = ...\n    return ...\n```"
      ],
      "solution": "from datetime import date\n\ndef best_streak(days):\n    ds = sorted({date.fromisoformat(d) for d in days})\n    best = cur = 0\n    prev = None\n    for d in ds:\n        cur = cur + 1 if prev is not None and (d - prev).days == 1 else 1\n        best = max(best, cur)\n        prev = d\n    return best",
      "explanation": "",
@@ -3211,10 +3546,10 @@
   {
    "id": "l6_10",
    "title": "Проект 10. Финальный самостоятельный проект",
-   "minutes": 60,
+   "minutes": 70,
    "summary": "Ваш собственный проект: планирование, реализация, тесты и публикация на GitHub.",
    "isProject": true,
-   "theory": "## Ваш проект\nПоздравляем — вы прошли весь путь от `print(\"Привет\")` до backend-сервиса! Финальный проект вы делаете **самостоятельно**: выбираете идею, планируете, пишете код, тестируете и публикуете.\n\n## Выберите идею (или придумайте свою)\n- **Автоматизация**: переименование фотографий по дате, отчёт по расходам из CSV, напоминалка.\n- **Backend**: API для списка книг, сервис коротких ссылок, учёт тренировок.\n- **Данные**: анализ своих покупок, статистика чтения, парсер расписания.\n- **Бот**: Telegram-бот с викториной по вашей теме, бот-дневник.\n- **Игра**: «Виселица», «Крестики-нолики» с компьютером, текстовый квест.\n\n## План (выполните по шагам)\n1. **Описание** в 3–5 предложениях: что делает программа и для кого.\n2. **Функции** — список возможностей (минимум 5).\n3. **Данные**: что хранится и где (JSON, SQLite).\n4. **Структура**: модули, классы и функции.\n5. **Реализация** небольшими шагами, с запуском после каждого.\n6. **Тесты**: минимум 5 тестов на ключевые функции.\n7. **README**: что это, как установить и запустить, примеры.\n8. **Публикация** на GitHub — первое портфолио!\n\n## Критерии хорошего проекта\n- Программа решает реальную задачу.\n- Ошибки ввода обрабатываются, программа не «падает».\n- Код разбит на функции/классы с понятными именами.\n- Есть тесты.\n- Нет секретов в коде.\n\n## Задания этого урока\nЗадания ниже — «разминка» перед самостоятельной работой: мини-проект «Трекер чтения книг», собирающий все навыки курса. После них переходите к собственной идее и отметьте урок завершённым.",
+   "theory": "## Ваш проект\nПоздравляем — вы прошли весь путь от `print(\"Привет\")` до backend-сервиса! Финальный проект вы делаете **самостоятельно**: выбираете идею, планируете, пишете код, тестируете и публикуете.\n\n## Выберите идею (или придумайте свою)\n- **Автоматизация**: переименование фотографий по дате, отчёт по расходам из CSV, напоминалка.\n- **Backend**: API для списка книг, сервис коротких ссылок, учёт тренировок.\n- **Данные**: анализ своих покупок, статистика чтения, парсер расписания.\n- **Бот**: Telegram-бот с викториной по вашей теме, бот-дневник.\n- **Игра**: «Виселица», «Крестики-нолики» с компьютером, текстовый квест.\n\n## План (выполните по шагам)\n1. **Описание** в 3–5 предложениях: что делает программа и для кого.\n2. **Функции** — список возможностей (минимум 5).\n3. **Данные**: что хранится и где (JSON, SQLite).\n4. **Структура**: модули, классы и функции.\n5. **Реализация** небольшими шагами, с запуском после каждого.\n6. **Тесты**: минимум 5 тестов на ключевые функции.\n7. **README**: что это, как установить и запустить, примеры.\n8. **Публикация** на GitHub — первое портфолио!\n\n## Критерии хорошего проекта\n- Программа решает реальную задачу.\n- Ошибки ввода обрабатываются, программа не «падает».\n- Код разбит на функции/классы с понятными именами.\n- Есть тесты.\n- Нет секретов в коде.\n\n## Задания этого урока\nЗадания ниже — «разминка» перед самостоятельной работой: мини-проект «Трекер чтения книг», собирающий все навыки курса. После них переходите к собственной идее и отметьте урок завершённым.\n\n## Как превратить идею в код — метод «сверху вниз»\n1. **Опишите программу одной фразой.** «Трекер чтения: добавляю книги, отмечаю прочитанные страницы, вижу прогресс.»\n2. **Выпишите данные.** Книга: название, автор, страниц, прочитано.\n3. **Выпишите действия.** Добавить, прочитать N страниц, показать список, сохранить, загрузить.\n4. **Каждое действие — функция или метод** с понятным входом и выходом.\n5. **Пишите снизу вверх:** сначала модель (класс Book), потом операции над списком (Library), потом сохранение, потом интерфейс (цикл команд).\n6. После каждой функции — 2–3 проверки через print или assert.\n\n## Округление вверх без ошибок\n«Сколько дней нужно, чтобы прочитать 250 страниц по 30 в день?» — 8.33 → нужно **9** дней.\n```\nimport math\nmath.ceil(250 / 30)      # 9\n-(-250 // 30)            # 9 — тот же результат без math\n```\nЦелый процент вниз: `read * 100 // pages`.\n\n## min для «не больше чем»\n```\nread_pages = min(pages, read_pages + n)\n```\nКороче и надёжнее, чем `if read_pages > pages: read_pages = pages`.\n\n## Диспетчер команд: словарь функций\nДлинная цепочка `if cmd == … elif …` заменяется словарём:\n```\ndef cmd_add(arg): ...\ndef cmd_list(arg): ...\nCOMMANDS = {\"добавить\": cmd_add, \"список\": cmd_list}\n\ncmd, _, arg = line.partition(\" \")\nhandler = COMMANDS.get(cmd)\nif handler:\n    handler(arg)\nelse:\n    print(\"Неизвестная команда\")\n```\n\n## Аргументы через разделитель\n```\n\"Дюна;412\".split(\";\")          # ['Дюна', '412']\nname, pages = arg.split(\";\")\npages = int(pages)\n```\nНазвание может содержать пробелы, поэтому разделитель — `;`, а команда отделяется от аргумента через partition.\n\n## Сохранение объектов в JSON\nОбъект → словарь (`b.__dict__` или свой to_dict) → список словарей → `json.dump`. Обратно: `Book(**d)` распаковывает словарь в именованные аргументы конструктора:\n```\nd = {\"title\": \"Дюна\", \"author\": \"Герберт\", \"pages\": 412, \"read_pages\": 0}\nBook(**d)    # то же, что Book(title=\"Дюна\", author=\"Герберт\", pages=412, read_pages=0)\n```\n\n## slug для адресов и имён файлов\n```\nimport re\ns = re.sub(r\"[^a-z0-9а-яё]+\", \"-\", \"Мой Проект!\".lower())   # 'мой-проект-'\ns.strip(\"-\")                                                 # 'мой-проект'\n```\n`[^…]+` — «один или больше символов, которых нет в списке», они заменяются **одним** дефисом.\n\n## Тесты для граничных случаев\nПустая строка, только символы, лишние пробелы, максимальные значения, ноль. Пишите отдельный тест на каждый случай — так по имени упавшего теста сразу ясно, что сломалось.",
    "examples": [
     {
      "title": "Шаблон структуры проекта",
@@ -3251,6 +3586,37 @@
      "output": "# Трекер чтения 5",
      "why": "README — лицо проекта на GitHub: что это, зачем и как запустить.",
      "stdin": ""
+    },
+    {
+     "title": "Трекер чтения: модель, диспетчер, команды",
+     "code": "import math\nbooks = {}\n\ndef cmd_add(arg):\n    name, pages = arg.split(\";\")\n    books[name] = {\"pages\": int(pages), \"read\": 0}\n    print(\"Добавлена:\", name)\n\ndef cmd_read(arg):\n    name, n = arg.split(\";\")\n    if name not in books:\n        print(\"Нет книги:\", name)\n        return\n    b = books[name]\n    b[\"read\"] = min(b[\"pages\"], b[\"read\"] + int(n))\n    print(f\"{name} — {b['read'] * 100 // b['pages']}%, осталось дней по 30 стр.: {math.ceil((b['pages'] - b['read']) / 30)}\")\n\nCOMMANDS = {\"добавить\": cmd_add, \"прочитать\": cmd_read}\nfor line in [\"добавить Дюна;412\", \"прочитать Дюна;100\", \"прочитать Дюна;500\", \"прочитать Хоббит;5\", \"удалить Дюна\"]:\n    cmd, _, arg = line.partition(\" \")\n    handler = COMMANDS.get(cmd)\n    if handler:\n        handler(arg)\n    else:\n        print(\"Неизвестная команда\")",
+     "lines": [
+      "Для округления вверх.",
+      "Книги: название → данные.",
+      "Команда «добавить».",
+      "Аргумент «Название;Страниц» делим по ;.",
+      "Сохраняем книгу.",
+      "Сообщаем.",
+      "Команда «прочитать».",
+      "Название и число страниц.",
+      "Нет такой книги…",
+      "…сообщаем…",
+      "…и выходим из функции.",
+      "Данные книги.",
+      "Прибавляем, но не больше, чем страниц в книге.",
+      "Процент вниз и дни вверх.",
+      "Диспетчер: слово команды → функция.",
+      "Набор команд вместо ввода.",
+      "Команда и аргумент по первому пробелу.",
+      "Ищем обработчик в словаре.",
+      "Нашли…",
+      "…вызываем.",
+      "Не нашли…",
+      "…сообщаем."
+     ],
+     "output": "Добавлена: Дюна\nДюна — 24%, осталось дней по 30 стр.: 11\nДюна — 100%, осталось дней по 30 стр.: 0\nНет книги: Хоббит\nНеизвестная команда",
+     "why": "Каждая команда — маленькая функция, а словарь решает, какую вызвать.",
+     "stdin": ""
     }
    ],
    "note": {
@@ -3281,7 +3647,9 @@
      "prompt": "Создайте класс `Book(title, author, pages, read_pages=0)` с методами `progress()` → целый процент прочитанного и `read(n)` (увеличивает read_pages, но не больше pages; n < 0 — ValueError).",
      "starter": "",
      "hints": [
-      "min(self.pages, ...) не даст выйти за пределы."
+      "План: `__init__` сохраняет 4 поля → progress: `read_pages * 100 // pages` → read(n): n < 0 → ValueError → `self.read_pages = min(pages, read_pages + n)`.",
+      "min(self.pages, ...) не даст выйти за пределы.",
+      "Каркас решения — замените `...` своим кодом:\n```\nclass Book:\n    def __init__(self, title, author, pages, read_pages=0):\n        self.title, self.author, self.pages, self.read_pages = ...\n    def progress(self):\n        return ...\n    def read(self, n):\n        if ...:\n            raise ValueError(...)\n        self.read_pages = ...\n```"
      ],
      "solution": "class Book:\n    def __init__(self, title, author, pages, read_pages=0):\n        self.title, self.author, self.pages, self.read_pages = title, author, pages, read_pages\n    def progress(self):\n        return self.read_pages * 100 // self.pages if self.pages else 0\n    def read(self, n):\n        if n < 0:\n            raise ValueError('Отрицательное число страниц')\n        self.read_pages = min(self.pages, self.read_pages + n)",
      "explanation": "",
@@ -3303,7 +3671,9 @@
      "prompt": "Класс `Library`: `add(book)`, `find(query)` → книги, где query (без учёта регистра) входит в название или автора, `reading()` → книги с прогрессом от 1 до 99%, `finished()` → 100%. Книги возвращайте в порядке добавления. Включите класс Book.",
      "starter": "",
      "hints": [
-      "Поиск без учёта регистра: lower() у обеих строк."
+      "План: класс Book (шаг 1) → Library: список книг → add: append → find: q = query.lower(), книги, где q в title.lower() или author.lower() → reading: прогресс от 1 до 99 → finished: прогресс 100.",
+      "Поиск без учёта регистра: lower() у обеих строк.",
+      "Каркас решения — замените `...` своим кодом:\n```\nclass Book:\n    def __init__(self, title, author, pages, read_pages=0):\n        self.title, self.author, self.pages, self.read_pages = ...\n    def progress(self):\n        return ...\n\nclass Library:\n    def __init__(self):\n        self.books = ...\n    def add(self, book):\n        self.books.append(...)\n    def find(self, query):\n        q = ...\n        return ...\n    def reading(self):\n        return ...\n    def finished(self):\n        return ...\n```"
      ],
      "solution": "class Book:\n    def __init__(self, title, author, pages, read_pages=0):\n        self.title, self.author, self.pages, self.read_pages = title, author, pages, read_pages\n    def progress(self):\n        return self.read_pages * 100 // self.pages if self.pages else 0\n\nclass Library:\n    def __init__(self):\n        self.books = []\n    def add(self, book):\n        self.books.append(book)\n    def find(self, query):\n        q = query.lower()\n        return [b for b in self.books if q in b.title.lower() or q in b.author.lower()]\n    def reading(self):\n        return [b for b in self.books if 0 < b.progress() < 100]\n    def finished(self):\n        return [b for b in self.books if b.progress() == 100]",
      "explanation": "",
@@ -3325,8 +3695,10 @@
      "prompt": "Напишите `save_library(books, path)` и `load_library(path)`: книги (объекты Book) ↔ JSON-список словарей. Повреждённый или отсутствующий файл → пустой список. Включите класс Book.",
      "starter": "",
      "hints": [
+      "План: save — список `b.__dict__` (или словарей из полей) → json.dump с ensure_ascii=False → load — try: json.load → `[Book(**d) for d in data]`; except (FileNotFoundError, json.JSONDecodeError) → [].",
       "vars(obj) — словарь атрибутов объекта.",
-      "Book(**d) — распаковка словаря в аргументы."
+      "Book(**d) — распаковка словаря в аргументы.",
+      "Каркас решения — замените `...` своим кодом:\n```\nimport json\n\nclass Book:\n    def __init__(self, title, author, pages, read_pages=0):\n        self.title, self.author, self.pages, self.read_pages = ...\n\ndef save_library(books, path):\n    with ... as f:\n        json.dump(...)\n\ndef load_library(path):\n    try:\n        with ... as f:\n            return ...\n    except (OSError, ValueError, TypeError):\n        return ...\n```"
      ],
      "solution": "import json\n\nclass Book:\n    def __init__(self, title, author, pages, read_pages=0):\n        self.title, self.author, self.pages, self.read_pages = title, author, pages, read_pages\n\ndef save_library(books, path):\n    with open(path, 'w', encoding='utf-8') as f:\n        json.dump([vars(b) for b in books], f, ensure_ascii=False)\n\ndef load_library(path):\n    try:\n        with open(path, encoding='utf-8') as f:\n            return [Book(**d) for d in json.load(f)]\n    except (OSError, ValueError, TypeError):\n        return []",
      "explanation": "",
@@ -3354,7 +3726,9 @@
      "prompt": "Напишите `reading_plan(pages_left, days_left, pages_per_day_now)` → словарь:\n`need_per_day` — сколько страниц в день нужно (округление вверх), `on_track` — успевает ли при текущем темпе (True/False), `finish_in_days` — за сколько дней дочитает при текущем темпе (округление вверх; при темпе 0 — None).\nЕсли days_left <= 0 — ValueError.",
      "starter": "",
      "hints": [
-      "math.ceil — округление вверх."
+      "План: days_left ≤ 0 → ValueError → need = ceil(pages_left / days_left) → finish = ceil(pages_left / темп), если темп > 0, иначе None → on_track = темп ≥ need → словарь.",
+      "math.ceil — округление вверх.",
+      "Каркас решения — замените `...` своим кодом:\n```\nimport math\n\ndef reading_plan(pages_left, days_left, pages_per_day_now):\n    if ...:\n        raise ValueError(...)\n    need = ...\n    finish = ...\n    return ...\n```"
      ],
      "solution": "import math\n\ndef reading_plan(pages_left, days_left, pages_per_day_now):\n    if days_left <= 0:\n        raise ValueError('Срок уже прошёл')\n    need = math.ceil(pages_left / days_left)\n    finish = math.ceil(pages_left / pages_per_day_now) if pages_per_day_now > 0 else None\n    return {'need_per_day': need, 'on_track': pages_per_day_now >= need, 'finish_in_days': finish}",
      "explanation": "",
@@ -3394,8 +3768,10 @@
      "prompt": "Напишите функцию `slugify(title)` (строка → нижний регистр, всё кроме латинских букв, цифр и кириллицы заменяется на `-`, повторные `-` схлопываются, по краям `-` убираются) и класс `TestSlugify(unittest.TestCase)` минимум с 5 тестами, включая граничные случаи (пустая строка, только символы).",
      "starter": "",
      "hints": [
+      "План: slugify — re.sub из теории и strip(\"-\") → TestSlugify(unittest.TestCase) с 5+ методами test_…: обычная фраза, кириллица, повторные символы, края, пустая строка, только символы.",
       "re.sub(r'[^a-z0-9а-яё]+', '-', ...)",
-      "strip('-') убирает дефисы по краям."
+      "strip('-') убирает дефисы по краям.",
+      "Каркас решения — замените `...` своим кодом:\n```\nimport re\nimport unittest\n\ndef slugify(title):\n    s = ...\n    return ...\n\nclass TestSlugify(unittest.TestCase):\n    def test_simple(self):\n        self.assertEqual(...)\n    def test_russian(self):\n        self.assertEqual(...)\n    def test_symbols(self):\n        self.assertEqual(...)\n    def test_edges(self):\n        self.assertEqual(...)\n    def test_empty(self):\n        self.assertEqual(...)\n    def test_only_symbols(self):\n        self.assertEqual(...)\n```"
      ],
      "solution": "import re\nimport unittest\n\ndef slugify(title):\n    s = re.sub(r'[^a-z0-9а-яё]+', '-', title.lower())\n    return s.strip('-')\n\nclass TestSlugify(unittest.TestCase):\n    def test_simple(self):\n        self.assertEqual(slugify('Hello World'), 'hello-world')\n    def test_russian(self):\n        self.assertEqual(slugify('Мой Проект'), 'мой-проект')\n    def test_symbols(self):\n        self.assertEqual(slugify('a!!!b'), 'a-b')\n    def test_edges(self):\n        self.assertEqual(slugify('  --x--  '), 'x')\n    def test_empty(self):\n        self.assertEqual(slugify(''), '')\n    def test_only_symbols(self):\n        self.assertEqual(slugify('!!!'), '')",
      "explanation": "",
@@ -3417,8 +3793,10 @@
      "prompt": "Книги — словари `{\"title\", \"pages\", \"read\"}`. Напишите `stats(books)` → словарь: `read` — всего прочитано страниц, `finished` — сколько книг дочитано, `avg` — средний процент прочитанного (целое число, округление вниз; для пустого списка 0).",
      "starter": "",
      "hints": [
+      "План: read = сумма прочитанного → finished = сколько книг с read ≥ pages → avg = сумма процентов (read * 100 // pages) // количество книг, для пустого списка 0.",
       "Процент одной книги: read * 100 // pages.",
-      "Средний процент — сумма процентов, делённая на число книг."
+      "Средний процент — сумма процентов, делённая на число книг.",
+      "Каркас решения — замените `...` своим кодом:\n```\ndef stats(books):\n    if ...:\n        return ...\n    read = ...\n    finished = ...\n    avg = ...\n    return ...\n```"
      ],
      "solution": "def stats(books):\n    if not books:\n        return {\"read\": 0, \"finished\": 0, \"avg\": 0}\n    read = sum(b[\"read\"] for b in books)\n    finished = sum(1 for b in books if b[\"read\"] >= b[\"pages\"])\n    avg = sum(b[\"read\"] * 100 // b[\"pages\"] for b in books) // len(books)\n    return {\"read\": read, \"finished\": finished, \"avg\": avg}",
      "explanation": "",
@@ -3463,9 +3841,11 @@
      "prompt": "Напишите программу-трекер чтения. Она читает команды до строки `выход`:\n- `добавить Название;Страниц` → `Добавлена: Название`\n- `прочитать Название;N` → добавить N прочитанных страниц (не больше, чем есть в книге) и вывести `Название — P%`; если книги нет — `Нет книги: Название`\n- `список` → по строке `Название — P%` для каждой книги в порядке добавления (или `Список пуст`)\n- иначе → `Неизвестная команда`\nПосле `выход` выведите `Пока!`. P — целый процент, округление вниз.",
      "starter": "",
      "hints": [
+      "План (как пример выше, только с вводом):\n- Словарь books: название → {\"pages\", \"read\"}.\n- Цикл: строка → «выход» → «Пока!» и break → `cmd, _, arg = line.partition(\" \")`.\n- добавить: split(\";\") → сохранить → «Добавлена: …».\n- прочитать: нет книги → «Нет книги: …»; иначе min(...) и «Название — P%».\n- список: пусто → «Список пуст»; иначе строки в порядке добавления. Остальное → «Неизвестная команда».",
       "Команду от аргументов отделяет line.partition(' ').",
       "Аргументы разделены ';' — используйте split(';').",
-      "Прочитанное ограничьте сверху: min(pages, read + n)."
+      "Прочитанное ограничьте сверху: min(pages, read + n).",
+      "Каркас решения — замените `...` своим кодом:\n```\nbooks = ...\n\ndef percent(name):\n    b = ...\n    return ...\n\nwhile ...:\n    line = ...\n    if ...:\n        print(...)\n        break\n    cmd, _, arg = ...\n    if ...:\n        name, pages = ...\n        books[name] = ...\n        print(...)\n    elif ...:\n        name, n = ...\n        if ...:\n            print(...)\n            continue\n        b = ...\n        b[\"read\"] = ...\n        print(...)\n    elif ...:\n        if ...:\n            print(...)\n        for name in ...:\n            print(...)\n    else:\n        print(...)\n```"
      ],
      "solution": "books = {}\n\ndef percent(name):\n    b = books[name]\n    return b[\"read\"] * 100 // b[\"pages\"]\n\nwhile True:\n    line = input().strip()\n    if line == \"выход\":\n        print(\"Пока!\")\n        break\n    cmd, _, arg = line.partition(\" \")\n    if cmd == \"добавить\":\n        name, pages = arg.split(\";\")\n        books[name] = {\"pages\": int(pages), \"read\": 0}\n        print(\"Добавлена:\", name)\n    elif cmd == \"прочитать\":\n        name, n = arg.split(\";\")\n        if name not in books:\n            print(\"Нет книги:\", name)\n            continue\n        b = books[name]\n        b[\"read\"] = min(b[\"pages\"], b[\"read\"] + int(n))\n        print(f\"{name} — {percent(name)}%\")\n    elif line == \"список\":\n        if not books:\n            print(\"Список пуст\")\n        for name in books:\n            print(f\"{name} — {percent(name)}%\")\n    else:\n        print(\"Неизвестная команда\")",
      "explanation": "",
