@@ -64,14 +64,17 @@
      "Тело — с отступом.",
      "имя() — вызов.",
      "Сначала определить, потом вызывать.",
-     "Имя — глагол в snake_case."
+     "Имя — глагол в snake_case.",
+     "`def` только запоминает функцию; тело выполняется при каждом вызове."
     ],
-    "syntax": "def имя_функции():\n    \"\"\"Описание.\"\"\"\n    тело",
+    "syntax": "def имя_функции():\n    \"\"\"Описание.\"\"\"\n    тело\n\n# Структура программы\ndef show_menu():\n    print(\"1. Старт\")\n    print(\"0. Выход\")\n\nwhile True:\n    show_menu()\n    cmd = input()\n    if cmd == \"0\":\n        break",
     "code": "def stars():\n    print(\"***\")\n\nstars()\nstars()",
     "output": "***\n***",
     "remarks": [
      "greet без () — не вызов.",
-     "Одна функция — одна задача."
+     "Одна функция — одна задача.",
+     "Ошибка: вызов выше `def` → NameError; сначала все def, потом основной код.",
+     "Ошибка: `cmd == 0` → верно: `cmd == \"0\"` (input возвращает строку)."
     ],
     "stdin": ""
    },
@@ -366,14 +369,18 @@
      "return значение — вернуть и завершить функцию.",
      "Без return функция возвращает None.",
      "return a, b — вернуть кортеж.",
-     "print показывает, return отдаёт."
+     "print показывает, return отдаёт.",
+     "Если в условии «функция возвращает» — нужен return, а не print."
     ],
-    "syntax": "def имя(параметр1, параметр2):\n    return результат",
+    "syntax": "def имя(параметр1, параметр2):\n    return результат\n\n# Ищем контрпример\ndef all_even(nums):\n    for x in nums:\n        if x % 2 != 0:\n            return False   # нашли — сразу выходим\n    return True            # ПОСЛЕ цикла\n\n# Простое число\nd = 2\nwhile d * d <= n:\n    if n % d == 0:\n        return False\n    d += 1",
     "code": "def add(a, b):\n    return a + b\n\ns = add(2, 3)\nprint(s * 10)",
     "output": "50",
     "remarks": [
      "Количество аргументов = количеству параметров.",
-     "Код после return не выполняется."
+     "Код после return не выполняется.",
+     "Ошибка: `return True` внутри цикла → функция завершится на первом элементе.",
+     "Ошибка: print вместо return → вызов равен None, `None + 0` → TypeError.",
+     "Как решать: напишите 2–3 вызова с ожидаемыми ответами и проверяйте их print."
     ],
     "stdin": ""
    },
@@ -764,14 +771,18 @@
      "f(b=2, a=1) — именованные (по имени).",
      "def f(a, b=10) — b по умолчанию.",
      "*args — кортеж лишних позиционных.",
-     "**kwargs — словарь лишних именованных."
+     "**kwargs — словарь лишних именованных.",
+     "Умолчание вычисляется один раз — при выполнении def."
     ],
-    "syntax": "def f(a, b=значение, *args, **kwargs):",
+    "syntax": "def f(a, b=значение, *args, **kwargs):\n\n# Изменяемое умолчание — правильно\ndef add(x, items=None):\n    if items is None:\n        items = []\n    items.append(x)\n    return items\n\n# Формат чисел\nf\"{x:.2f}\"     f\"{x:,.2f}\"     f\"{x:.{n}f}\"",
     "code": "def hi(name, word=\"Привет\"):\n    return f\"{word}, {name}\"\n\nprint(hi(\"Аня\"))\nprint(hi(word=\"Хай\", name=\"Ян\"))",
     "output": "Привет, Аня\nХай, Ян",
     "remarks": [
      "Позиционные — до именованных.",
-     "Не используйте [] или {} как значение по умолчанию."
+     "Не используйте [] или {} как значение по умолчанию.",
+     "Ошибка: `def f(x, items=[])` → список общий для всех вызовов.",
+     "Ошибка: `f(b=1, 2)` → SyntaxError; позиционные пишутся первыми.",
+     "`*nums` — кортеж; пустой: `if not nums:`."
     ],
     "stdin": ""
    },
@@ -1105,14 +1116,17 @@
      "Глобальные видны везде, но меняются только через global.",
      "Порядок поиска: LEGB.",
      "Присваивание в функции делает имя локальным.",
-     "Лучше: параметры + return."
+     "Лучше: параметры + return.",
+     "`nonlocal x` — менять переменную внешней функции (замыкание)."
     ],
-    "syntax": "def f():\n    global x\n    x = 1",
+    "syntax": "def f():\n    global x\n    x = 1\n\n# Замыкание\ndef make_counter():\n    count = 0\n    def step():\n        nonlocal count\n        count += 1\n        return count\n    return step        # без скобок!\n\n# Без global: передать и вернуть\ndef inc(c):\n    return c + 1\ncounter = inc(counter)",
     "code": "n = 1\ndef f():\n    n = 2\n    return n\nprint(f(), n)",
     "output": "2 1",
     "remarks": [
      "UnboundLocalError — изменение глобальной без global.",
-     "Одинаковые имена внутри и снаружи — разные переменные."
+     "Одинаковые имена внутри и снаружи — разные переменные.",
+     "Ошибка: `count += 1` в функции без global → UnboundLocalError.",
+     "Ошибка: `return step()` → вернётся число, а не функция."
     ],
     "stdin": ""
    },
@@ -1392,14 +1406,18 @@
      "lambda аргументы: выражение.",
      "return не пишется.",
      "Используется в key=, map, filter.",
-     "Сложная логика — через def."
+     "Сложная логика — через def.",
+     "filter/map возвращают одноразовый объект — оберните в list() или sorted()."
     ],
-    "syntax": "lambda x, y: x + y",
+    "syntax": "lambda x, y: x + y\n\n# Конвейер\ncheap = filter(lambda it: it[1] <= m, items)\nok = sorted(cheap, key=lambda it: it[1])\nnames = [it[0] for it in ok]\nprint(\", \".join(names) if names else \"ничего\")",
     "code": "add = lambda a, b: a + b\nprint(add(2, 3))\nprint(sorted([\"bb\", \"a\", \"ccc\"], key=lambda s: len(s)))",
     "output": "5\n['a', 'bb', 'ccc']",
     "remarks": [
      "В lambda нельзя циклы и присваивания.",
-     "Читаемость важнее краткости."
+     "Читаемость важнее краткости.",
+     "Ошибка: `lambda x: return x * 2` → верно: `lambda x: x * 2`.",
+     "Ошибка: `if filter(...):` → объект всегда истинный; сначала list().",
+     "sorted устойчив: при равных ключах сохраняется исходный порядок."
     ],
     "stdin": ""
    },
@@ -1705,14 +1723,18 @@
      "Обязателен базовый случай (без вызова себя).",
      "Каждый шаг уменьшает задачу.",
      "return перед рекурсивным вызовом.",
-     "Предел глубины ~1000 — RecursionError."
+     "Предел глубины ~1000 — RecursionError.",
+     "Три вопроса: самый простой вход? как уменьшить задачу? как собрать ответ из меньшего?"
     ],
-    "syntax": "def f(n):\n    if базовый_случай:\n        return ответ\n    return ... f(меньше) ...",
+    "syntax": "def f(n):\n    if базовый_случай:\n        return ответ\n    return ... f(меньше) ...\n\n# Число: последняя цифра + остальные\ndef digit_sum(n):\n    if n < 10:\n        return n\n    return n % 10 + digit_sum(n // 10)\n\n# Строка: хвост + первый символ\ndef reverse(s):\n    if len(s) <= 1:\n        return s\n    return reverse(s[1:]) + s[0]\n\n# Вложенный список\nif isinstance(x, list):\n    total += f(x)",
     "code": "def countdown(n):\n    if n == 0:\n        return \"Старт\"\n    return str(n) + \" \" + countdown(n - 1)\n\nprint(countdown(3))",
     "output": "3 2 1 Старт",
     "remarks": [
      "Нет базового случая → бесконечная рекурсия.",
-     "Для простых повторов лучше цикл."
+     "Для простых повторов лучше цикл.",
+     "Ошибка: базовый случай проверяется после рекурсивного вызова → RecursionError.",
+     "Ошибка: `f(n)` вызывает `f(n)` → задача не уменьшается.",
+     "Как решать: представьте, что функция для меньшей задачи уже работает."
     ],
     "stdin": ""
    },
@@ -2105,14 +2127,17 @@
      "sorted, reversed, enumerate, zip.",
      "map, filter, any, all.",
      "isinstance(x, тип).",
-     "ord(символ), chr(код), help(), dir()."
+     "ord(символ), chr(код), help(), dir().",
+     "Сдвиг буквы по кругу: `chr((ord(c) - ord(\"a\") + k) % 26 + ord(\"a\"))`."
     ],
-    "syntax": "функция(аргументы)",
+    "syntax": "функция(аргументы)\n\nnums = list(map(int, input().split()))\nq, r = divmod(17, 5)                 # 3, 2\nyes = lambda b: \"Да\" if b else \"Нет\"\nprint(yes(all(x >= 3 for x in nums)))\nprint(*sorted(nums, reverse=True))",
     "code": "print(sum([1, 2, 3]), divmod(7, 2))\nprint(list(reversed([1, 2, 3])))\nprint(ord(\"A\"), chr(66))",
     "output": "6 (3, 1)\n[3, 2, 1]\n65 B",
     "remarks": [
      "Не называйте переменные sum, list, max.",
-     "reversed/map/filter → оберните в list()."
+     "reversed/map/filter → оберните в list().",
+     "Ошибка: `sum = 0` → встроенная sum перестаёт работать; называйте `total`.",
+     "Ошибка: `\"1.10\" > \"1.9\"` как строки → False; сравнивайте числа."
     ],
     "stdin": ""
    },

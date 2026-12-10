@@ -67,14 +67,18 @@
      "Последняя строка — тип и описание.",
      "ValueError, TypeError, ZeroDivisionError, IndexError, KeyError, NameError.",
      "SyntaxError — до запуска.",
-     "raise ТипОшибки(\"текст\") — вызвать свою."
+     "raise ТипОшибки(\"текст\") — вызвать свою.",
+     "KeyError — нет ключа, TypeError — не тот тип, ValueError — недопустимое значение.",
+     "Проверки в валидаторе: наличие → тип → значение."
     ],
-    "syntax": "raise ValueError(\"сообщение\")",
+    "syntax": "raise ValueError(\"сообщение\")\n\ndef withdraw(balance, amount):\n    if amount <= 0:\n        raise ValueError(\"Сумма должна быть положительной\")\n    if amount > balance:\n        raise ValueError(\"Недостаточно средств\")\n    return balance - amount\n\ntry:\n    ...\nexcept Exception as e:\n    print(type(e).__name__, e)",
     "code": "try:\n    int(\"abc\")\nexcept ValueError as e:\n    print(\"Ошибка:\", type(e).__name__)",
     "output": "Ошибка: ValueError",
     "remarks": [
      "Необработанное исключение останавливает программу.",
-     "Сообщение об ошибке — подсказка."
+     "Сообщение об ошибке — подсказка.",
+     "Ошибка: проверять значение до проверки типа → упадёт не та ошибка.",
+     "Как решать: читайте traceback снизу вверх — тип ошибки, строка, кто вызвал."
     ],
     "stdin": ""
    },
@@ -428,14 +432,18 @@
      "except Тип — обработка конкретной ошибки.",
      "except Тип as e — доступ к ошибке.",
      "else — если ошибки не было.",
-     "finally — всегда (освобождение ресурсов)."
+     "finally — всегда (освобождение ресурсов).",
+     "После ошибки остаток try пропускается.",
+     "try внутри цикла ломает только текущий шаг."
     ],
-    "syntax": "try:\n    ...\nexcept ValueError as e:\n    ...\nelse:\n    ...\nfinally:\n    ...",
+    "syntax": "try:\n    ...\nexcept ValueError as e:\n    ...\nelse:\n    ...\nfinally:\n    ...\n\n# Пропускать плохие строки\ntotal, bad = 0, 0\nfor s in lines:\n    try:\n        total += float(s)\n    except ValueError:\n        bad += 1\n\n# Повтор ввода\nwhile True:\n    try:\n        n = int(input())\n        break\n    except ValueError:\n        print(\"Введите число\")",
     "code": "try:\n    n = int(\"x\")\nexcept ValueError:\n    n = 0\nfinally:\n    print(\"готово\")\nprint(n)",
     "output": "готово\n0",
     "remarks": [
      "Не используйте пустой except: pass.",
-     "В try — только опасный код."
+     "В try — только опасный код.",
+     "Ошибка: `except Exception:` первым → частные except не сработают.",
+     "Ошибка: голый `except:` прячет опечатки (NameError) → ловите конкретный тип."
     ],
     "stdin": ""
    },
@@ -770,14 +778,17 @@
      "r — чтение, w — перезапись, a — дозапись.",
      "f.read(), f.readlines(), for line in f.",
      "f.write(\"текст\\n\") — \\n вручную.",
-     "with сам закрывает файл."
+     "with сам закрывает файл.",
+     "Строки из файла заканчиваются `\\n` — чистите `rstrip(\"\\n\")` или `strip()`."
     ],
-    "syntax": "with open(\"file.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\"текст\\n\")",
+    "syntax": "with open(\"file.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\"текст\\n\")\n\n# Прочитать, если файл есть\ndef load():\n    try:\n        with open(\"data.txt\", encoding=\"utf-8\") as f:\n            return [line.rstrip(\"\\n\") for line in f]\n    except FileNotFoundError:\n        return []\n\n# Дописать строку\nwith open(\"data.txt\", \"a\", encoding=\"utf-8\") as f:\n    f.write(text + \"\\n\")",
     "code": "with open(\"a.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\"1\\n2\\n\")\nwith open(\"a.txt\", encoding=\"utf-8\") as f:\n    print(len(f.readlines()))",
     "output": "2",
     "remarks": [
      "Режим w стирает файл!",
-     "line.strip() убирает \\n."
+     "line.strip() убирает \\n.",
+     "Ошибка: `print(line)` → пустые строки между строками; верно: `print(line.strip())`.",
+     "Ошибка: `f.write(5)` → верно: `f.write(str(5))`."
     ],
     "stdin": ""
    },
@@ -1064,14 +1075,17 @@
      "csv.reader(f) — строки как списки.",
      "csv.DictReader(f) — строки как словари.",
      "Значения читаются как строки.",
-     "open(..., newline=\"\", encoding=\"utf-8\")."
+     "open(..., newline=\"\", encoding=\"utf-8\").",
+     "Сортировка словаря по значению: `dict(sorted(d.items(), key=lambda kv: kv[1], reverse=True))`."
     ],
-    "syntax": "import csv\nwith open(\"f.csv\", newline=\"\", encoding=\"utf-8\") as f:\n    for row in csv.DictReader(f):\n        ...",
+    "syntax": "import csv\nwith open(\"f.csv\", newline=\"\", encoding=\"utf-8\") as f:\n    for row in csv.DictReader(f):\n        ...\n\n# Агрегация по ключу\ntotals = {}\nwith open(path, newline=\"\", encoding=\"utf-8\") as f:\n    for row in csv.DictReader(f):\n        key = row[\"product\"]\n        totals[key] = totals.get(key, 0) + float(row[\"price\"])\n\n# Запись\nwith open(path, \"w\", newline=\"\", encoding=\"utf-8\") as f:\n    csv.writer(f).writerows(rows)",
     "code": "import csv, io\ntext = \"a,b\\n1,2\\n\"\nfor row in csv.DictReader(io.StringIO(text)):\n    print(row[\"a\"], row[\"b\"])",
     "output": "1 2",
     "remarks": [
      "Числа → int()/float().",
-     "Значения с запятыми csv берёт в кавычки сам."
+     "Значения с запятыми csv берёт в кавычки сам.",
+     "Ошибка: `sum(r[\"price\"] ...)` → строки; верно: `float(r[\"price\"])`.",
+     "Ошибка: без `newline=\"\"` → пустые строки в файле на Windows."
     ],
     "stdin": ""
    },
@@ -1360,14 +1374,17 @@
      "from модуль import имя → имя.",
      "import модуль as псевдоним.",
      "Стандартная библиотека: math, random, datetime, json, os, collections.",
-     "if __name__ == \"__main__\": — код только при прямом запуске."
+     "if __name__ == \"__main__\": — код только при прямом запуске.",
+     "`most_common(1)` возвращает список: `word, n = c.most_common(1)[0]`."
     ],
-    "syntax": "import math\nfrom random import randint",
+    "syntax": "import math\nfrom random import randint\n\nfrom collections import Counter\nfrom datetime import date\nimport random, string\n\nword, n = Counter(words).most_common(1)[0]\ndays = (date.fromisoformat(d2) - date.fromisoformat(d1)).days\nr = random.Random(seed)\npwd = \"\".join(r.choice(string.ascii_letters + string.digits) for _ in range(n))",
     "code": "import math\nfrom statistics import mean\nprint(math.pi > 3, mean([1, 2, 3]))",
     "output": "True 2",
     "remarks": [
      "Не называйте файлы random.py, math.py.",
-     "from x import * — плохая практика."
+     "from x import * — плохая практика.",
+     "Ошибка: `import math` + `sqrt(16)` → NameError; верно: `math.sqrt(16)`.",
+     "Ошибка: `from math import sqrt` + `math.sqrt` → имени math нет."
     ],
     "stdin": ""
    },
@@ -1714,14 +1731,17 @@
      "Метод — функция внутри класса, первый параметр self.",
      "obj = ИмяКласса() — создать объект.",
      "obj.метод(), obj.атрибут.",
-     "self — ссылка на текущий объект."
+     "self — ссылка на текущий объект.",
+     "Метод либо меняет данные (без return), либо отвечает на вопрос (return)."
     ],
-    "syntax": "class Имя:\n    def метод(self):\n        ...\nobj = Имя()",
+    "syntax": "class Имя:\n    def метод(self):\n        ...\nobj = Имя()\n\nclass Cart:\n    def setup(self):\n        self.items = []\n    def add(self, name, price):\n        self.items.append({\"name\": name, \"price\": price})\n    def total(self):\n        return sum(it[\"price\"] for it in self.items)\n    def find(self, name):\n        for it in self.items:\n            if it[\"name\"] == name:\n                return it\n        return None",
     "code": "class Cat:\n    def say(self):\n        return \"Мяу\"\n\nc = Cat()\nprint(c.say())",
     "output": "Мяу",
     "remarks": [
      "Без self в методе — TypeError.",
-     "obj = Класс — без скобок объект не создаётся."
+     "obj = Класс — без скобок объект не создаётся.",
+     "Ошибка: `value = 0` в методе → переменная пропадёт; верно: `self.value = 0`.",
+     "Как решать: выпишите данные объекта (атрибуты) и для каждого метода — меняет он их или возвращает ответ."
     ],
     "stdin": ""
    },
@@ -2016,14 +2036,17 @@
      "Объект: Класс(аргументы).",
      "__str__ — вывод для человека (return строки).",
      "__repr__ — техническое представление.",
-     "__eq__, __add__, __len__ — операторы."
+     "__eq__, __add__, __len__ — операторы.",
+     "Оператор возвращает новый объект: `return ИмяКласса(...)`."
     ],
-    "syntax": "class Имя:\n    def __init__(self, a):\n        self.a = a\n    def __str__(self):\n        return f\"Имя({self.a})\"",
+    "syntax": "class Имя:\n    def __init__(self, a):\n        self.a = a\n    def __str__(self):\n        return f\"Имя({self.a})\"\n\nclass Vector:\n    def __init__(self, x, y):\n        self.x, self.y = x, y\n    def __add__(self, other):\n        return Vector(self.x + other.x, self.y + other.y)\n    def __mul__(self, k):\n        return Vector(self.x * k, self.y * k)\n    def __eq__(self, other):\n        return self.x == other.x and self.y == other.y\n    def __repr__(self):\n        return f\"Vector({self.x}, {self.y})\"",
     "code": "class P:\n    def __init__(self, x, y):\n        self.x, self.y = x, y\n    def __str__(self):\n        return f\"({self.x}, {self.y})\"\n\nprint(P(1, 2))",
     "output": "(1, 2)",
     "remarks": [
      "Два подчёркивания с каждой стороны.",
-     "self.name = name, а не name = name."
+     "self.name = name, а не name = name.",
+     "Ошибка: `name = name` в __init__ → AttributeError позже; верно: `self.name = name`.",
+     "Без __eq__ два объекта с одинаковыми данными не равны."
     ],
     "stdin": ""
    },
@@ -2346,14 +2369,16 @@
      "Переопределение — метод с тем же именем.",
      "super().__init__(...) — конструктор родителя.",
      "super().метод() — метод родителя.",
-     "isinstance(obj, Parent) — True для потомков."
+     "isinstance(obj, Parent) — True для потомков.",
+     "`self.метод()` ищется с класса самого объекта — родитель вызывает метод наследника."
     ],
-    "syntax": "class Child(Parent):\n    def __init__(self, a, b):\n        super().__init__(a)\n        self.b = b",
+    "syntax": "class Child(Parent):\n    def __init__(self, a, b):\n        super().__init__(a)\n        self.b = b\n\nclass Account:\n    def __init__(self, owner, balance=0):\n        self.owner, self.balance = owner, balance\n    def withdraw(self, x):\n        if x > self.balance:\n            raise ValueError(\"Недостаточно средств\")\n        self.balance -= x\n\nclass Credit(Account):\n    def __init__(self, owner, balance=0, limit=1000):\n        super().__init__(owner, balance)\n        self.limit = limit\n    def withdraw(self, x):          # переопределяем\n        ...",
     "code": "class A:\n    def who(self):\n        return \"A\"\nclass B(A):\n    def who(self):\n        return \"B\" + super().who()\nprint(B().who())",
     "output": "BA",
     "remarks": [
      "Не забывайте super().__init__().",
-     "Наследуйте, если «является»."
+     "Наследуйте, если «является».",
+     "Как решать: общее → в super(), новое → свои атрибуты, иное поведение → переопределить метод."
     ],
     "stdin": ""
    },
@@ -2679,14 +2704,18 @@
      "__attr — name mangling: _Класс__attr.",
      "@property — getter (чтение как атрибута).",
      "@имя.setter — проверка при присваивании.",
-     "Свойство без setter — только чтение."
+     "Свойство без setter — только чтение.",
+     "Свойство без setter — только чтение.",
+     "Отдавайте наружу копию списка: `list(self._items)`."
     ],
-    "syntax": "@property\ndef x(self):\n    return self._x\n@x.setter\ndef x(self, v):\n    self._x = v",
+    "syntax": "@property\ndef x(self):\n    return self._x\n@x.setter\ndef x(self, v):\n    self._x = v\n\nclass Person:\n    def __init__(self, age):\n        self.age = age             # вызовет setter\n    @property\n    def age(self):\n        return self._age\n    @age.setter\n    def age(self, v):\n        if not 0 <= v <= 150:\n            raise ValueError(\"Неверный возраст\")\n        self._age = v              # внутреннее имя!",
     "code": "class A:\n    def __init__(self):\n        self.__secret = 42\na = A()\nprint(a._A__secret)",
     "output": "42",
     "remarks": [
      "Внутри setter пишите self._x, не self.x.",
-     "Python не запрещает доступ, а договаривается о нём."
+     "Python не запрещает доступ, а договаривается о нём.",
+     "Ошибка: `self.age = v` внутри setter → RecursionError; верно: `self._age = v`.",
+     "Ошибка: getter возвращает `self._history` → снаружи смогут изменить список."
     ],
     "stdin": ""
    },
@@ -3035,14 +3064,16 @@
      "Один метод — разные реализации.",
      "Duck typing: важен метод, а не класс.",
      "len, + — встроенный полиморфизм.",
-     "ABC + @abstractmethod — обязательные методы."
+     "ABC + @abstractmethod — обязательные методы.",
+     "Абстрактный класс нельзя создать; наследник обязан реализовать абстрактные методы."
     ],
-    "syntax": "for obj in объекты:\n    obj.общий_метод()",
+    "syntax": "for obj in объекты:\n    obj.общий_метод()\n\nfrom abc import ABC, abstractmethod\n\nclass Notifier(ABC):\n    @abstractmethod\n    def send(self, user, text):\n        pass\n    def notify_all(self, users, text):\n        return [self.send(u, text) for u in users]\n\ntotal = sum(s.area() for s in shapes)",
     "code": "class A:\n    def name(self):\n        return \"A\"\nclass B:\n    def name(self):\n        return \"B\"\nprint([o.name() for o in (A(), B())])",
     "output": "['A', 'B']",
     "remarks": [
      "Вместо цепочки if type(x) == ... — общий метод.",
-     "Новый класс не требует менять старый код."
+     "Новый класс не требует менять старый код.",
+     "Ошибка: цепочка `if isinstance(x, A) ... elif isinstance(x, B)` → верно: метод в каждом классе."
     ],
     "stdin": ""
    },
@@ -3349,14 +3380,16 @@
      "next(it) — следующий элемент.",
      "StopIteration — элементы закончились.",
      "Свой итератор: __iter__ (return self) и __next__.",
-     "Итератор одноразовый и ленивый."
+     "Итератор одноразовый и ленивый.",
+     "Многоразовый объект: `__iter__` каждый раз возвращает новый итератор."
     ],
-    "syntax": "class It:\n    def __iter__(self):\n        return self\n    def __next__(self):\n        ...  # raise StopIteration",
+    "syntax": "class It:\n    def __iter__(self):\n        return self\n    def __next__(self):\n        ...  # raise StopIteration\n\nclass Evens:\n    def __init__(self, limit):\n        self.limit, self.n = limit, 0\n    def __iter__(self):\n        return self\n    def __next__(self):\n        if self.n > self.limit:\n            raise StopIteration\n        value = self.n\n        self.n += 2          # сдвиг позиции!\n        return value\n\nit = iter(data)\ntry:\n    x = next(it)\nexcept StopIteration:\n    ...",
     "code": "it = iter([10, 20])\nprint(next(it))\nprint(next(it, \"конец\"))\nprint(next(it, \"конец\"))",
     "output": "10\n20\nконец",
     "remarks": [
      "next(it, значение) — без исключения в конце.",
-     "map/zip/filter — тоже одноразовые итераторы."
+     "map/zip/filter — тоже одноразовые итераторы.",
+     "Ошибка: нет сдвига позиции или условия остановки → бесконечный цикл."
     ],
     "stdin": ""
    },
@@ -3679,14 +3712,16 @@
      "Вызов функции создаёт генератор, код не выполняется.",
      "(x for x in ...) — генераторное выражение.",
      "Экономят память, могут быть бесконечными.",
-     "yield from — делегирование."
+     "yield from — делегирование.",
+     "`a, b = b, a + b` — правая часть считается целиком до присваивания."
     ],
-    "syntax": "def gen():\n    yield 1\n    yield 2",
+    "syntax": "def gen():\n    yield 1\n    yield 2\n\ndef fib():\n    a, b = 0, 1\n    while True:\n        yield a\n        a, b = b, a + b\n\ndef chunks(lst, n):\n    for i in range(0, len(lst), n):\n        yield lst[i:i + n]\n\n# Конвейер\nlist(messages(only_errors(read_lines(text))))",
     "code": "def evens(n):\n    for i in range(0, n, 2):\n        yield i\nprint(list(evens(7)))\nprint(sum(x for x in range(5)))",
     "output": "[0, 2, 4, 6]\n10",
     "remarks": [
      "Генератор одноразовый.",
-     "return вместо yield — обычная функция."
+     "return вместо yield — обычная функция.",
+     "Ошибка: `return` вместо `yield` в цикле → только первый элемент."
     ],
     "stdin": ""
    },
@@ -4006,14 +4041,18 @@
      "wrapper(*args, **kwargs) принимает любые аргументы.",
      "return func(*args, **kwargs) — не забыть!",
      "return wrapper — не забыть!",
-     "@functools.wraps(func) — сохраняет имя."
+     "@functools.wraps(func) — сохраняет имя.",
+     "`@d` над def — это `f = d(f)`.",
+     "Декоратор с параметром — три уровня: параметр → функция → обёртка."
     ],
-    "syntax": "def deco(func):\n    def wrapper(*args, **kwargs):\n        # до\n        result = func(*args, **kwargs)\n        # после\n        return result\n    return wrapper",
+    "syntax": "def deco(func):\n    def wrapper(*args, **kwargs):\n        # до\n        result = func(*args, **kwargs)\n        # после\n        return result\n    return wrapper\n\ndef retry(times):\n    def decorator(func):\n        def wrapper(*args, **kwargs):\n            last = None\n            for _ in range(times):\n                try:\n                    return func(*args, **kwargs)\n                except Exception as e:\n                    last = e\n            raise last\n        return wrapper\n    return decorator\n\n# Атрибут обёртки\nwrapper.calls = 0    # до return wrapper",
     "code": "def twice(func):\n    def wrapper(x):\n        return func(func(x))\n    return wrapper\n\n@twice\ndef inc(x):\n    return x + 1\n\nprint(inc(5))",
     "output": "7",
     "remarks": [
      "Без return в wrapper результат — None.",
-     "@lru_cache — встроенный кэш."
+     "@lru_cache — встроенный кэш.",
+     "Ошибка: `func(*args, **kwargs)` без return → декорированная функция возвращает None.",
+     "Ошибка: `return wrapper()` → вернётся результат, а не функция."
     ],
     "stdin": ""
    },
@@ -4334,14 +4373,17 @@
      "__enter__ — вход, результат → as.",
      "__exit__(exc_type, exc, tb) — выход, всегда.",
      "Возврат True из __exit__ гасит исключение.",
-     "@contextmanager: до yield — вход, после — выход."
+     "@contextmanager: до yield — вход, после — выход.",
+     "Подавлять только нужный тип: `exc_type is not None and issubclass(exc_type, нужный)`."
     ],
-    "syntax": "class M:\n    def __enter__(self):\n        return self\n    def __exit__(self, exc_type, exc, tb):\n        return False",
+    "syntax": "class M:\n    def __enter__(self):\n        return self\n    def __exit__(self, exc_type, exc, tb):\n        return False\n\n@contextmanager\ndef status():\n    print(\"старт\")\n    try:\n        yield\n    finally:\n        print(\"готово\")     # даже при ошибке\n\n# Откат в тот же объект\nself.data.clear()\nself.data.update(self.backup)",
     "code": "from contextlib import contextmanager\n\n@contextmanager\ndef box():\n    print(\"[\")\n    yield\n    print(\"]\")\n\nwith box():\n    print(\"содержимое\")",
     "output": "[\nсодержимое\n]",
     "remarks": [
      "try/finally вокруг yield — для надёжности.",
-     "Не возвращайте True без необходимости."
+     "Не возвращайте True без необходимости.",
+     "Ошибка: код после yield без finally → при ошибке не выполнится.",
+     "Ошибка: `self.data = self.backup` → исходный словарь останется испорченным."
     ],
     "stdin": ""
    },

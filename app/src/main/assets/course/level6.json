@@ -73,14 +73,16 @@
      "OPS = {\"+\": operator.add, ...} — словарь операций.",
      "calculate(a, op, b) с проверкой деления на 0.",
      "format_number: 6.0 → 6.",
-     "main(): while True + try/except."
+     "main(): while True + try/except.",
+     "Скобки и приоритет: expr (+ −) → term (* /) → factor (число или скобки)."
     ],
-    "syntax": "def main():\n    while True:\n        line = input()\n        if line == \"выход\": break\n        try:\n            print(calculate(*parse(line)))\n        except ValueError as e:\n            print(\"Ошибка:\", e)",
+    "syntax": "def main():\n    while True:\n        line = input()\n        if line == \"выход\": break\n        try:\n            print(calculate(*parse(line)))\n        except ValueError as e:\n            print(\"Ошибка:\", e)\n\ndef format_number(x):\n    x = round(x, 6)\n    if x == int(x):\n        return str(int(x))\n    return f\"{x:.6f}\".rstrip(\"0\").rstrip(\".\")\n\nre.findall(r\"\\d+(?:\\.\\d+)?|[-+*/()]\", expr)   # токены\n\ndef term():\n    v = factor()\n    while peek() in (\"*\", \"/\"):\n        ...",
     "code": "import operator\nOPS = {\"+\": operator.add, \"*\": operator.mul}\nprint(OPS[\"*\"](6, 7))",
     "output": "42",
     "remarks": [
      "Сообщения об ошибках — понятные пользователю.",
-     "Новая операция — новая строка в словаре."
+     "Новая операция — новая строка в словаре.",
+     "Как решать: каждая функция — один шаг с понятным входом и выходом; проверяйте их по одной."
     ],
     "stdin": ""
    },
@@ -478,14 +480,16 @@
      "string.ascii_letters, digits, punctuation.",
      "Гарантия: хотя бы один символ каждой категории.",
      "Энтропия = длина · log2(алфавит).",
-     "Перемешивание: secrets.SystemRandom().shuffle()."
+     "Перемешивание: secrets.SystemRandom().shuffle().",
+     "True в арифметике равно 1: баллы можно складывать из условий."
     ],
-    "syntax": "secrets.choice(alphabet)\n\"\".join(... for _ in range(n))",
+    "syntax": "secrets.choice(alphabet)\n\"\".join(... for _ in range(n))\n\ngroups = [string.ascii_lowercase]\nif upper:\n    groups.append(string.ascii_uppercase)\nchars = [secrets.choice(g) for g in groups]       # гарантия\nchars += [secrets.choice(\"\".join(groups)) for _ in range(length - len(chars))]\nsecrets.SystemRandom().shuffle(chars)\npwd = \"\".join(chars)\n\nresult = set()\nwhile len(result) < n:      # n разных\n    result.add(new_password())",
     "code": "import string\nprint(len(string.ascii_letters + string.digits))",
     "output": "62",
     "remarks": [
      "random — предсказуем!",
-     "Длина важнее сложности."
+     "Длина важнее сложности.",
+     "Ошибка: без перемешивания гарантированные символы стоят в начале."
     ],
     "stdin": ""
    },
@@ -887,14 +891,18 @@
      "Repository: load()/save() JSON.",
      "Service: add, complete, delete, filter.",
      "handle(line): cmd, _, arg = line.partition(\" \").",
-     "Новый id = max(id) + 1."
+     "Новый id = max(id) + 1.",
+     "`next((t for t in tasks if t.id == n), None)` — найти или None.",
+     "`@classmethod from_dict(cls, d)` — альтернативный конструктор."
     ],
-    "syntax": "class TodoService:\n    def add(self, title): ...\n    def complete(self, id): ...\n    def pending(self): ...",
+    "syntax": "class TodoService:\n    def add(self, title): ...\n    def complete(self, id): ...\n    def pending(self): ...\n\ncmd, _, arg = line.partition(\" \")\nif not arg.isdigit():\n    print(\"Нужен номер задачи\")\n\nnew_id = max((t.id for t in tasks), default=0) + 1\npct = done * 100 // total if total else 0\n\nORDER = {\"high\": 0, \"medium\": 1, \"low\": 2}\nsorted(ts, key=lambda t: (t[\"done\"], ORDER[t[\"priority\"]], t[\"title\"]))",
     "code": "cmd, _, arg = \"done 3\".partition(\" \")\nprint(cmd, int(arg) + 1)",
     "output": "done 4",
     "remarks": [
      "Слои можно менять независимо.",
-     "Проверяйте несуществующий id."
+     "Проверяйте несуществующий id.",
+     "Ошибка: `split()` вместо partition → текст задачи с пробелами разваливается.",
+     "Ошибка: `int(arg)` без проверки → ValueError."
     ],
     "stdin": ""
    },
@@ -1278,14 +1286,16 @@
      "Ответ: base, date, rates.",
      "Кросс-курс: amount / rates[src] * rates[dst].",
      "Кэш в JSON + дата курса.",
-     "Нет сети → последние сохранённые курсы."
+     "Нет сети → последние сохранённые курсы.",
+     "Курс базовой валюты к себе — 1.0."
     ],
-    "syntax": "https://api.frankfurter.dev/v1/latest?base=USD",
+    "syntax": "https://api.frankfurter.dev/v1/latest?base=USD\n\ndef rate(code):\n    if code == base:\n        return 1.0\n    if code not in rates:\n        raise ValueError(f\"Неизвестная валюта: {code}\")\n    return rates[code]\nresult = round(amount / rate(src) * rate(dst), 2)\n\nf\"{x:,.2f}\".replace(\",\", \" \")       # 1 234.50\nfloat(parts[0].replace(\",\", \".\"))   # 2,5 → 2.5",
     "code": "rates = {\"EUR\": 0.5}\nprint(10 / rates[\"EUR\"])",
     "output": "20.0",
     "remarks": [
      "timeout и обработка ошибок обязательны.",
-     "Показывайте пользователю дату курса."
+     "Показывайте пользователю дату курса.",
+     "Как решать оффлайн-режим: внешний try — сеть, внутренний — чтение сохранённого файла."
     ],
     "stdin": ""
    },
@@ -1669,14 +1679,16 @@
      "\\d цифра, \\w буква, + один и более.",
      "HTMLParser: handle_starttag, handle_data.",
      "Результат — в CSV или JSON.",
-     "Соблюдайте robots.txt и условия сайта."
+     "Соблюдайте robots.txt и условия сайта.",
+     "Группы `( )` в шаблоне — части, которые нужно достать; `m.groups()` отдаёт их кортежем."
     ],
-    "syntax": "import re\nre.findall(r\"\\d+\", text)",
+    "syntax": "import re\nre.findall(r\"\\d+\", text)\n\nPATTERN = re.compile(r\"^(\\d{4}-\\d{2}-\\d{2}) (\\d{2}:\\d{2}:\\d{2}) (\\w+) \\[(\\w+)\\] (.+)$\")\nm = PATTERN.match(line)\nif m:\n    date, time, level, module, msg = m.groups()\n\nclass P(HTMLParser):\n    def handle_starttag(self, tag, attrs):\n        if tag == \"a\":\n            for name, value in attrs:\n                ...\n\nurljoin(base, href)",
     "code": "import re\nprint(re.findall(r\"\\d+\", \"в 2026 году 12 месяцев\"))",
     "output": "['2026', '12']",
     "remarks": [
      "Пишите шаблоны в r\"...\".",
-     "Есть API — используйте API."
+     "Есть API — используйте API.",
+     "Ошибка: `[` и `]` без обратного слэша → это набор символов, а не скобки."
     ],
     "stdin": ""
    },
@@ -2052,14 +2064,16 @@
      "iterdir(), rglob(\"*\"), mkdir(exist_ok=True).",
      "shutil.move(src, dst).",
      "Дубликаты: hashlib.sha256(bytes).hexdigest().",
-     "Сначала dry run!"
+     "Сначала dry run!",
+     "Перебирая папку, которую меняете: `for f in list(folder.iterdir()):`."
     ],
-    "syntax": "for f in Path(\"папка\").iterdir():\n    if f.is_file():\n        ...",
+    "syntax": "for f in Path(\"папка\").iterdir():\n    if f.is_file():\n        ...\n\ndef unique_path(dst):\n    i = 1\n    cand = dst\n    while cand.exists():\n        cand = dst.with_name(f\"{dst.stem} ({i}){dst.suffix}\")\n        i += 1\n    return cand\n\nh = hashlib.sha256(f.read_bytes()).hexdigest()\nrel = f.relative_to(folder).as_posix()\n\ncount, size = result.get(cat, (0, 0))\nresult[cat] = (count + 1, size + f.stat().st_size)",
     "code": "from pathlib import Path\np = Path(\"docs/report.final.pdf\")\nprint(p.name, p.stem, p.suffix, p.parent)",
     "output": "report.final.pdf report.final .pdf docs",
     "remarks": [
      "Не перезаписывайте файлы молча.",
-     "Размер: f.stat().st_size."
+     "Размер: f.stat().st_size.",
+     "Ошибка: `suffix` без lower() → `.JPG` не попадёт в изображения."
     ],
     "stdin": ""
    },
@@ -2425,14 +2439,17 @@
      "getUpdates(offset, timeout) — long polling.",
      "offset = последний update_id + 1.",
      "sendMessage(chat_id, text).",
-     "Логика отдельно от транспорта."
+     "Логика отдельно от транспорта.",
+     "Состояние чата: `state = states.setdefault(chat_id, {})`."
     ],
-    "syntax": "offset = 0\nwhile True:\n    for upd in get_updates(offset):\n        offset = upd[\"update_id\"] + 1\n        ...",
+    "syntax": "offset = 0\nwhile True:\n    for upd in get_updates(offset):\n        offset = upd[\"update_id\"] + 1\n        ...\n\nmsg = update.get(\"message\")\nif not msg or \"text\" not in msg:\n    return None\n\n# Скользящее окно\nq = self.hits[chat_id]                      # defaultdict(deque)\nwhile q and q[0] <= now - self.window:\n    q.popleft()\nif len(q) >= self.limit:\n    return False\nq.append(now)\nreturn True",
     "code": "upd = {\"update_id\": 7, \"message\": {\"chat\": {\"id\": 1}, \"text\": \"/start\"}}\nprint(upd[\"message\"][\"chat\"][\"id\"], upd[\"update_id\"] + 1)",
     "output": "1 8",
     "remarks": [
      "Токен не публикуйте!",
-     "Обрабатывайте сообщения без text (фото, стикеры)."
+     "Обрабатывайте сообщения без text (фото, стикеры).",
+     "Ошибка: `state = {...}` вместо `state.clear(); state.update({...})` → в states останется старое.",
+     "Порядок в обработчике: команды → ответ на активный вопрос → «не понимаю»."
     ],
     "stdin": ""
    },
@@ -2825,14 +2842,17 @@
      "BaseHTTPRequestHandler: do_GET, do_POST.",
      "Ответ: send_response, send_header, wfile.write.",
      "Валидация → 400 {\"error\": ...}.",
-     "FastAPI/Flask — то же, удобнее."
+     "FastAPI/Flask — то же, удобнее.",
+     "`parse_qs` возвращает списки строк: `params[\"q\"][0]`.",
+     "Content-Length — длина в байтах."
     ],
-    "syntax": "def do_GET(self):\n    status, data = route(\"GET\", self.path, None)\n    self._send(status, data)",
+    "syntax": "def do_GET(self):\n    status, data = route(\"GET\", self.path, None)\n    self._send(status, data)\n\ntry:\n    data = json.loads(body)\nexcept (json.JSONDecodeError, TypeError):\n    raise ValueError(\"Некорректный JSON\")\n\nbody = json.dumps(payload, ensure_ascii=False).encode(\"utf-8\")\nline = f\"HTTP/1.1 {status} {HTTPStatus(status).phrase}\"\n\npath = path.split(\"?\")[0]",
     "code": "import json\nprint(json.dumps({\"error\": \"Поле text обязательно\"}, ensure_ascii=False))",
     "output": "{\"error\": \"Поле text обязательно\"}",
     "remarks": [
      "Не доверяйте входным данным.",
-     "Сервер слушает 127.0.0.1 — только локально."
+     "Сервер слушает 127.0.0.1 — только локально.",
+     "Ошибка: id = len(notes) + 1 → после удаления id повторится; храните next_id."
     ],
     "stdin": ""
    },
@@ -3215,14 +3235,17 @@
      "Service — правила и проверки.",
      "Токен: secrets.token_hex, в БД — sha256-хеш.",
      "Даты — ISO-строки ГГГГ-ММ-ДД.",
-     "Серия — подряд дни до сегодня/вчера."
+     "Серия — подряд дни до сегодня/вчера.",
+     "Хеш токена: `hashlib.sha256(token.encode()).hexdigest()`."
     ],
-    "syntax": "class HabitService:\n    def __init__(self, repo):\n        self.repo = repo\n    def check(self, user_id, habit_id, day): ...",
+    "syntax": "class HabitService:\n    def __init__(self, repo):\n        self.repo = repo\n    def check(self, user_id, habit_id, day): ...\n\nmarked = {date.fromisoformat(d) for d in days}\nd = today if today in marked else today - timedelta(days=1)\ncount = 0\nwhile d in marked:\n    count += 1\n    d -= timedelta(days=1)\n\nweek = [today - timedelta(days=i) for i in range(6, -1, -1)]",
     "code": "import hashlib\nh = hashlib.sha256(\"токен\".encode()).hexdigest()\nprint(len(h))",
     "output": "64",
     "remarks": [
      "Не храните токены в открытом виде.",
-     "Проверяйте, что привычка принадлежит пользователю."
+     "Проверяйте, что привычка принадлежит пользователю.",
+     "Порядок проверок: токен → владелец → данные → действие.",
+     "Ошибка: вычитать даты-строки → сначала `date.fromisoformat`."
     ],
     "stdin": ""
    },
@@ -3627,14 +3650,16 @@
      "Реализация маленькими шагами.",
      "Минимум 5 тестов.",
      "README: что, зачем, как запустить.",
-     "Публикация на GitHub, без секретов."
+     "Публикация на GitHub, без секретов.",
+     "Округление вверх: `math.ceil(a / b)`; процент вниз: `a * 100 // b`."
     ],
-    "syntax": "project/\n  README.md\n  app/main.py\n  tests/",
+    "syntax": "project/\n  README.md\n  app/main.py\n  tests/\n\nCOMMANDS = {\"добавить\": cmd_add, \"список\": cmd_list}\ncmd, _, arg = line.partition(\" \")\nhandler = COMMANDS.get(cmd)\nhandler(arg) if handler else print(\"Неизвестная команда\")\n\nname, pages = arg.split(\";\")\nb[\"read\"] = min(b[\"pages\"], b[\"read\"] + n)\nbooks = [Book(**d) for d in json.load(f)]",
     "code": "steps = [\"план\", \"код\", \"тесты\", \"README\", \"GitHub\"]\nprint(\" → \".join(steps))",
     "output": "план → код → тесты → README → GitHub",
     "remarks": [
      "Начните с маленькой версии и улучшайте.",
-     "Лучше законченный маленький проект, чем брошенный большой."
+     "Лучше законченный маленький проект, чем брошенный большой.",
+     "Как решать: данные → действия → функция на каждое действие → снизу вверх, проверяя каждую."
     ],
     "stdin": ""
    },

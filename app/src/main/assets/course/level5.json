@@ -67,14 +67,18 @@
      "json.dumps(obj, ensure_ascii=False, indent=2) → строка.",
      "json.loads(строка) → объект Python.",
      "json.dump(obj, f) / json.load(f) — файлы.",
-     "true/false/null ↔ True/False/None."
+     "true/false/null ↔ True/False/None.",
+     "s на конце (loads/dumps) — работа со строкой, без s — с файлом.",
+     "`max(..., default=0)` — для пустого списка."
     ],
-    "syntax": "json.loads(text)\njson.dumps(obj, ensure_ascii=False)",
+    "syntax": "json.loads(text)\njson.dumps(obj, ensure_ascii=False)\n\ndef load():\n    try:\n        with open(\"notes.json\", encoding=\"utf-8\") as f:\n            return json.load(f)\n    except (FileNotFoundError, json.JSONDecodeError):\n        return []\n\nnew_id = max((n[\"id\"] for n in notes), default=0) + 1\nprint(json.dumps(data, indent=2, ensure_ascii=False))",
     "code": "import json\ndata = json.loads('{\"a\": [1, 2], \"ok\": true}')\nprint(data[\"a\"][1], data[\"ok\"])",
     "output": "2 True",
     "remarks": [
      "В JSON только двойные кавычки.",
-     "Множества и свои классы — не сериализуются."
+     "Множества и свои классы — не сериализуются.",
+     "Ошибка: `{'a': 1}` или `[1, 2,]` → не JSON (одинарные кавычки, лишняя запятая).",
+     "Как решать: непонятную структуру ответа напечатайте с indent=2 и идите по одному уровню."
     ],
     "stdin": ""
    },
@@ -377,14 +381,17 @@
      "Коды: 2xx — успех, 4xx — ошибка клиента, 5xx — ошибка сервера.",
      "URL: схема://хост/путь?параметры.",
      "urlencode — кодирование параметров.",
-     "Всегда указывайте timeout."
+     "Всегда указывайте timeout.",
+     "Повторять запрос только при временных ошибках (тайм-аут, обрыв)."
     ],
-    "syntax": "urlopen(url, timeout=10)\nrequests.get(url, timeout=10)",
+    "syntax": "urlopen(url, timeout=10)\nrequests.get(url, timeout=10)\n\nfrom urllib.parse import urlparse, parse_qsl, urlencode\nurl = base.rstrip(\"/\") + \"/\" + path.lstrip(\"/\")\nif params:\n    url += \"?\" + urlencode(params)\nfor k, v in parse_qsl(urlparse(url).query):\n    ...\n\nfor _ in range(attempts):\n    try:\n        return opener(url, timeout=10)\n    except (TimeoutError, ConnectionError):\n        continue\nreturn None",
     "code": "from urllib.parse import urlencode\nprint(urlencode({\"city\": \"Moscow\", \"days\": 3}))",
     "output": "city=Moscow&days=3",
     "remarks": [
      "404 — не найдено, 500 — сбой сервера.",
-     "Не храните токены в коде."
+     "Не храните токены в коде.",
+     "Ошибка: склеивать параметры вручную → верно: urlencode.",
+     "Ошибка: запрос без timeout → программа может ждать вечно."
     ],
     "stdin": ""
    },
@@ -750,14 +757,17 @@
      "POST — создать (201), GET — прочитать (200).",
      "PUT/PATCH — изменить, DELETE — удалить (204).",
      "Фильтры — параметры: ?done=true.",
-     "Токен — в заголовке Authorization, не в коде."
+     "Токен — в заголовке Authorization, не в коде.",
+     "Число страниц — вверх: `math.ceil(total / per_page)`."
     ],
-    "syntax": "МЕТОД /ресурс/id?параметры",
+    "syntax": "МЕТОД /ресурс/id?параметры\n\nparts = path.strip(\"/\").split(\"/\")\nresource = parts[0]\nitem_id = int(parts[1]) if len(parts) > 1 else None\n\n# Хранилище\nself.items = {}\nself.next_id = 1\n\nstart = (page - 1) * per_page\nchunk = items[start:start + per_page] if page >= 1 else []",
     "code": "endpoints = {(\"GET\", \"/tasks\"): \"список\", (\"POST\", \"/tasks\"): \"создать\"}\nprint(endpoints[(\"POST\", \"/tasks\")])",
     "output": "создать",
     "remarks": [
      "Не используйте глаголы в адресах.",
-     "Возвращайте правильные коды статуса."
+     "Возвращайте правильные коды статуса.",
+     "Как решать маршрутизатор: ресурс известен? → есть id? → id существует? → выбор по методу.",
+     "Ошибка: page = 0 → отрицательный start возьмёт элементы с конца."
     ],
     "stdin": ""
    },
@@ -1083,14 +1093,18 @@
      "conn.execute(SQL, параметры).",
      "Параметры — через ?, кортежем: (x,).",
      "conn.commit() — сохранить.",
-     "fetchall(), fetchone() — результаты."
+     "fetchall(), fetchone() — результаты.",
+     "Строка результата — кортеж: значение `row[0]`.",
+     "`with conn:` — транзакция: всё или ничего."
     ],
-    "syntax": "import sqlite3\nconn = sqlite3.connect(\"app.db\")\nconn.execute(\"INSERT INTO t VALUES (?)\", (x,))\nconn.commit()",
+    "syntax": "import sqlite3\nconn = sqlite3.connect(\"app.db\")\nconn.execute(\"INSERT INTO t VALUES (?)\", (x,))\nconn.commit()\n\ncur = conn.execute(\"INSERT INTO t (name) VALUES (?)\", (name,))\nnew_id = cur.lastrowid\n\nrow = conn.execute(\"SELECT phone FROM c WHERE name = ?\", (name,)).fetchone()\nphone = row[0] if row else None\n\nwith conn:\n    ...   # ошибка внутри → откат всех изменений",
     "code": "import sqlite3\nc = sqlite3.connect(\":memory:\")\nc.execute(\"CREATE TABLE t (x INTEGER)\")\nc.execute(\"INSERT INTO t VALUES (?)\", (5,))\nprint(c.execute(\"SELECT x * 2 FROM t\").fetchone())",
     "output": "(10,)",
     "remarks": [
      "Никаких f-строк в SQL!",
-     "Без commit изменения потеряются."
+     "Без commit изменения потеряются.",
+     "Ошибка: `(name)` → верно: `(name,)` — кортеж из одного элемента.",
+     "Ошибка: f-строка в SQL → SQL-инъекция; верно: `?`."
     ],
     "stdin": ""
    },
@@ -1379,14 +1393,18 @@
      "COUNT, SUM, AVG, MIN, MAX + GROUP BY.",
      "HAVING — фильтр групп.",
      "JOIN ... ON — соединение таблиц.",
-     "UPDATE/DELETE — всегда с WHERE!"
+     "UPDATE/DELETE — всегда с WHERE!",
+     "Порядок выполнения: FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT.",
+     "WHERE — строки, HAVING — группы."
     ],
-    "syntax": "SELECT cat, COUNT(*) FROM p\nWHERE price > 100\nGROUP BY cat\nORDER BY 2 DESC;",
+    "syntax": "SELECT cat, COUNT(*) FROM p\nWHERE price > 100\nGROUP BY cat\nORDER BY 2 DESC;\n\n-- Без пары в другой таблице\nSELECT u.name FROM users u\nLEFT JOIN orders o ON o.user_id = u.id\nWHERE o.id IS NULL;\n\n-- Топ по сумме\nSELECT u.name, SUM(o.total) AS s FROM users u\nJOIN orders o ON o.user_id = u.id\nGROUP BY u.id HAVING s > 100\nORDER BY s DESC LIMIT 3;",
     "code": "import sqlite3\nd = sqlite3.connect(\":memory:\")\nd.execute(\"CREATE TABLE t (x INTEGER)\")\nd.executemany(\"INSERT INTO t VALUES (?)\", [(1,), (5,), (3,)])\nprint(d.execute(\"SELECT MAX(x), AVG(x) FROM t\").fetchone())",
     "output": "(5, 3.0)",
     "remarks": [
      "Строки — в одинарных кавычках.",
-     "NULL проверяют через IS NULL."
+     "NULL проверяют через IS NULL.",
+     "Ошибка: `= NULL` → верно: `IS NULL`.",
+     "Как решать: наращивайте запрос по одному предложению и запускайте после каждого."
     ],
     "stdin": ""
    },
@@ -1663,14 +1681,17 @@
      "git switch -c ветка, git merge.",
      "git push, git pull, git clone.",
      "Pull request — проверка и слияние кода.",
-     ".gitignore — что не хранить."
+     ".gitignore — что не хранить.",
+     "Рабочая папка → add → индекс → commit → история → push → GitHub."
     ],
-    "syntax": "git add .\ngit commit -m \"Сообщение\"\ngit push",
+    "syntax": "git add .\ngit commit -m \"Сообщение\"\ngit push\n\ngit init\ngit add .\ngit commit -m \"Первая версия\"\ngit remote add origin URL\ngit push -u origin main\n\n# .gitignore\n__pycache__/\n.venv/\n.env\n*.log",
     "code": "print(\"git add . && git commit -m 'Первый коммит'\")",
     "output": "git add . && git commit -m 'Первый коммит'",
     "remarks": [
      "Никогда не коммитьте секреты.",
-     "Маленькие коммиты с понятными сообщениями."
+     "Маленькие коммиты с понятными сообщениями.",
+     "Ошибка: секрет уже в коммите → .gitignore его не удалит; ключ нужно заменить.",
+     "Ошибка: сообщение `fix` или `правки` → пишите, что изменилось."
     ],
     "stdin": ""
    },
@@ -1983,14 +2004,16 @@
      "pip install пакет==версия.",
      "pip freeze > requirements.txt.",
      "pip install -r requirements.txt.",
-     ".venv — в .gitignore."
+     ".venv — в .gitignore.",
+     "Версии сравнивают как списки чисел, выровненные нулями."
     ],
-    "syntax": "python -m venv .venv\nsource .venv/bin/activate\npip install -r requirements.txt",
+    "syntax": "python -m venv .venv\nsource .venv/bin/activate\npip install -r requirements.txt\n\ndef parse(v):\n    return [int(x) for x in v.split(\".\")]\n\na, b = parse(v1), parse(v2)\nn = max(len(a), len(b))\na += [0] * (n - len(a)); b += [0] * (n - len(b))\nresult = (a > b) - (a < b)      # -1, 0 или 1\n\nfor op in (\">=\", \"<=\", \"==\", \"!=\", \">\", \"<\"):   # двухсимвольные первыми\n    if cond.startswith(op):\n        ...",
     "code": "v = \"3.13.0\"\nmajor, minor, patch = map(int, v.split(\".\"))\nprint(major, minor + 1)",
     "output": "3 14",
     "remarks": [
      "Проверяйте названия пакетов.",
-     "Версии сравнивайте как числа."
+     "Версии сравнивайте как числа.",
+     "Ошибка: проверять `>` раньше `>=` → `>=1.2` разберётся как `>` и `=1.2`."
     ],
     "stdin": ""
    },
@@ -2344,14 +2367,17 @@
      "Ключи — в переменных окружения, не в коде.",
      "Лимиты: 429 → пауза и повтор.",
      "timeout + проверка статуса + обработка ошибок.",
-     "Кэш и оффлайн-режим."
+     "Кэш и оффлайн-режим.",
+     "Задержки повторов: `min(cap, base * 2 ** i)`."
     ],
-    "syntax": "key = os.environ.get(\"API_KEY\")\ndata.get(\"поле\", значение_по_умолчанию)",
+    "syntax": "key = os.environ.get(\"API_KEY\")\ndata.get(\"поле\", значение_по_умолчанию)\n\ntemp = resp.get(\"current\", {}).get(\"temperature\")\n\ntoken = os.environ.get(\"SERVICE_TOKEN\")\nif not token:\n    raise RuntimeError(\"Задайте SERVICE_TOKEN\")\n\n# Кэш с TTL\ncached = cache.get(url)\nif cached and now - cached[1] < ttl:\n    return cached[0]",
     "code": "resp = {\"main\": {\"temp\": 21.5}}\nprint(resp.get(\"main\", {}).get(\"temp\"), resp.get(\"wind\", {}).get(\"speed\"))",
     "output": "21.5 None",
     "remarks": [
      "Не публикуйте ключи.",
-     "Не делайте запросы в цикле без пауз."
+     "Не делайте запросы в цикле без пауз.",
+     "Ошибка: `resp[\"a\"][\"b\"]` → KeyError на неполном ответе; верно: цепочка get.",
+     "`raise` без аргументов внутри except повторно выбрасывает пойманную ошибку."
     ],
     "stdin": ""
    },
@@ -2701,14 +2727,16 @@
      "unittest.TestCase, методы test_…",
      "assertEqual, assertTrue, assertRaises.",
      "Проверяйте границы: 0, 1, пусто, отрицательные.",
-     "Arrange — Act — Assert."
+     "Arrange — Act — Assert.",
+     "Проверяйте классы данных: обычный, граница (0, пусто, один элемент), чётная/нечётная длина."
     ],
-    "syntax": "class TestX(unittest.TestCase):\n    def test_case(self):\n        self.assertEqual(f(1), 2)",
+    "syntax": "class TestX(unittest.TestCase):\n    def test_case(self):\n        self.assertEqual(f(1), 2)\n\ncases = [([3, 1, 2], 2), ([7], 7), ([1, 2, 3, 4], 2.5)]\nfor data, expected in cases:\n    got = f(data)\n    print(data, expected, got, \"ok\" if got == expected else \"ОШИБКА\")\n\nwith self.assertRaises(ValueError):\n    withdraw(100, 500)",
     "code": "def double(x):\n    return x * 2\nassert double(0) == 0\nassert double(-3) == -6\nprint(\"все проверки прошли\")",
     "output": "все проверки прошли",
     "remarks": [
      "float — через assertAlmostEqual.",
-     "Тесты должны быть независимыми."
+     "Тесты должны быть независимыми.",
+     "Как решать: посчитайте ожидаемый ответ вручную до запуска функции."
     ],
     "stdin": ""
    },
@@ -2995,14 +3023,17 @@
      "print(f\"{x=}\") — имя и значение.",
      "logging.debug/info/warning/error.",
      "breakpoint() — отладчик.",
-     "Off-by-one, отступы, = и ==."
+     "Off-by-one, отступы, = и ==.",
+     "Найдите первое место, где реальное значение расходится с ожидаемым."
     ],
-    "syntax": "import logging\nlogging.basicConfig(level=logging.DEBUG)\nlogging.debug(\"x=%s\", x)",
+    "syntax": "import logging\nlogging.basicConfig(level=logging.DEBUG)\nlogging.debug(\"x=%s\", x)\n\nfor n in nums:\n    print(\"n =\", n, \"count =\", count)   # отладочная печать\n\n# Симптом → причина\n# нет последнего элемента     → range(1, n) вместо range(1, n + 1)\n# работает только 1 шаг цикла → return/break с лишним отступом\n# пропуски элементов          → удаление во время for\n# результат None              → забыт return",
     "code": "x = [1, 2, 3]\nprint(f\"{len(x)=}, {x[-1]=}\")",
     "output": "len(x)=3, x[-1]=3",
     "remarks": [
      "Меняйте одно место за раз.",
-     "После исправления — тест."
+     "После исправления — тест.",
+     "Ошибка: менять несколько мест сразу → непонятно, что помогло.",
+     "После исправления снова прогоните все проверки."
     ],
     "stdin": ""
    },
