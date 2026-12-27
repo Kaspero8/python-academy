@@ -1,7 +1,7 @@
 // Python Academy для компьютера — главный процесс Electron.
 'use strict';
 
-const { app, BrowserWindow, ipcMain, shell, dialog, nativeTheme, Menu, net } = require('electron');
+const { app, BrowserWindow, ipcMain, shell, dialog, nativeTheme, Menu, net, session } = require('electron');
 const fs = require('node:fs');
 const path = require('node:path');
 const { PythonEngine, findPython } = require('./python');
@@ -284,7 +284,22 @@ app.on('second-instance', () => {
   }
 });
 
+// Разрешения веб-платформы (камера, микрофон, геолокация, уведомления…) интерфейсу не нужны.
+// Оставляем только запись в буфер обмена — кнопка «Скопировать код».
+const ALLOWED_PERMISSIONS = new Set(['clipboard-sanitized-write']);
+function lockDownPermissions() {
+  const ses = session.defaultSession;
+  ses.setPermissionRequestHandler((_wc, permission, callback) => callback(ALLOWED_PERMISSIONS.has(permission)));
+  ses.setPermissionCheckHandler((_wc, permission) => ALLOWED_PERMISSIONS.has(permission));
+}
+
+// Любые другие окна и встроенные webview запрещены: всё содержимое — собственные локальные страницы.
+app.on('web-contents-created', (_e, contents) => {
+  contents.on('will-attach-webview', (ev) => ev.preventDefault());
+});
+
 app.whenReady().then(() => {
+  lockDownPermissions();
   store = new JsonStore(path.join(app.getPath('userData'), 'python-academy.json'));
   engine = new PythonEngine({
     pythonPath: findPython(process.resourcesPath, app.isPackaged),

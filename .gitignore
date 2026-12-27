@@ -9,10 +9,18 @@ captures/
 __pycache__/
 *.pyc
 *.apk
+# Ключи подписи, пароли и токены — никогда не в git
 *.keystore
 *.jks
+*.p12
+*.pfx
+*.pem
+*.key
 keystore.properties
 signing/
+github-secrets*.txt
+.env
+.env.*
 
 # Десктопная версия: зависимости и сборки
 desktop/node_modules/

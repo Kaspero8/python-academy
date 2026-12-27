@@ -34,7 +34,13 @@ class CourseUpdater(private val filesDir: File, private val client: OkHttpClient
         val req = Request.Builder().url(baseUrl + name).header("Accept", "application/json").build()
         client.newCall(req).execute().use { r ->
             if (!r.isSuccessful) error("HTTP ${r.code} для $name")
-            return r.body?.string() ?: error("пустой ответ для $name")
+            val body = r.body ?: error("пустой ответ для $name")
+            // Ограничение размера: испорченный или подменённый ответ не займёт всю память.
+            val bytes = body.source().use { src ->
+                if (src.request(MAX_FILE_BYTES + 1)) error("слишком большой файл $name")
+                src.readByteArray()
+            }
+            return bytes.toString(Charsets.UTF_8)
         }
     }
 
@@ -49,6 +55,10 @@ class CourseUpdater(private val filesDir: File, private val client: OkHttpClient
             if (remote.version <= maxOf(installed.version, pendingVersion)) {
                 return@withContext CourseUpdateResult(installed.version, remote.version, false)
             }
+            // Имена файлов приходят из сети: только «level_01.json»-подобные имена без путей,
+            // иначе запись File(tmp, name) могла бы выйти за пределы папки обновления.
+            remote.levels.forEach { require(isSafeFileName(it.file)) { "недопустимое имя файла курса" } }
+            require(remote.levels.size <= MAX_LEVELS) { "слишком много уровней" }
             val files = remote.levels.associate { it.file to fetch(it.file) }
             // Полная проверка перед установкой: курс должен разбираться и быть непустым.
             val course = ContentRepository.parse(indexText) { files.getValue(it) }
@@ -77,6 +87,14 @@ class CourseUpdater(private val filesDir: File, private val client: OkHttpClient
         const val DIR = "course_update"
         /** Версия формата JSON курса, которую понимает это приложение. */
         const val SUPPORTED_FORMAT = 1
+        /** Не больше 4 МБ на файл (сейчас самый большой уровень — несколько сотен КБ). */
+        const val MAX_FILE_BYTES = 4L * 1024 * 1024
+        const val MAX_LEVELS = 64
+        private val SAFE_NAME = Regex("^[A-Za-z0-9_-]{1,64}\\.json$")
+
+        /** Имя файла уровня из index.json: без «/», «\», «..» и только .json. */
+        fun isSafeFileName(name: String): Boolean = name != "index.json" && SAFE_NAME.matches(name)
+
         const val BASE_URL = "https://raw.githubusercontent.com/Kaspero8/python-academy/main/app/src/main/assets/course/"
 
         fun validate(course: Course) {

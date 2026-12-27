@@ -23,10 +23,10 @@
     "@fontsource/inter": "5.2.6",
     "@fontsource/jetbrains-mono": "5.2.6",
     "codemirror": "6.0.2",
-    "electron": "45.4.1",
-    "electron-builder": "26.0.12",
+    "electron": "45.6.1",
+    "electron-builder": "26.18.0",
     "esbuild": "0.25.5",
-    "preact": "10.26.9"
+    "preact": "10.29.8"
   },
   "build": {
     "appId": "com.pythonacademy.desktop",

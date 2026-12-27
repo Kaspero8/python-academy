@@ -2,8 +2,6 @@ package com.pythonacademy.app.ui.screens
 
 import android.Manifest
 import android.app.TimePickerDialog
-import android.content.Intent
-import android.net.Uri
 import android.os.Build
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -32,6 +30,8 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
+import android.net.Uri
+import com.pythonacademy.app.ui.components.ExternalLinks
 import com.pythonacademy.app.ui.components.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -307,7 +307,7 @@ fun ResourcesScreen(vm: AppViewModel, nav: NavHostController) {
             items.groupBy { it.section }.forEach { (section, list) ->
                 SectionCard(title = section) {
                     list.forEach { r ->
-                        Column(Modifier.fillMaxWidth().clickable { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(r.url))) }.padding(vertical = 4.dp)) {
+                        Column(Modifier.fillMaxWidth().clickable { ExternalLinks.open(context, r.url) }.padding(vertical = 4.dp)) {
                             Text(r.title, color = MaterialTheme.colorScheme.primary)
                             Text(r.url.removePrefix("https://"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
