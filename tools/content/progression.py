@@ -51,7 +51,7 @@ INTRODUCED = {
     "__eq__": "l4_07c", "__add__": "l4_07c", "__mul__": "l4_07c", "__abs__": "l4_07c", "__len__": "l4_07c", "__lt__": "l4_07c",
     "наследование": "l4_08", "super": "l4_08b", "hasattr": "l4_09", "@property": "l4_09b", "@setter": "l4_09c",
     "ABC": "l4_10b", "@abstractmethod": "l4_10b", "iter": "l4_11", "__iter__": "l4_11b", "__next__": "l4_11b",
-    "yield": "l4_12", "yield from": "l4_12b", "@": "l4_13", "@wraps": "l4_13c", "@lru_cache": "l4_13c",
+    "yield": "l4_12", "yield from": "l4_12b", "@": "l4_13", "@wraps": "l4_13c", "wraps": "l4_13c", "@lru_cache": "l4_13c",
     "__enter__": "l4_14", "__exit__": "l4_14", "issubclass": "l4_14", "clear": "l4_14", "update": "l4_14", "@contextmanager": "l4_14b",
 }
 
@@ -148,7 +148,8 @@ def features(code):
                 dec = dec.func if isinstance(dec, ast.Call) else dec
                 name = dec.id if isinstance(dec, ast.Name) else dec.attr
                 known = "@" + name in INTRODUCED
-                out.add("@" + name if known else "@")
+                if name.strip("_"):  # ___ это пропуск в заготовке
+                    out.add("@" + name if known else "@")
             a = node.args
             if a.args or a.vararg or a.kwarg:
                 out.add("параметр")

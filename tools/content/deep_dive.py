@@ -157,7 +157,7 @@ def _extend_note(les, extra):
     n["remarks"] = list(n["remarks"]) + list(extra.get("remarks", []))
 
 
-REWRITTEN = {1, 2, 3}
+REWRITTEN = {1, 2, 3, 4}
 
 
 def add_to(levels):

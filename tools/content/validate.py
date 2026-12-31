@@ -40,6 +40,7 @@ for lv in LEVELS:
         if not (5 <= len(les["tasks"]) <= 10): err(lid, f"tasks count {len(les['tasks'])}")
         if len(les["quiz"]) < 3: err(lid, "quiz < 3")
         if lv["id"] in REWRITTEN and sum(t["difficulty"] == "easy" for t in les["tasks"]) < 3: err(lid, "меньше трёх лёгких задач")
+        if lv["id"] <= 5 and not any(t["kind"] == "complete" for t in les["tasks"]): err(lid, "нет задачи «Допиши код»")
         diffs = {t["difficulty"] for t in les["tasks"]}
         if not {"easy", "medium", "hard"} <= diffs: err(lid, f"difficulties {diffs}")
         for i, e in enumerate(les["examples"]):
