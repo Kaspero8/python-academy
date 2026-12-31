@@ -7,6 +7,7 @@ import android.net.Uri
 import android.os.Build
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -49,6 +50,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.pythonacademy.app.BuildConfig
+import com.pythonacademy.app.PythonAcademyApp
 import com.pythonacademy.app.data.settings.SettingsLabels
 import com.pythonacademy.app.data.settings.UserSettings
 import com.pythonacademy.app.ui.AppViewModel
@@ -88,7 +90,7 @@ fun ProfileScreen(vm: AppViewModel, nav: NavHostController) {
         NavRow(Icons.Default.BarChart, "Статистика", "Время, активность, история тестов") { nav.navigate(Routes.STATS) }
         NavRow(Icons.Default.EmojiEvents, "Достижения", "XP и награды") { nav.navigate(Routes.ACHIEVEMENTS) }
         NavRow(Icons.AutoMirrored.Filled.MenuBook, "Материалы и источники", "Официальная документация Python") { nav.navigate(Routes.RESOURCES) }
-        NavRow(Icons.Default.Settings, "Настройки", "План, тема, напоминания, резервная копия") { nav.navigate(Routes.SETTINGS) }
+        NavRow(Icons.Default.Settings, "Настройки", "План, тема, синхронизация, резервная копия") { nav.navigate(Routes.SETTINGS) }
     }
 }
 
@@ -160,6 +162,7 @@ fun SettingsScreen(vm: AppViewModel, nav: NavHostController) {
                     Switch(checked = set.autoSync, onCheckedChange = { save(set.copy(autoSync = it)) })
                 }
             }
+            CloudSyncCard(vm)
             SectionCard(title = "Резервная копия") {
                 Text("Сохраните прогресс, серию, конспекты и программы в файл — например, перед сменой телефона.", style = MaterialTheme.typography.bodyMedium)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -174,7 +177,7 @@ fun SettingsScreen(vm: AppViewModel, nav: NavHostController) {
                 Text("Python Academy ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.titleSmall)
                 Text("Python выполняется на устройстве с помощью Chaquopy (лицензия MIT) и CPython 3.13 (лицензия PSF).", style = MaterialTheme.typography.bodySmall)
                 Text("Учебные материалы написаны для этого приложения. Ссылки на документацию ведут на docs.python.org (© Python Software Foundation).", style = MaterialTheme.typography.bodySmall)
-                Text("Приложение не собирает личные данные и не использует API-ключи. Интернет нужен только для обновления списка материалов и учебных проектов с API.", style = MaterialTheme.typography.bodySmall)
+                Text("Приложение не собирает личные данные и не использует API-ключи. Интернет нужен для обновления материалов, учебных проектов с API и синхронизации, если вы вошли через Google: тогда прогресс хранится на вашем Google Диске.", style = MaterialTheme.typography.bodySmall)
             }
         }
     }
@@ -257,6 +260,56 @@ private fun SettingRow(label: String, value: String, onClick: () -> Unit) {
         supportingContent = { Text(value) },
         modifier = Modifier.clickable(onClick = onClick),
     )
+}
+
+/** Вход через Google и общий прогресс на телефоне и компьютере. */
+@Composable
+private fun CloudSyncCard(vm: AppViewModel) {
+    val cloud = vm.c.cloud
+    val s by cloud.state.collectAsState()
+    val context = LocalContext.current
+    val appScope = (context.applicationContext as PythonAcademyApp).appScope
+    var login by remember { mutableStateOf(false) }
+    val google = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
+        appScope.launch {
+            cloud.finishSignIn(result.data)
+            login = false
+        }
+    }
+    val signIn: () -> Unit = {
+        login = true
+        appScope.launch {
+            val window = cloud.signIn()
+            if (window != null) google.launch(IntentSenderRequest.Builder(window.intentSender).build()) else login = false
+        }
+    }
+    SectionCard(title = "Синхронизация между устройствами") {
+        if (s.email != null) {
+            Text("Вы вошли как ${s.email}. Войдите в этот же аккаунт на компьютере, и прогресс будет общим.", style = MaterialTheme.typography.bodyMedium)
+            Text(
+                when {
+                    s.busy -> "Синхронизируем…"
+                    s.lastAt > 0 -> "Синхронизировано в ${SimpleDateFormat("HH:mm", Locale.US).format(Date(s.lastAt))}."
+                    else -> "Ещё не синхронизировано после запуска."
+                },
+                style = MaterialTheme.typography.bodySmall,
+            )
+        } else {
+            Text(
+                "Войдите через Google, и уроки, задачи, серия и программы будут одинаковыми на телефоне и компьютере. Прогресс хранится в скрытой папке приложения на вашем Google Диске, другие ваши файлы приложению не видны.",
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
+        s.error?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (s.email == null || s.needLogin) {
+                Button(enabled = !login, onClick = signIn) { Text("Войти через Google") }
+            } else {
+                Button(enabled = !s.busy, onClick = { appScope.launch { cloud.sync() } }) { Text("Синхронизировать") }
+            }
+            if (s.email != null) OutlinedButton(onClick = { appScope.launch { cloud.signOut() } }) { Text("Выйти") }
+        }
+    }
 }
 
 @Composable

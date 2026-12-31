@@ -4,6 +4,8 @@ import android.content.Context
 import android.os.SystemClock
 import android.provider.Settings
 import com.pythonacademy.app.data.backup.BackupManager
+import com.pythonacademy.app.data.cloud.CloudSync
+import com.pythonacademy.app.data.cloud.GoogleAuth
 import com.pythonacademy.app.data.content.ContentRepository
 import com.pythonacademy.app.data.db.AppDatabase
 import com.pythonacademy.app.data.db.MetaEntity
@@ -58,4 +60,5 @@ class AppContainer(context: Context) {
     val daily = DailyRepository(db, content, progress)
     val sync = SyncRepository(db, content, app.filesDir)
     val backup = BackupManager(app, db, settings)
+    val cloud = CloudSync(db, settings, progress, GoogleAuth(app), app.filesDir)
 }

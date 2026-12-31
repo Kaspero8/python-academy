@@ -125,6 +125,8 @@ class TaskViewModel(app: Application, val taskId: String) : AndroidViewModel(app
     val solved = MutableStateFlow(false)
     val hints = MutableStateFlow(0)
     val solutionShown = MutableStateFlow(false)
+    /** Код при открытии: если его не правили, черновик не сохраняем, чтобы не затереть вариант с другого устройства. */
+    private var openedCode: String? = null
 
     init {
         viewModelScope.launch {
@@ -134,6 +136,7 @@ class TaskViewModel(app: Application, val taskId: String) : AndroidViewModel(app
             lesson.value = course.lessonOfTask(taskId)
             val p = c.progress.taskProgress(taskId)
             code.value = TextFieldValue(p?.lastCode?.takeIf { it.isNotBlank() && !t.isPredict } ?: t.starter)
+            openedCode = code.value.text
             attempts.value = p?.attempts ?: 0
             solved.value = p?.solved ?: false
             hints.value = p?.hintsShown ?: 0
@@ -200,6 +203,7 @@ class TaskViewModel(app: Application, val taskId: String) : AndroidViewModel(app
         val t = task.value ?: return
         if (t.isPredict) return
         val text = code.value.text
+        if (text == openedCode) return
         val app = getApplication<PythonAcademyApp>()
         app.appScope.launch { app.container.progress.saveDraft(taskId, l.id, text) }
     }

@@ -61,7 +61,11 @@ jobs:
         run: node scripts/fetch-python.mjs 3.13
       - name: Whole course through the embedded Python
         run: npm test
+      # Вход через Google (docs/google-sync-setup.md). Без секретов сборка проходит, но без синхронизации.
       - name: Build renderer
+        env:
+          PA_GOOGLE_CLIENT_ID: ${{ secrets.PA_GOOGLE_CLIENT_ID }}
+          PA_GOOGLE_CLIENT_SECRET: ${{ secrets.PA_GOOGLE_CLIENT_SECRET }}
         run: npm run build
       - name: Package
         env:

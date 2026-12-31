@@ -1,10 +1,11 @@
 import { useState, useEffect, useRef } from 'preact/hooks';
-import { app, mutate, go, useApp, usePython, applyTheme, toast, save } from '../state.js';
+import { app, mutate, go, useApp, usePython, applyTheme, toast, save, syncNow, syncSignIn, syncSignOut } from '../state.js';
 import {
   summary, dueReviews, activeReviewCount, answerReview, stageLabel, ACHIEVEMENTS, xpLevel, daysWord, today, dateOfDay,
   isActive, searchCourse, programSaved, normalizeData, emptyData, Xp,
 } from '../domain.js';
 import { Card, Button, Emoji, Pill, Header, CodeBlock, Inline, Console, ProgressBar, Empty, Modal, Icon, fmtMinutes, fmtDate } from '../ui.jsx';
+import { keepRestored } from '../sync-merge.js';
 import { CodeEditor } from '../editor.jsx';
 import { NoteView } from './course.jsx';
 import { isCorrect } from './quiz.jsx';
@@ -160,6 +161,8 @@ export function Editor() {
       if (current.id && !name) {
         const p = D.programs.find((x) => x.id === current.id);
         if (p) Object.assign(p, { code, updatedAt: now });
+        // Программу могли удалить на другом устройстве, пока она открыта здесь, — сохраняем заново.
+        else D.programs.push({ ...current, code, createdAt: now, updatedAt: now });
       } else {
         const id = (D.programs.reduce((m, x) => Math.max(m, x.id), 0) || 0) + 1;
         const p = { id, name: name || current.name, code, createdAt: now, updatedAt: now };
@@ -374,7 +377,7 @@ export function Settings() {
     try {
       const parsed = JSON.parse(txt);
       if (parsed.app !== 'python-academy-desktop' || !parsed.data) throw new Error('format');
-      app.D = normalizeData(parsed.data);
+      app.D = keepRestored(normalizeData(parsed.data), app.D);
       save();
       applyTheme(app.D.settings.theme);
       toast({ text: 'Прогресс восстановлен', emoji: 'check' });
@@ -411,6 +414,7 @@ export function Settings() {
         </div>
         <p class="muted small">Масштаб всего интерфейса: Ctrl + «+» / Ctrl + «−», сброс — Ctrl + 0.</p>
       </Card>
+      <SyncCard />
       <Card>
         <h3>Резервная копия</h3>
         <p class="muted">Весь прогресс, программы и настройки — в одном файле. Удобно для переноса на другой компьютер.</p>
@@ -438,7 +442,7 @@ export function Settings() {
           actions={<>
             <Button kind="ghost" onClick={() => setConfirmReset(false)}>Отмена</Button>
             <Button kind="danger" onClick={() => {
-              const keep = { profile: { ...D.profile }, settings: { ...D.settings }, programs: D.programs };
+              const keep = { profile: { ...D.profile }, settings: { ...D.settings }, programs: D.programs, deletedPrograms: D.deletedPrograms, syncRev: D.syncRev, resetAt: Date.now() };
               app.D = { ...emptyData(), ...keep };
               save();
               setConfirmReset(false);
@@ -446,10 +450,37 @@ export function Settings() {
               go('/home');
             }}>Сбросить</Button>
           </>}>
-          <p>Будут удалены пройденные уроки, решения, серия, XP и достижения. Сохранённые программы и настройки останутся. Сначала можно сохранить резервную копию.</p>
+          <p>Будут удалены пройденные уроки, решения, серия, XP и достижения. Сохранённые программы и настройки останутся. Сначала можно сохранить резервную копию.{app.sync.signedIn && ' Вы вошли через Google, поэтому прогресс сбросится на всех ваших устройствах.'}</p>
         </Modal>
       )}
     </div>
+  );
+}
+
+function SyncCard() {
+  const s = app.sync;
+  if (!s.configured) return null;
+  const last = s.lastAt ? new Date(s.lastAt).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) : '';
+  return (
+    <Card>
+      <h3>Синхронизация между устройствами</h3>
+      {s.signedIn ? (
+        <>
+          <p>Вы вошли как <strong>{s.email || 'пользователь Google'}</strong>. Войдите в этот же аккаунт на телефоне, и прогресс будет общим.</p>
+          <p class="muted small">{s.busy ? 'Синхронизируем…' : last ? `Синхронизировано сегодня в ${last}.` : 'Ещё не синхронизировано после запуска.'}</p>
+        </>
+      ) : (
+        <p class="muted">Войдите через Google, и уроки, задачи, серия и программы будут одинаковыми на телефоне и компьютере. Прогресс хранится в скрытой папке приложения на вашем Google Диске, другие ваши файлы приложению не видны.</p>
+      )}
+      {s.login && <p class="muted">Открыли страницу Google в браузере. Выберите аккаунт и разрешите доступ, затем вернитесь сюда.</p>}
+      {s.error && <div class="explain err">{s.error}</div>}
+      <div class="row gap wrap mt">
+        {s.signedIn && !s.needLogin && <Button onClick={() => !s.busy && syncNow()}>Синхронизировать</Button>}
+        {(!s.signedIn || s.needLogin) && !s.login && <Button onClick={syncSignIn}>Войти через Google</Button>}
+        {s.login && <Button kind="ghost" onClick={() => window.pa.sync.cancelLogin()}>Отменить вход</Button>}
+        {s.signedIn && !s.login && <Button kind="ghost" onClick={syncSignOut}>Выйти</Button>}
+      </div>
+    </Card>
   );
 }
 
