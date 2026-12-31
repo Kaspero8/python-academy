@@ -38,6 +38,21 @@ INTRODUCED = {
     "global": "l3_04", "функция в функции": "l3_04b", "nonlocal": "l3_04b", "lambda": "l3_05", "map": "l3_05b",
     "filter": "l3_05c", "isinstance": "l3_06b", "abs": "l3_07", "divmod": "l3_07", "reversed": "l3_07",
     "ord": "l3_07b", "chr": "l3_07b",
+    # уровень 4
+    "try": "l4_02", "pass": "l4_02", "несколько except": "l4_02b", "except as": "l4_02b", "exec": "l4_02b",
+    "else у try": "l4_02c", "finally": "l4_02c", "raise": "l4_01b",
+    "with": "l4_03", "open": "l4_03", "write": "l4_03", "read": "l4_03", "readlines": "l4_03b", "rstrip": "l4_03b",
+    "writer": "l4_04", "writerow": "l4_04", "writerows": "l4_04", "reader": "l4_04", "next": "l4_04",
+    "DictReader": "l4_04b", "StringIO": "l4_04b",
+    "sqrt": "l4_05", "hypot": "l4_05", "ceil": "l4_05", "floor": "l4_05", "Random": "l4_05b", "choice": "l4_05b",
+    "shuffle": "l4_05b", "sample": "l4_05b", "seed": "l4_05b", "date": "l4_05c", "fromisoformat": "l4_05c",
+    "timedelta": "l4_05c", "strftime": "l4_05c", "weekday": "l4_05c", "Counter": "l4_05d", "most_common": "l4_05d",
+    "class": "l4_06", "метод": "l4_06b", "__init__": "l4_07", "__str__": "l4_07b", "__repr__": "l4_07b",
+    "__eq__": "l4_07c", "__add__": "l4_07c", "__mul__": "l4_07c", "__abs__": "l4_07c", "__len__": "l4_07c", "__lt__": "l4_07c",
+    "наследование": "l4_08", "super": "l4_08b", "hasattr": "l4_09", "@property": "l4_09b", "@setter": "l4_09c",
+    "ABC": "l4_10b", "@abstractmethod": "l4_10b", "iter": "l4_11", "__iter__": "l4_11b", "__next__": "l4_11b",
+    "yield": "l4_12", "yield from": "l4_12b", "@": "l4_13", "@wraps": "l4_13c", "@lru_cache": "l4_13c",
+    "__enter__": "l4_14", "__exit__": "l4_14", "issubclass": "l4_14", "clear": "l4_14", "update": "l4_14", "@contextmanager": "l4_14b",
 }
 
 
@@ -76,6 +91,8 @@ def features(code):
 
     inner = {id(n) for f in ast.walk(tree) if isinstance(f, ast.FunctionDef) for n in ast.walk(f) if n is not f}
 
+    methods = {id(n) for c in ast.walk(tree) if isinstance(c, ast.ClassDef) for n in c.body}
+
     def visit(node, in_if, in_loop):
         k = type(node).__name__
         in_def = id(node) in inner
@@ -99,8 +116,39 @@ def features(code):
             out.add("bool")
         elif k == "Constant" and node.value is None:
             out.add("None")
+        elif k == "ClassDef":
+            out.add("class")
+            if node.bases:
+                out.add("наследование")
+                out.update(b.id for b in node.bases if isinstance(b, ast.Name) and b.id == "ABC")
+        elif k == "Try":
+            out.add("try")
+            if len(node.handlers) > 1:
+                out.add("несколько except")
+            if any(h.name for h in node.handlers):
+                out.add("except as")
+            if node.orelse:
+                out.add("else у try")
+            if node.finalbody:
+                out.add("finally")
+        elif k in ("Raise", "Pass", "With", "Yield"):
+            out.add(k.lower())
+        elif k == "YieldFrom":
+            out.add("yield from")
+        elif k in ("ExceptHandler", "withitem"):
+            pass
         elif k == "FunctionDef":
-            out.add("функция в функции" if in_def else "def")
+            if id(node) in methods:
+                out.add("метод")
+                if node.name.startswith("__"):
+                    out.add(node.name)
+            else:
+                out.add("функция в функции" if in_def else "def")
+            for dec in node.decorator_list:
+                dec = dec.func if isinstance(dec, ast.Call) else dec
+                name = dec.id if isinstance(dec, ast.Name) else dec.attr
+                known = "@" + name in INTRODUCED
+                out.add("@" + name if known else "@")
             a = node.args
             if a.args or a.vararg or a.kwarg:
                 out.add("параметр")
@@ -130,7 +178,7 @@ def features(code):
             out.add("import")
         elif k == "Call":
             name = node.func.id if isinstance(node.func, ast.Name) else getattr(node.func, "attr", "?")
-            if name not in own:
+            if name not in own and not name.endswith("Error") and name not in ("Exception", "StopIteration"):
                 out.add("float()" if name == "float" else name)
             if any(kw.arg == "key" for kw in node.keywords) and name not in own:
                 out.add("key")
