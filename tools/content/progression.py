@@ -53,6 +53,13 @@ INTRODUCED = {
     "ABC": "l4_10b", "@abstractmethod": "l4_10b", "iter": "l4_11", "__iter__": "l4_11b", "__next__": "l4_11b",
     "yield": "l4_12", "yield from": "l4_12b", "@": "l4_13", "@wraps": "l4_13c", "wraps": "l4_13c", "@lru_cache": "l4_13c",
     "__enter__": "l4_14", "__exit__": "l4_14", "issubclass": "l4_14", "clear": "l4_14", "update": "l4_14", "@contextmanager": "l4_14b",
+    # уровень 5
+    "loads": "l5_01", "dumps": "l5_01", "load": "l5_01b", "dump": "l5_01b", "urlencode": "l5_02b", "urlparse": "l5_02b",
+    "parse_qsl": "l5_02b", "lstrip": "l5_02b", "urlopen": "l5_02c", "json": "l5_02c", "decode": "l5_02c", "encode": "l5_02c",
+    "connect": "l5_04", "execute": "l5_04", "executemany": "l5_04", "fetchone": "l5_04", "fetchall": "l5_04", "commit": "l5_04b",
+    "fnmatch": "l5_06b", "splitlines": "l5_07b", "assert": "l5_09", "main": "l5_09b", "assertEqual": "l5_09b",
+    "assertTrue": "l5_09b", "assertFalse": "l5_09b", "assertRaises": "l5_09b", "defaultTestLoader": "l5_09b",
+    "basicConfig": "l5_10b", "info": "l5_10b", "warning": "l5_10b", "debug": "l5_10b", "error": "l5_10b",
 }
 
 
@@ -131,7 +138,7 @@ def features(code):
                 out.add("else у try")
             if node.finalbody:
                 out.add("finally")
-        elif k in ("Raise", "Pass", "With", "Yield"):
+        elif k in ("Raise", "Pass", "With", "Yield", "Assert"):
             out.add(k.lower())
         elif k == "YieldFrom":
             out.add("yield from")
