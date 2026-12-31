@@ -1,6 +1,7 @@
 // Состояние приложения: курс, данные прогресса, всплывающие награды, маршрут.
 import { useEffect, useState, useRef, useCallback } from 'preact/hooks';
-import { indexCourse, normalizeData, maintainStreak, isRewardEmpty, addStudyTime } from './domain.js';
+import { indexCourse, normalizeData, maintainStreak, checkAchievements, isRewardEmpty, addStudyTime } from './domain.js';
+import { runSync } from './sync.js';
 
 export const app = {
   course: null,
@@ -11,6 +12,7 @@ export const app = {
   info: null,
   python: null,
   update: null,
+  sync: { configured: false, signedIn: false, email: '', busy: false, lastAt: 0, error: '' },
 };
 const subs = new Set();
 let saveTimer = null;
@@ -41,6 +43,7 @@ export async function boot() {
     applyTheme(app.D.settings.theme);
     app.ready = true;
     save();
+    startSync();
     window.pa.checkUpdate().then((u) => {
       app.update = u;
       notify();
@@ -55,9 +58,106 @@ export async function boot() {
   notify();
 }
 
-export function save() {
+function saveLocal() {
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => window.pa.saveData(app.D), 300);
+  unsynced = true;
+}
+
+export function save() {
+  saveLocal();
+  if (app.sync.signedIn) syncTimer ||= setTimeout(syncNow, SYNC_AFTER_CHANGE);
+}
+
+// ------------------------------------------------------------------ синхронизация через Google Диск
+
+const SYNC_AFTER_CHANGE = 20000; // через сколько после изменения отправлять его
+const SYNC_ON_FOCUS = 60000; // при возвращении в окно, не чаще раза в минуту
+let syncTimer = null;
+let syncRun = null;
+let unsynced = false;
+
+function setSync(patch) {
+  app.sync = { ...app.sync, ...patch };
+  notify();
+}
+
+function unwrap(r) {
+  if (r.error) throw Object.assign(new Error(r.error), { code: r.code });
+  return r.value;
+}
+
+const host = {
+  pull: async () => unwrap(await window.pa.sync.pull()),
+  push: async (text, files) => unwrap(await window.pa.sync.push(text, files)),
+  loadBase: async (rev) => unwrap(await window.pa.sync.loadBase(rev)),
+  saveBase: async (rev, doc) => unwrap(await window.pa.sync.saveBase(rev, doc)),
+};
+
+function stopTimer() {
+  clearTimeout(syncTimer);
+  syncTimer = null;
+}
+
+/** Синхронизирует прогресс. Если синхронизация уже идёт, ждёт её же. */
+export function syncNow() {
+  if (!app.sync.signedIn) return Promise.resolve(false);
+  if (syncRun) return syncRun;
+  stopTimer();
+  unsynced = false;
+  setSync({ busy: true });
+  syncRun = (async () => {
+    try {
+      await runSync(host, () => app.D, async () => {
+        // Заморозки и достижения пересчитываем: на другом устройстве могли закрыться пропуски.
+        maintainStreak(app.D);
+        checkAchievements(app.course, app.D);
+        clearTimeout(saveTimer);
+        await window.pa.saveDataNow(app.D);
+      });
+      setSync({ busy: false, error: '', lastAt: Date.now() });
+      return true;
+    } catch (e) {
+      unsynced = true;
+      setSync({ busy: false, error: e.message, needLogin: e.code === 'login' });
+      return false;
+    } finally {
+      syncRun = null;
+    }
+  })();
+  return syncRun;
+}
+
+export async function syncSignIn() {
+  setSync({ login: true, error: '' });
+  try {
+    const status = unwrap(await window.pa.sync.signIn());
+    setSync({ ...status, login: false, needLogin: false });
+    if (await syncNow()) toast({ text: 'Прогресс синхронизирован', emoji: 'check' });
+  } catch (e) {
+    setSync({ login: false, error: e.code === 'cancelled' ? '' : e.message });
+  }
+}
+
+export async function syncSignOut() {
+  if (syncRun) await syncRun;
+  stopTimer();
+  setSync({ ...(await window.pa.sync.signOut()), error: '', needLogin: false, lastAt: 0 });
+}
+
+async function startSync() {
+  setSync(await window.pa.sync.status());
+  window.addEventListener('focus', () => {
+    if (Date.now() - app.sync.lastAt > SYNC_ON_FOCUS) syncNow();
+  });
+  window.addEventListener('blur', () => unsynced && syncNow());
+  window.pa.sync.onBeforeClose(async () => {
+    // Окно закрывается: отправляем то, что ещё не ушло на Диск.
+    if (syncRun) await syncRun;
+    if (unsynced) await syncNow();
+    window.pa.sync.closed();
+  });
+  syncNow();
 }
 
 /** Изменяет данные прогресса; если функция вернула награду — показывает её. */
@@ -124,7 +224,7 @@ export function startStudyTimer() {
   setInterval(() => {
     if (!app.ready || !document.hasFocus() || Date.now() - lastInput > 120000) return;
     addStudyTime(app.D, 30);
-    save();
+    saveLocal(); // минуты уйдут со следующей синхронизацией, отдельно ради них её не запускаем
     notify();
   }, 30000);
 }

@@ -28,6 +28,7 @@ object WorkScheduler {
     private const val MAINTENANCE = "maintenance"
     private const val REMINDER = "reminder"
     private const val SYNC = "sync"
+    private const val CLOUD = "cloud_sync"
 
     fun scheduleAll(context: Context, s: UserSettings) {
         val wm = WorkManager.getInstance(context)
@@ -61,6 +62,17 @@ object WorkScheduler {
         wm.enqueueUniqueWork(
             REMINDER, ExistingWorkPolicy.REPLACE,
             OneTimeWorkRequestBuilder<ReminderWorker>().setInitialDelay(delay, TimeUnit.MILLISECONDS).build(),
+        )
+    }
+
+    /** Отправляет прогресс на Google Диск после выхода из приложения, как только есть сеть. */
+    fun cloudSync(context: Context) {
+        WorkManager.getInstance(context).enqueueUniqueWork(
+            CLOUD, ExistingWorkPolicy.REPLACE,
+            OneTimeWorkRequestBuilder<CloudSyncWorker>()
+                .setInitialDelay(3, TimeUnit.SECONDS)
+                .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+                .build(),
         )
     }
 
@@ -114,6 +126,11 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
         val report = c.sync.sync(c.clock.nowMs())
         return if (report.added == 0 && report.latestPython == null && runAttemptCount < 3) Result.retry() else Result.success()
     }
+}
+
+class CloudSyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
+    override suspend fun doWork(): Result =
+        if (applicationContext.container.cloud.sync() || runAttemptCount >= 5) Result.success() else Result.retry()
 }
 
 /** После перезагрузки, смены времени или часового пояса — перепланировать работу и обновить виджеты. */

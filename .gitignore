@@ -20,4 +20,4 @@ desktop/dist/
 desktop/gen/
 desktop/pyrt/
 desktop/release/
-desktop/test/.domain.mjs
+desktop/test/.*.mjs

@@ -1,11 +1,12 @@
 // Python Academy для компьютера — главный процесс Electron.
 'use strict';
 
-const { app, BrowserWindow, ipcMain, shell, dialog, nativeTheme, Menu, net } = require('electron');
+const { app, BrowserWindow, ipcMain, shell, dialog, nativeTheme, Menu, net, safeStorage } = require('electron');
 const fs = require('node:fs');
 const path = require('node:path');
 const { PythonEngine, findPython } = require('./python');
 const { JsonStore } = require('./store');
+const { GoogleSync } = require('./google');
 
 // ---------------------------------------------------------------- Linux / Wayland
 if (process.platform === 'linux') {
@@ -39,6 +40,9 @@ const runnerDir = path.join(resources, app.isPackaged ? 'runner' : 'python');
 let win = null;
 let store = null;
 let engine = null;
+let google = null;
+let quitting = false;
+let closing = false; // окно ждёт последней синхронизации перед закрытием
 
 function createWindow() {
   const settings = store.get().settings || {};
@@ -88,10 +92,59 @@ function createWindow() {
     const b = win.getNormalBounds();
     store.update((s) => ({ ...s, window: { ...b, maximized: win.isMaximized() } }));
   };
-  win.on('close', saveBounds);
+  win.on('close', (e) => {
+    saveBounds();
+    // Последние решённые задачи отправляем на Диск перед выходом, но не дольше нескольких секунд.
+    if (closing || !google.status().signedIn) return;
+    e.preventDefault();
+    closing = true;
+    win.hide();
+    win.webContents.send('sync:beforeClose');
+    setTimeout(finishClose, 8000);
+  });
   win.on('closed', () => {
     engine.stopAll();
     win = null;
+    closing = false;
+    if (quitting) app.quit();
+  });
+}
+
+function finishClose() {
+  if (closing && win && !win.isDestroyed()) win.close();
+}
+
+/** Ответ для интерфейса: ошибка передаётся данными, чтобы не терялся её вид (нет связи, нужен вход). */
+const answer = (fn) => async (_e, ...args) => {
+  try {
+    return { value: await fn(...args) };
+  } catch (e) {
+    return { error: String(e?.message || e), code: e?.code || '' };
+  }
+};
+
+function createGoogle() {
+  let client = null;
+  try {
+    client = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'dist', 'google-client.json'), 'utf8'));
+  } catch {
+    /* сборка без входа через Google (например, форк) */
+  }
+  // Проверка на поддельном Google без настоящего аккаунта — только при запуске из исходников.
+  const endpoints = !app.isPackaged && process.env.PA_GOOGLE_ENDPOINTS ? JSON.parse(process.env.PA_GOOGLE_ENDPOINTS) : undefined;
+  const encrypted = safeStorage.isEncryptionAvailable();
+  return new GoogleSync({
+    client,
+    endpoints,
+    dir: app.getPath('userData'),
+    fetch: (url, init) => net.fetch(url, init),
+    openUrl: (url) => shell.openExternal(url),
+    cipher: encrypted
+      ? {
+          encrypt: (s) => safeStorage.encryptString(s).toString('base64'),
+          decrypt: (s) => safeStorage.decryptString(Buffer.from(s, 'base64')),
+        }
+      : null,
   });
 }
 
@@ -149,6 +202,33 @@ function registerIpc() {
     store.update((s) => ({ ...s, data }));
     return true;
   });
+  // То же, но сразу на диск: синхронизации важно, чтобы прогресс записался раньше её отметки.
+  ipcMain.handle('store:saveNow', (_e, data) => {
+    store.update((s) => ({ ...s, data }));
+    store.flush();
+    return true;
+  });
+
+  ipcMain.handle('sync:status', () => google.status());
+  ipcMain.handle('sync:signIn', answer(async () => {
+    const status = await google.signIn();
+    if (win) {
+      if (win.isMinimized()) win.restore();
+      win.focus();
+    }
+    return status;
+  }));
+  ipcMain.handle('sync:cancelLogin', () => google.cancelLogin());
+  ipcMain.handle('sync:signOut', () => {
+    google.signOut();
+    return google.status();
+  });
+  ipcMain.handle('sync:pull', answer(() => google.pull()));
+  ipcMain.handle('sync:push', answer((text, files) => google.push(String(text), files)));
+  ipcMain.handle('sync:loadBase', answer((rev) => google.loadBase(rev)));
+  ipcMain.handle('sync:saveBase', answer((rev, doc) => google.saveBase(rev, doc)));
+  ipcMain.on('sync:closed', finishClose);
+
   ipcMain.handle('settings:theme', (_e, theme) => {
     nativeTheme.themeSource = ['light', 'dark'].includes(theme) ? theme : 'system';
     store.update((s) => ({ ...s, settings: { ...(s.settings || {}), theme } }));
@@ -279,6 +359,12 @@ async function checkForUpdate() {
 
 app.on('second-instance', () => {
   if (win) {
+    if (closing) {
+      // Приложение открыли снова, пока оно досинхронизировалось перед выходом.
+      closing = false;
+      quitting = false;
+      win.show();
+    }
     if (win.isMinimized()) win.restore();
     win.focus();
   }
@@ -291,6 +377,7 @@ app.whenReady().then(() => {
     runnerDir,
     sandboxDir: path.join(app.getPath('userData'), 'programs-sandbox'),
   });
+  google = createGoogle();
   buildMenu();
   registerIpc();
   createWindow();
@@ -304,6 +391,7 @@ app.on('window-all-closed', () => {
 });
 
 app.on('before-quit', () => {
+  quitting = true;
   if (engine) engine.stopAll();
   if (store) store.flush();
 });

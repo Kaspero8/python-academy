@@ -15,6 +15,7 @@ import com.pythonacademy.app.ui.navigation.AppRoot
 import com.pythonacademy.app.ui.navigation.DeepLink
 import com.pythonacademy.app.ui.theme.PythonAcademyTheme
 import com.pythonacademy.app.widget.WidgetUpdater
+import com.pythonacademy.app.work.WorkScheduler
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
@@ -59,6 +60,8 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         resumedAt = SystemClock.elapsedRealtime()
         vm.refreshDay()
+        val app = application as PythonAcademyApp
+        app.appScope.launch { app.container.cloud.onOpen() }
     }
 
     override fun onPause() {
@@ -67,6 +70,8 @@ class MainActivity : ComponentActivity() {
         val seconds = (SystemClock.elapsedRealtime() - resumedAt) / 1000
         if (resumedAt > 0 && seconds > 0) vm.addStudyTime(seconds)
         resumedAt = 0
+        // Последние изменения отправит фоновая задача: само приложение система может сразу остановить.
+        if (vm.c.cloud.state.value.email != null) WorkScheduler.cloudSync(applicationContext)
         lifecycleScope.launch { WidgetUpdater.updateAll(applicationContext) }
     }
 }

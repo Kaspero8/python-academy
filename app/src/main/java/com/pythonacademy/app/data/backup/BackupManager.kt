@@ -3,6 +3,7 @@ package com.pythonacademy.app.data.backup
 import android.content.Context
 import android.net.Uri
 import androidx.room.withTransaction
+import com.pythonacademy.app.data.cloud.ProgressStore
 import com.pythonacademy.app.data.db.AchievementEntity
 import com.pythonacademy.app.data.db.ActivityEventEntity
 import com.pythonacademy.app.data.db.AppDatabase
@@ -46,6 +47,8 @@ data class Backup(
 class BackupManager(private val context: Context, private val db: AppDatabase, private val settings: SettingsRepository) {
     private val json = Json { ignoreUnknownKeys = true; prettyPrint = false; encodeDefaults = true }
 
+    private fun isDeviceOnly(m: MetaEntity) = m.key.startsWith("clock_") || m.key.startsWith(ProgressStore.PREFIX)
+
     suspend fun createJson(now: Long): String = withContext(Dispatchers.IO) {
         val b = Backup(
             createdAt = now,
@@ -53,8 +56,8 @@ class BackupManager(private val context: Context, private val db: AppDatabase, p
             lessons = db.lessons().all(), tasks = db.tasks().all(), notes = db.notes().all(),
             quizzes = db.quizzes().all(), events = db.events().all(), days = db.days().all(),
             achievements = db.achievements().all(), programs = db.programs().all(), daily = db.daily().all(),
-            // Доверенное время не переносим: оно привязано к конкретному устройству.
-            meta = db.meta().all().filter { !it.key.startsWith("clock_") },
+            // Доверенное время и вход в Google не переносим: они привязаны к конкретному устройству.
+            meta = db.meta().all().filter { !isDeviceOnly(it) },
             reviews = db.reviews().all(),
         )
         json.encodeToString(Backup.serializer(), b)
@@ -90,8 +93,9 @@ class BackupManager(private val context: Context, private val db: AppDatabase, p
             db.programs().clear(); db.programs().insertAll(b.programs)
             db.daily().clear(); db.daily().insertAll(b.daily)
             db.reviews().clear(); db.reviews().insertAll(b.reviews)
-            val clock = db.meta().all().filter { it.key.startsWith("clock_") }
-            db.meta().clear(); db.meta().insertAll(b.meta.filter { !it.key.startsWith("clock_") } + clock)
+            val own = db.meta().all().filter { isDeviceOnly(it) }
+            db.meta().clear(); db.meta().insertAll(b.meta.filter { !isDeviceOnly(it) } + own)
+            ProgressStore(db).keepRestored(System.currentTimeMillis())
         }
         settings.save(b.settings.copy(onboardingDone = true))
     }

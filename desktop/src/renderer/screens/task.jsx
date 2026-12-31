@@ -28,6 +28,7 @@ function TaskInner({ task: t, lesson }) {
   const py = usePython();
   const codeRef = useRef(code);
   codeRef.current = code;
+  const draftRef = useRef(code);
 
   const attempts = tp?.attempts || 0;
   const solved = !!tp?.solved;
@@ -38,10 +39,16 @@ function TaskInner({ task: t, lesson }) {
   // Черновик сохраняется при уходе со страницы и раз в несколько секунд.
   useEffect(() => {
     if (isPredict) return;
-    const timer = setInterval(() => mutate((D) => saveDraft(D, t.id, lesson.id, codeRef.current)), 5000);
+    // Только если код правили: иначе открытая задача затирала бы черновик с другого устройства.
+    const saveIfEdited = () => {
+      if (codeRef.current === draftRef.current) return;
+      draftRef.current = codeRef.current;
+      mutate((D) => saveDraft(D, t.id, lesson.id, codeRef.current));
+    };
+    const timer = setInterval(saveIfEdited, 5000);
     return () => {
       clearInterval(timer);
-      mutate((D) => saveDraft(D, t.id, lesson.id, codeRef.current));
+      saveIfEdited();
     };
   }, []);
 

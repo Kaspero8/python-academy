@@ -20,11 +20,16 @@ class PythonAcademyApp : Application() {
         // В процессе :python работает только интерпретатор — база, виджеты и фоновые задачи там не нужны.
         if (isPythonProcess()) return
         container = AppContainer(this)
-        container.progress.onChanged = { WidgetUpdater.updateAll(this) }
+        container.progress.onChanged = {
+            WidgetUpdater.updateAll(this)
+            container.cloud.soon(appScope)
+        }
+        container.cloud.onApplied = { WidgetUpdater.updateAll(this) }
         Notifications.createChannels(this)
         appScope.launch {
             container.sync.ensureBuiltIn()
             container.progress.maintainStreak()
+            container.cloud.load()
             WorkScheduler.scheduleAll(this@PythonAcademyApp, container.settings.current())
         }
     }
