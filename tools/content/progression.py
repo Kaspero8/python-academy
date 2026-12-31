@@ -32,6 +32,12 @@ INTRODUCED = {
     "items": "l2_07c", "setdefault": "l2_07e", "enumerate": "l2_08", "zip": "l2_08b", "list": "l2_08b", "dict": "l2_08b",
     "списковое включение": "l2_08c", "включение с if": "l2_08d", "включение словаря": "l2_08d",
     "key": "l2_08e", "any": "l2_08f", "all": "l2_08f", "генератор в скобках": "l2_08f",
+    # уровень 3
+    "def": "l3_01", "параметр": "l3_02", "return": "l3_02b", "None": "l3_02b", "is": "l3_02b", "x if y else z": "l3_02d",
+    "значение по умолчанию": "l3_03", "именованный аргумент": "l3_03", "*args": "l3_03b", "**kwargs": "l3_03c",
+    "global": "l3_04", "функция в функции": "l3_04b", "nonlocal": "l3_04b", "lambda": "l3_05", "map": "l3_05b",
+    "filter": "l3_05c", "isinstance": "l3_06b", "abs": "l3_07", "divmod": "l3_07", "reversed": "l3_07",
+    "ord": "l3_07b", "chr": "l3_07b",
 }
 
 
@@ -68,8 +74,11 @@ def features(code):
     def in_target(node):
         return id(node) in swaps
 
+    inner = {id(n) for f in ast.walk(tree) if isinstance(f, ast.FunctionDef) for n in ast.walk(f) if n is not f}
+
     def visit(node, in_if, in_loop):
         k = type(node).__name__
+        in_def = id(node) in inner
         if k == "Assign":
             target = node.targets[0]
             if isinstance(target, ast.Tuple):
@@ -88,12 +97,31 @@ def features(code):
                 out.add("строка * число")
         elif k == "Constant" and isinstance(node.value, bool):
             out.add("bool")
+        elif k == "Constant" and node.value is None:
+            out.add("None")
+        elif k == "FunctionDef":
+            out.add("функция в функции" if in_def else "def")
+            a = node.args
+            if a.args or a.vararg or a.kwarg:
+                out.add("параметр")
+            if a.defaults or a.kwonlyargs:
+                out.add("значение по умолчанию")
+            if a.vararg:
+                out.add("*args")
+            if a.kwarg:
+                out.add("**kwargs")
+        elif k in ("Return", "Global", "Nonlocal"):
+            out.add(k.lower())
+        elif k == "IfExp":
+            out.add("x if y else z")
+        elif k in ("arguments", "arg"):
+            pass
         elif k == "Constant" and isinstance(node.value, float):
             out.add("float")
         elif k == "JoinedStr":
             out.add("f-строка")
         elif k == "Compare":
-            out.add("in" if isinstance(node.ops[0], (ast.In, ast.NotIn)) else "сравнение")
+            out.add("in" if isinstance(node.ops[0], (ast.In, ast.NotIn)) else "is" if isinstance(node.ops[0], (ast.Is, ast.IsNot)) else "сравнение")
         elif k == "BoolOp" or (k == "UnaryOp" and isinstance(node.op, ast.Not)):
             out.add("and/or/not")
         elif k in ("Break", "Continue"):
@@ -104,8 +132,12 @@ def features(code):
             name = node.func.id if isinstance(node.func, ast.Name) else getattr(node.func, "attr", "?")
             if name not in own:
                 out.add("float()" if name == "float" else name)
-            if any(kw.arg == "key" for kw in node.keywords):
+            if any(kw.arg == "key" for kw in node.keywords) and name not in own:
                 out.add("key")
+            if any(kw.arg for kw in node.keywords) and name in own:
+                out.add("именованный аргумент")
+            if any(kw.arg is None for kw in node.keywords):
+                out.add("**kwargs")
             if name == "print" and len(node.args) > 1:
                 out.add("несколько значений в print")
             if any(kw.arg in ("sep", "end") for kw in node.keywords):
