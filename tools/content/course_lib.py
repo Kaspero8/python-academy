@@ -113,3 +113,42 @@ PY_DOCS_LICENSE = "Документация Python © Python Software Foundation
 
 def docs(title, path):
     return src(title, "https://docs.python.org/3/" + path, PY_DOCS_LICENSE)
+
+
+# ---------------------------------------------------------------- короткая запись задач
+PROMPT_TAIL = "\n\nЗамените каждый `___` на нужный код. Остальные строки менять не нужно."
+
+
+def _tests(items):
+    """("ввод", "вывод"), ("ввод", "вывод", True) — скрытый тест, "assert ..." — проверка кода."""
+    out = []
+    for t in items:
+        if isinstance(t, dict):
+            out.append(t)
+        elif isinstance(t, str):
+            out.append(asrt(t))
+        else:
+            out.append(io(t[0], t[1], hidden=len(t) > 2))
+    return out
+
+
+def write(id, difficulty, title, prompt, solution, tests, hints, starter=""):
+    return task(id, difficulty, "write", title, prompt, solution, _tests(tests), hints, starter=starter)
+
+
+def practical(id, title, prompt, solution, tests, hints):
+    return task(id, "hard", "practical", title, prompt, solution, _tests(tests), hints)
+
+
+def fill(id, difficulty, title, prompt, starter, solution, tests, hints):
+    return task(id, difficulty, "complete", title, d(prompt) + PROMPT_TAIL, solution, _tests(tests), hints, starter=starter)
+
+
+def fix(id, difficulty, title, prompt, starter, solution, tests, hints):
+    return task(id, difficulty, "fix", title, prompt, solution, _tests(tests), hints, starter=starter)
+
+
+def changed(t, **fields):
+    """Прежняя задача с упрощённым решением или подсказками. id, а с ним и прогресс, остаётся."""
+    assert not {"id", "tests"} & set(fields), t["id"]
+    return {**t, **fields}

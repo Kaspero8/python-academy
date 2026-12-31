@@ -277,7 +277,10 @@ TASKS = [
 def add_to(levels):
     """Добавляет задачи «Допиши код» в уроки (вызывается из build.load_levels)."""
     by_lesson = {l["id"]: l for lv in levels for l in lv["lessons"]}
+    from deep_dive import REWRITTEN
     for lesson_id, t in TASKS:
+        if int(lesson_id[1]) in REWRITTEN:
+            continue
         lesson = by_lesson[lesson_id]
         n = len(lesson["tasks"]) + 1
         task_id = f"{lesson_id}_t{n}"

@@ -1,5 +1,5 @@
 """
-Проверка «в коде только пройденное» для уровня 1.
+Проверка «в коде только пройденное».
 
 Для каждой конструкции и функции указан урок, где её объясняют. Если пример,
 решение, заготовка или вопрос теста использует её раньше, validate.py сообщит об ошибке.
@@ -17,7 +17,41 @@ INTRODUCED = {
     # функции
     "print": "l1_01", "input": "l1_05", "int": "l1_05b", "type": "l1_07b", "len": "l1_07b",
     "float()": "l1_08", "str": "l1_08", "round": "l1_08", "range": "l1_13", "randint": "l1_16",
+    # уровень 2
+    "список": "l2_01", "индекс": "l2_01", "замена элемента": "l2_01b", "append": "l2_01b", "in": "l2_01b",
+    "sum": "l2_01c", "max": "l2_01c", "min": "l2_01c", "print(*a)": "l2_01d",
+    "split": "l2_01e", "индекс с конца": "l2_02", "срез": "l2_02b", "срез с шагом": "l2_02c",
+    "insert": "l2_03", "remove": "l2_03", "pop": "l2_03", "del": "l2_03", "sort": "l2_03b", "sorted": "l2_03b",
+    "count": "l2_03c", "index": "l2_03c", "copy": "l2_03d",
+    "upper": "l2_04", "lower": "l2_02c", "capitalize": "l2_04", "title": "l2_04", "strip": "l2_04",
+    "replace": "l2_04b", "find": "l2_04b", "startswith": "l2_04b", "endswith": "l2_04b", "join": "l2_04c",
+    "isdigit": "l2_04d", "isalpha": "l2_04d", "isupper": "l2_04d", "islower": "l2_04d", "isalnum": "l2_04d",
+    "кортеж": "l2_05", "распаковка": "l2_05b", "распаковка в цикле": "l2_05b", "*rest": "l2_05b",
+    "множество": "l2_06", "set": "l2_06", "add": "l2_06", "discard": "l2_06",
+    "операции множеств": "l2_06b", "словарь": "l2_07", "get": "l2_07b", "keys": "l2_07c", "values": "l2_07c",
+    "items": "l2_07c", "setdefault": "l2_07e", "enumerate": "l2_08", "zip": "l2_08b", "list": "l2_08b", "dict": "l2_08b",
+    "списковое включение": "l2_08c", "включение с if": "l2_08d", "включение словаря": "l2_08d",
+    "key": "l2_08e", "any": "l2_08f", "all": "l2_08f", "генератор в скобках": "l2_08f",
 }
+
+
+# «Найди ошибку»: заготовка нарочно использует непройденное (запятая вместо точки, ^ вместо **, {} вместо set()).
+WRONG_ON_PURPOSE = {"l1_07_t4", "l1_09_t5", "l2_06_t4"}
+
+
+def _own_names(tree):
+    """Имена, которые код определяет сам: их не нужно искать в курсе."""
+    names = set()
+    for n in ast.walk(tree):
+        if isinstance(n, (ast.FunctionDef, ast.ClassDef)):
+            names.add(n.name)
+        elif isinstance(n, ast.arg):
+            names.add(n.arg)
+        elif isinstance(n, ast.Name) and isinstance(n.ctx, ast.Store):
+            names.add(n.id)
+        elif isinstance(n, ast.Attribute) and isinstance(n.ctx, ast.Store):
+            names.add(n.attr)
+    return names
 
 
 def features(code):
@@ -27,11 +61,21 @@ def features(code):
     except SyntaxError:
         return set()
     out = set()
+    own = _own_names(tree)
+
+    swaps = {id(n.value) for n in ast.walk(tree) if isinstance(n, ast.Assign) and isinstance(n.targets[0], ast.Tuple)}
+
+    def in_target(node):
+        return id(node) in swaps
 
     def visit(node, in_if, in_loop):
         k = type(node).__name__
         if k == "Assign":
-            out.add("обмен a, b" if isinstance(node.targets[0], ast.Tuple) else "переменная")
+            target = node.targets[0]
+            if isinstance(target, ast.Tuple):
+                out.add("обмен a, b" if isinstance(node.value, ast.Tuple) and len(node.value.elts) == len(target.elts) else "распаковка")
+            else:
+                out.add("замена элемента" if isinstance(target, ast.Subscript) else "переменная")
         elif k == "AugAssign":
             out.add("+=")
         elif k == "BinOp":
@@ -49,7 +93,7 @@ def features(code):
         elif k == "JoinedStr":
             out.add("f-строка")
         elif k == "Compare":
-            out.add("сравнение")
+            out.add("in" if isinstance(node.ops[0], (ast.In, ast.NotIn)) else "сравнение")
         elif k == "BoolOp" or (k == "UnaryOp" and isinstance(node.op, ast.Not)):
             out.add("and/or/not")
         elif k in ("Break", "Continue"):
@@ -58,12 +102,51 @@ def features(code):
             out.add("import")
         elif k == "Call":
             name = node.func.id if isinstance(node.func, ast.Name) else getattr(node.func, "attr", "?")
-            out.add("float()" if name == "float" else name)
+            if name not in own:
+                out.add("float()" if name == "float" else name)
+            if any(kw.arg == "key" for kw in node.keywords):
+                out.add("key")
             if name == "print" and len(node.args) > 1:
                 out.add("несколько значений в print")
             if any(kw.arg in ("sep", "end") for kw in node.keywords):
                 out.add("sep/end")
-        elif k in ("Module", "Expr", "Name", "Load", "Store", "If", "For", "While", "Tuple", "Constant", "Attribute", "UnaryOp",
+        elif k == "List":
+            out.add("список")
+        elif k == "Dict":
+            out.add("словарь")
+        elif k == "Set":
+            out.add("множество")
+        elif k == "Delete":
+            out.add("del")
+        elif k == "Lambda":
+            out.add("lambda")
+        elif k == "Subscript":
+            i = node.slice
+            if isinstance(i, ast.Slice):
+                out.add("срез с шагом" if i.step else "срез")
+            elif isinstance(i, ast.UnaryOp):
+                out.add("индекс с конца")
+            else:
+                out.add("индекс")
+        elif k == "Slice":
+            pass
+        elif k == "Starred":
+            out.add("*rest" if isinstance(node.ctx, ast.Store) else "print(*a)")
+        elif k == "Tuple":
+            if isinstance(node.ctx, ast.Load) and not in_target(node):
+                out.add("кортеж")
+        elif k in ("ListComp", "DictComp", "SetComp", "GeneratorExp"):
+            if k == "GeneratorExp":
+                out.add("генератор в скобках")
+            elif k == "ListComp":
+                out.add("включение с if" if node.generators[0].ifs else "списковое включение")
+            else:
+                out.add("включение словаря")
+        elif k == "comprehension":
+            pass
+        elif k == "BitOr" or k == "BitAnd" or k == "BitXor":
+            out.add("операции множеств")
+        elif k in ("Module", "Expr", "Name", "Load", "Store", "Del", "If", "For", "While", "Constant", "Attribute", "UnaryOp",
                    "USub", "keyword", "FormattedValue", "alias") or isinstance(node, (ast.operator, ast.cmpop, ast.boolop, ast.unaryop)):
             pass
         else:
@@ -85,6 +168,8 @@ def features(code):
             out.add("вложенный цикл" if in_loop else k.lower())
             if node.orelse:
                 out.add("else у цикла")
+            if k == "For" and isinstance(node.target, ast.Tuple):
+                out.add("распаковка в цикле")
             for c in ast.iter_child_nodes(node):
                 visit(c, False, True)
             return
@@ -95,25 +180,33 @@ def features(code):
     return out
 
 
-def check(level, err, allow=()):
-    order = {l["id"]: i for i, l in enumerate(level["lessons"])}
-    assert set(INTRODUCED.values()) <= set(order)
-    for les in level["lessons"]:
-        codes = [(f"пример {i + 1}", e["code"]) for i, e in enumerate(les["examples"])]
-        codes.append(("конспект", les["note"]["code"]))
-        codes += [(t["id"], t["solution"]) for t in les["tasks"]]
-        # В заготовках бывают нарочные опечатки (Print) и пропуски ___, поэтому незнакомые имена там не проверяем.
-        codes += [(t["id"] + ", заготовка", t["starter"]) for t in les["tasks"]]
-        codes += [(f"вопрос {i + 1}", x["code"]) for i, x in enumerate(les["quiz"]) if x["code"]]
-        # Блоки кода внутри теории
-        parts = les["theory"].split("```")
-        codes += [(f"теория, блок {i // 2 + 1}", c) for i, c in enumerate(parts) if i % 2]
-        for where, code in codes:
-            for f in features(code):
-                at = INTRODUCED.get(f)
-                if at is None and where.endswith("заготовка"):
-                    continue
-                if at is None:
-                    err(les["id"], f"{where}: «{f}» не объясняется в уровне 1")
-                elif order[at] > order[les["id"]]:
-                    err(les["id"], f"{where}: «{f}» объясняется позже, в уроке {at}")
+def check(levels, err):
+    """levels — уровни по порядку. Проверяются уроки, для которых в INTRODUCED есть раздел."""
+    order = {}
+    for lv in levels:
+        for les in lv["lessons"]:
+            order[les["id"]] = len(order)
+    missing = set(INTRODUCED.values()) - set(order)
+    assert not missing, missing
+    for lv in levels:
+        for les in lv["lessons"]:
+            for where, code in _codes(les):
+                for f in sorted(features(code)):
+                    at = INTRODUCED.get(f)
+                    if at is None:
+                        # В заготовках бывают нарочные опечатки (Print) и пропуски ___, незнакомые имена там не проверяем.
+                        if not where.endswith("заготовка"):
+                            err(les["id"], f"{where}: «{f}» нигде не объясняется")
+                    elif order[at] > order[les["id"]]:
+                        err(les["id"], f"{where}: «{f}» объясняется позже, в уроке {at}")
+
+
+def _codes(les):
+    out = [(f"пример {i + 1}", e["code"]) for i, e in enumerate(les["examples"])]
+    out.append(("конспект", les["note"]["code"]))
+    out += [(t["id"], t["solution"]) for t in les["tasks"]]
+    out += [(t["id"] + ", заготовка", t["starter"]) for t in les["tasks"] if t["id"] not in WRONG_ON_PURPOSE]
+    out += [(f"вопрос {i + 1}", x["code"]) for i, x in enumerate(les["quiz"]) if x["code"]]
+    # Блоки кода внутри теории
+    out += [(f"теория, блок {i // 2 + 1}", c) for i, c in enumerate(les["theory"].split("```")) if i % 2]
+    return out

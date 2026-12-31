@@ -5,7 +5,6 @@
 в другие уроки. Здесь задачи лежат по своим id, а level1.py выбирает нужные.
 Менять id нельзя: к ним привязан прогресс учеников.
 """
-from complete_tasks import PROMPT_TAIL
 from course_lib import *
 
 _TASKS = [

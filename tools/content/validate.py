@@ -1,10 +1,11 @@
 """
 Проверка курса настоящим интерпретатором: python3 validate.py
+(или быстрее, только нужные уровни: python3 validate.py 2 3)
 - каждый пример выполняется, вывод сравнивается с указанным;
 - каждое эталонное решение проходит все тесты;
 - код в заданиях «Найди ошибку»/«Дополни» не проходит тесты (ошибка действительно есть);
 - ответы «Предскажи вывод» и текстовые вопросы тестов совпадают с реальным выводом;
-- уровень 1: в коде только то, что уже объяснили (progression.py);
+- в коде только то, что уже объяснили (progression.py);
 - структура: 5–10 заданий, 3+ вопросов, уникальные id, объяснения строк примеров.
 """
 import json, os, sys, tempfile
@@ -14,6 +15,7 @@ sys.path.insert(0, os.path.join(HERE, "..", "..", "app", "src", "main", "python"
 import pa_runner
 from build import load_levels
 import progression
+from deep_dive import REWRITTEN
 
 pa_runner.set_sandbox(tempfile.mkdtemp())
 errors = []
@@ -26,7 +28,10 @@ def err(where, msg):
 
 
 LEVELS = load_levels()
+only = {int(a) for a in sys.argv[1:]}
 for lv in LEVELS:
+    if only and lv["id"] not in only:
+        continue
     for les in lv["lessons"]:
         lid = les["id"]
         stats["lessons"] += 1
@@ -34,7 +39,7 @@ for lv in LEVELS:
         ids.add(lid)
         if not (5 <= len(les["tasks"]) <= 10): err(lid, f"tasks count {len(les['tasks'])}")
         if len(les["quiz"]) < 3: err(lid, "quiz < 3")
-        if lv["id"] == 1 and sum(t["difficulty"] == "easy" for t in les["tasks"]) < 3: err(lid, "меньше трёх лёгких задач")
+        if lv["id"] in REWRITTEN and sum(t["difficulty"] == "easy" for t in les["tasks"]) < 3: err(lid, "меньше трёх лёгких задач")
         diffs = {t["difficulty"] for t in les["tasks"]}
         if not {"easy", "medium", "hard"} <= diffs: err(lid, f"difficulties {diffs}")
         for i, e in enumerate(les["examples"]):
@@ -75,7 +80,7 @@ for lv in LEVELS:
                 if pa_runner.normalize_output(r["stdout"]) != pa_runner.normalize_output(qq["answer"]):
                     err(f"{lid} quiz {qi+1}", f"answer {qq['answer']!r} != real {r['stdout']!r}")
 
-progression.check(LEVELS[0], err)
+progression.check([l for l in LEVELS if l["id"] in REWRITTEN], err)
 
 print(stats)
 if errors:
