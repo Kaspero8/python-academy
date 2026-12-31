@@ -52,7 +52,7 @@ Google просит адрес сайта и политику конфиденц
 - `PA_GOOGLE_CLIENT_ID`: Client ID
 - `PA_GOOGLE_CLIENT_SECRET`: Client secret
 
-После этого следующая сборка для компьютера выйдет со входом через Google.
+Затем пересоберите версию для компьютера уже с ключом: на странице [Actions](https://github.com/Kaspero8/python-academy/actions/workflows/desktop.yml) откройте последний запуск для main и нажмите **Re-run all jobs**. Файлы в релизе заменятся на сборку со входом через Google.
 
 ## Для разработчика
 
