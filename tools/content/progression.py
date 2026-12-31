@@ -59,7 +59,8 @@ INTRODUCED = {
     "connect": "l5_04", "execute": "l5_04", "executemany": "l5_04", "fetchone": "l5_04", "fetchall": "l5_04", "commit": "l5_04b",
     "fnmatch": "l5_06b", "splitlines": "l5_07b", "assert": "l5_09", "main": "l5_09b", "assertEqual": "l5_09b",
     "assertTrue": "l5_09b", "assertFalse": "l5_09b", "assertRaises": "l5_09b", "defaultTestLoader": "l5_09b",
-    "basicConfig": "l5_10b", "info": "l5_10b", "warning": "l5_10b", "debug": "l5_10b", "error": "l5_10b",
+    "basicConfig": "l5_10b", "info": "l5_10b", "warning": "l5_10b", "debug": "l5_10b", "error": "l5_10b", "__import__": "l5_07", "repr": "l5_10", "reverse": "l2_03b",
+    "loadTestsFromTestCase": "l5_09b", "TextTestRunner": "l5_09b", "run": "l5_09b", "countTestCases": "l5_09b",
 }
 
 
