@@ -3,7 +3,7 @@ from course_lib import *
 LEVEL = {
     "id": 3,
     "title": "Функции",
-    "description": "Как упаковывать код в функции: параметры, return, области видимости, lambda, рекурсия и встроенные функции.",
+    "description": "Как дать имя куску кода и вызывать его, когда нужно. Параметры, return, lambda и рекурсия.",
     "lessons": [],
 }
 L = LEVEL["lessons"]

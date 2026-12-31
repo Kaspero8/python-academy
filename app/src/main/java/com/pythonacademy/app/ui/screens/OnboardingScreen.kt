@@ -61,7 +61,7 @@ object PlanBuilder {
         val avgLesson = (course?.lessons?.map { it.minutes + 20 }?.average() ?: 35.0)
         val lessonsPerWeek = perDay * 6 / avgLesson
         val start = when (s.experience) {
-            "none" -> "Начните с первого урока — объясняем всё с нуля."
+            "none" -> "Начните с первого урока. Опыт не нужен, всё объясним по порядку."
             "little" -> "Пройдите уровень 1 в быстром темпе: тесты помогут понять, что уже знаете."
             else -> "Можно быстро пройти тесты уровней 1–2 и сосредоточиться на функциях и продвинутых темах."
         }
@@ -99,11 +99,11 @@ fun OnboardingScreen(vm: AppViewModel, onDone: () -> Unit) {
                     Text("🐍", style = MaterialTheme.typography.displayLarge)
                     Text("Добро пожаловать в Python Academy", style = MaterialTheme.typography.headlineSmall)
                     Text(
-                        "Это ваш личный преподаватель Python: от первой строки кода до реальных проектов. " +
-                            "Теория простым языком, настоящий Python прямо в телефоне, задачи с проверкой, конспекты для тетради и серия занятий 🔥.",
+                        "Здесь учатся программировать с нуля. Прочитали короткий урок, запустили пример, решили несколько задач. " +
+                            "Приложение проверит ответ и подскажет, если застрянете.",
                         style = MaterialTheme.typography.bodyLarge,
                     )
-                    Text("Ответьте на 4 вопроса — и мы составим план обучения.", style = MaterialTheme.typography.bodyLarge)
+                    Text("Ответьте на 4 вопроса, и мы составим план занятий.", style = MaterialTheme.typography.bodyLarge)
                     OutlinedTextField(name, { name = it.take(30) }, label = { Text("Как к вам обращаться? (необязательно)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 }
                 1 -> Question("Есть ли у вас опыт программирования?", SettingsLabels.experience, experience) { experience = it }

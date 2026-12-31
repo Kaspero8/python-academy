@@ -164,7 +164,12 @@ def add_to(levels):
     known = {les["id"] for lv in levels for les in lv["lessons"]}
     assert not set(NOTES) - known, set(NOTES) - known
     for lv in levels:
-        if lv["id"] < 2:
+        if lv["id"] == 1:
+            # У уровня 1 своя теория (beginner/), добавляем только последнюю подсказку.
+            for t in (t for les in lv["lessons"] for t in les["tasks"]):
+                extra = _code_hint(t)
+                if extra:
+                    t["hints"] = [*t["hints"], extra]
             continue
         for les in lv["lessons"]:
             data = deep.get(les["id"])
