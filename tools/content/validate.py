@@ -4,6 +4,7 @@
 - каждое эталонное решение проходит все тесты;
 - код в заданиях «Найди ошибку»/«Дополни» не проходит тесты (ошибка действительно есть);
 - ответы «Предскажи вывод» и текстовые вопросы тестов совпадают с реальным выводом;
+- уровень 1: в коде только то, что уже объяснили (progression.py);
 - структура: 5–10 заданий, 3+ вопросов, уникальные id, объяснения строк примеров.
 """
 import json, os, sys, tempfile
@@ -12,6 +13,7 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, "..", "..", "app", "src", "main", "python"))
 import pa_runner
 from build import load_levels
+import progression
 
 pa_runner.set_sandbox(tempfile.mkdtemp())
 errors = []
@@ -23,7 +25,8 @@ def err(where, msg):
     errors.append(f"{where}: {msg}")
 
 
-for lv in load_levels():
+LEVELS = load_levels()
+for lv in LEVELS:
     for les in lv["lessons"]:
         lid = les["id"]
         stats["lessons"] += 1
@@ -31,6 +34,7 @@ for lv in load_levels():
         ids.add(lid)
         if not (5 <= len(les["tasks"]) <= 10): err(lid, f"tasks count {len(les['tasks'])}")
         if len(les["quiz"]) < 3: err(lid, "quiz < 3")
+        if lv["id"] == 1 and sum(t["difficulty"] == "easy" for t in les["tasks"]) < 3: err(lid, "меньше трёх лёгких задач")
         diffs = {t["difficulty"] for t in les["tasks"]}
         if not {"easy", "medium", "hard"} <= diffs: err(lid, f"difficulties {diffs}")
         for i, e in enumerate(les["examples"]):
@@ -70,6 +74,8 @@ for lv in load_levels():
                 r = json.loads(pa_runner.run(qq["code"], "", 5))
                 if pa_runner.normalize_output(r["stdout"]) != pa_runner.normalize_output(qq["answer"]):
                     err(f"{lid} quiz {qi+1}", f"answer {qq['answer']!r} != real {r['stdout']!r}")
+
+progression.check(LEVELS[0], err)
 
 print(stats)
 if errors:

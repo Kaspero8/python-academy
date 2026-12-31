@@ -74,7 +74,7 @@ test('все эталонные решения проходят проверку
     if (r.passed !== r.total) fails.push(`${t.id}: ${r.passed}/${r.total} ${r.results.find((x) => !x.passed)?.reason || ''}`);
   });
   assert.deepEqual(fails, []);
-  assert.equal(tasks.length, 424);
+  assert.equal(tasks.length, 523);
 });
 
 test('input() спрашивает пользователя во время работы', async () => {

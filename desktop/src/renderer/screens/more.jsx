@@ -501,7 +501,7 @@ export function Onboarding() {
       <div class="onb-card">
         <Emoji name="snake" size={72} />
         <h1>Python Academy</h1>
-        <p class="muted">Курс Python с нуля: {app.course.lessons.length} уроков, {app.course.totalTasks} задач и настоящий Python прямо в приложении — ничего устанавливать не нужно.</p>
+        <p class="muted">Здесь учатся программировать с нуля. Прочитали короткий урок, запустили пример, решили несколько задач. Приложение проверит ответ и подскажет, если застрянете. Python уже внутри, ставить ничего не нужно.</p>
         <label class="field"><span>Как к вам обращаться?</span><input autofocus value={name} onInput={(e) => setName(e.currentTarget.value)} placeholder="Имя (можно пропустить)" onKeyDown={(e) => e.key === 'Enter' && finish()} /></label>
         <div class="field">
           <span>Сколько минут в день готовы заниматься?</span>
