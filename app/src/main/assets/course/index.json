@@ -1,12 +1,12 @@
 {
- "version": 4,
+ "version": 5,
  "format": 1,
  "levels": [
   {
    "id": 1,
    "title": "Основы программирования",
    "file": "level1.json",
-   "lessons": 15
+   "lessons": 30
   },
   {
    "id": 2,

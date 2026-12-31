@@ -3,7 +3,7 @@ from course_lib import *
 LEVEL = {
     "id": 5,
     "title": "Практический Python",
-    "description": "JSON, HTTP и REST API, базы данных SQLite и SQL, Git и GitHub, виртуальные окружения и pip, тестирование и отладка.",
+    "description": "То, с чем программист работает каждый день: запросы к сайтам, базы данных, Git, установка библиотек, тесты и поиск ошибок.",
     "lessons": [],
 }
 L = LEVEL["lessons"]
