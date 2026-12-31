@@ -1,29 +1,6 @@
-"""
-Подробные разборы тем (добавлены в версии курса 3).
-
-После первого уровня темы и задачи становятся заметно сложнее, а короткой
-теории не хватало, чтобы решить задачу самостоятельно. Поэтому к каждому
-уроку уровней 2–6 добавляются:
-
-- теория «по шагам»: как Python выполняет код, с таблицами состояния
-  переменных; разбор похожей задачи «от условия к коду»; шаблоны решений;
-  частые ошибки с неправильным и правильным кодом;
-- ещё один пример с построчным объяснением (validate.py его запускает);
-- подсказки-лестница к задачам: сначала план решения словами (написан
-  вручную в deep/levelN.py), затем прежние подсказки, а последней —
-  каркас решения или точное место ошибки (строятся автоматически из
-  эталонного решения, поэтому всегда с ним согласованы).
-
-Содержимое уроков лежит в deep/level2.py … deep/level6.py: в каждом словарь
-LESSONS = {id_урока: dict(theory=..., example=ex(...), plans={id_задачи: ...})}.
-"""
+"""Последняя подсказка к каждой задаче: каркас решения или точное место ошибки."""
 import difflib
-import importlib
 import re
-
-from course_lib import d
-
-LEVEL_MODULES = [f"deep.level{i}" for i in range(2, 7)]
 
 # Строки, которые в каркасе остаются как есть.
 _KEEP = re.compile(r"^(def |class |import |from |global |nonlocal |@|else:|try:|finally:|break$|continue$|pass$|return$)")
@@ -134,64 +111,9 @@ def _code_hint(t):
     return None
 
 
-def load_lessons():
-    lessons = {}
-    for name in LEVEL_MODULES:
-        try:
-            mod = importlib.import_module(name)
-        except ModuleNotFoundError:
-            continue
-        for lid, data in mod.LESSONS.items():
-            assert lid not in lessons, lid
-            lessons[lid] = data
-    return lessons
-
-
-def _extend_note(les, extra):
-    """Шпаргалка к конспекту (версия курса 4): дополняем только существующие поля,
-    поэтому новое видно и в старых версиях приложения."""
-    n = les["note"]
-    n["rules"] = list(n["rules"]) + list(extra.get("rules", []))
-    if extra.get("syntax"):
-        n["syntax"] = (n["syntax"].rstrip() + "\n\n" + d(extra["syntax"])).strip("\n")
-    n["remarks"] = list(n["remarks"]) + list(extra.get("remarks", []))
-
-
-REWRITTEN = {1, 2, 3, 4, 5}
-
-
 def add_to(levels):
-    """Дополняет уроки уровней 2–6 (вызывается из build.load_levels после остальных дополнений)."""
-    deep = load_lessons()
-    from deep.notes import NOTES
-    known = {les["id"] for lv in levels for les in lv["lessons"]}
-    assert not set(NOTES) - known, set(NOTES) - known
-    for lv in levels:
-        if lv["id"] in REWRITTEN:
-            # У переписанных уровней своя теория (beginner/), добавляем только последнюю подсказку.
-            for t in (t for les in lv["lessons"] for t in les["tasks"]):
-                extra = _code_hint(t)
-                if extra:
-                    t["hints"] = [*t["hints"], extra]
-            continue
-        for les in lv["lessons"]:
-            data = deep.get(les["id"])
-            if les["id"] in NOTES:
-                _extend_note(les, NOTES[les["id"]])
-            plans = {}
-            if data:
-                les["theory"] = les["theory"] + "\n\n" + d(data["theory"])
-                if data.get("example"):
-                    les["examples"].append(data["example"])
-                les["minutes"] += data.get("extra_minutes", 10)
-                plans = data.get("plans", {})
-                unknown = set(plans) - {t["id"] for t in les["tasks"]}
-                assert not unknown, (les["id"], unknown)
-            for t in les["tasks"]:
-                hints = list(t["hints"])
-                if t["id"] in plans:
-                    hints.insert(0, d(plans[t["id"]]))
-                extra = _code_hint(t)
-                if extra:
-                    hints.append(extra)
-                t["hints"] = hints
+    """Последняя подсказка к задачам строится из эталонного решения, поэтому всегда с ним согласована."""
+    for t in (t for lv in levels for les in lv["lessons"] for t in les["tasks"]):
+        extra = _code_hint(t)
+        if extra:
+            t["hints"] = [*t["hints"], extra]

@@ -4,7 +4,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 OUT = os.path.join(HERE, "..", "..", "app", "src", "main", "assets", "course")
 # Увеличивайте при каждом изменении курса: приложения скачают его из репозитория.
-COURSE_VERSION = 5
+COURSE_VERSION = 6
 # Формат JSON; увеличивается только при несовместимых изменениях структуры.
 COURSE_FORMAT = 1
 
@@ -15,14 +15,9 @@ def load_levels():
         path = os.path.join(HERE, f"level{i}.py")
         if os.path.exists(path):
             levels.append(importlib.import_module(f"level{i}").LEVEL)
-    # Дополнения курса версии 2: задачи «Допиши код» и этапы проектов.
-    import complete_tasks
-    import project_stages
-    complete_tasks.add_to(levels)
-    project_stages.add_to(levels)
-    # Версия 3: подробные разборы тем уровней 2–6 и подсказки-лестница к задачам.
-    import deep_dive
-    deep_dive.add_to(levels)
+    # К задачам добавляется последняя подсказка: каркас решения или место ошибки.
+    import last_hint
+    last_hint.add_to(levels)
     return levels
 
 

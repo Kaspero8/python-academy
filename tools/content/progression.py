@@ -61,6 +61,16 @@ INTRODUCED = {
     "assertTrue": "l5_09b", "assertFalse": "l5_09b", "assertRaises": "l5_09b", "defaultTestLoader": "l5_09b",
     "basicConfig": "l5_10b", "info": "l5_10b", "warning": "l5_10b", "debug": "l5_10b", "error": "l5_10b", "__import__": "l5_07", "repr": "l5_10", "reverse": "l2_03b",
     "loadTestsFromTestCase": "l5_09b", "TextTestRunner": "l5_09b", "run": "l5_09b", "countTestCases": "l5_09b",
+    # уровень 6
+    "?": "l6_01", "truediv": "l6_01", "findall": "l6_01b", "randbelow": "l6_02", "SystemRandom": "l6_02", "log2": "l6_02b",
+    "partition": "l6_03", "isascii": "l6_04", "groups": "l6_05", "match": "l6_05", "sub": "l6_05",
+    "feed": "l6_05b", "urljoin": "l6_05b", "DictWriter": "l6_05b", "writeheader": "l6_05b",
+    "Path": "l6_06", "mkdir": "l6_06", "iterdir": "l6_06", "write_text": "l6_06", "exists": "l6_06", "with_name": "l6_06",
+    "is_file": "l6_06", "move": "l6_06", "walk": "l6_06b", "makedirs": "l6_06b", "getsize": "l6_06b", "listdir": "l6_06b",
+    "isfile": "l6_06b", "splitext": "l6_06b", "sha256": "l6_06b", "hexdigest": "l6_06b", "rglob": "l6_06b", "read_bytes": "l6_06b",
+    "relative_to": "l6_06b", "as_posix": "l6_06b", "escape": "l6_07", "HTTPStatus": "l6_08", "parse_qs": "l6_08b",
+    "HTTPServer": "l6_08b", "send_response": "l6_08b", "send_header": "l6_08b", "end_headers": "l6_08b", "serve_forever": "l6_08b",
+    "token_hex": "l6_09b", "executescript": "l6_09b", "vars": "l6_10",
 }
 
 

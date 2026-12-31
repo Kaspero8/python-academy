@@ -1,5 +1,5 @@
 {
- "version": 5,
+ "version": 6,
  "format": 1,
  "levels": [
   {
@@ -12,31 +12,31 @@
    "id": 2,
    "title": "Структуры данных",
    "file": "level2.json",
-   "lessons": 9
+   "lessons": 35
   },
   {
    "id": 3,
    "title": "Функции",
    "file": "level3.json",
-   "lessons": 7
+   "lessons": 18
   },
   {
    "id": 4,
    "title": "Продвинутый Python",
    "file": "level4.json",
-   "lessons": 14
+   "lessons": 36
   },
   {
    "id": 5,
    "title": "Практический Python",
    "file": "level5.json",
-   "lessons": 10
+   "lessons": 24
   },
   {
    "id": 6,
    "title": "Реальные проекты",
    "file": "level6.json",
-   "lessons": 10
+   "lessons": 20
   }
  ]
 }

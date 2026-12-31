@@ -15,7 +15,6 @@ sys.path.insert(0, os.path.join(HERE, "..", "..", "app", "src", "main", "python"
 import pa_runner
 from build import load_levels
 import progression
-from deep_dive import REWRITTEN
 
 pa_runner.set_sandbox(tempfile.mkdtemp())
 errors = []
@@ -39,8 +38,8 @@ for lv in LEVELS:
         ids.add(lid)
         if not (5 <= len(les["tasks"]) <= 10): err(lid, f"tasks count {len(les['tasks'])}")
         if len(les["quiz"]) < 3: err(lid, "quiz < 3")
-        if lv["id"] in REWRITTEN and sum(t["difficulty"] == "easy" for t in les["tasks"]) < 3: err(lid, "меньше трёх лёгких задач")
-        if lv["id"] <= 5 and not any(t["kind"] == "complete" for t in les["tasks"]): err(lid, "нет задачи «Допиши код»")
+        if sum(t["difficulty"] == "easy" for t in les["tasks"]) < 3: err(lid, "меньше трёх лёгких задач")
+        if not any(t["kind"] == "complete" for t in les["tasks"]): err(lid, "нет задачи «Допиши код»")
         diffs = {t["difficulty"] for t in les["tasks"]}
         if not {"easy", "medium", "hard"} <= diffs: err(lid, f"difficulties {diffs}")
         for i, e in enumerate(les["examples"]):
@@ -81,7 +80,7 @@ for lv in LEVELS:
                 if pa_runner.normalize_output(r["stdout"]) != pa_runner.normalize_output(qq["answer"]):
                     err(f"{lid} quiz {qi+1}", f"answer {qq['answer']!r} != real {r['stdout']!r}")
 
-progression.check([l for l in LEVELS if l["id"] in REWRITTEN], err)
+progression.check(LEVELS, err)
 
 print(stats)
 if errors:

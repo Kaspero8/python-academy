@@ -15,10 +15,10 @@ fs.rmSync(out);
 const index = JSON.parse(fs.readFileSync(path.join(root, 'gen', 'course', 'index.json'), 'utf8'));
 const course = d.indexCourse({ version: index.version, levels: index.levels.map((l) => JSON.parse(fs.readFileSync(path.join(root, 'gen', 'course', l.file), 'utf8'))) });
 
-test('структура курса: 6 уровней, 80 уроков, 523 задачи', () => {
+test('структура курса: 6 уровней, 163 урока, 922 задачи', () => {
   assert.equal(course.levels.length, 6);
-  assert.equal(course.lessons.length, 80);
-  assert.equal(course.totalTasks, 523);
+  assert.equal(course.lessons.length, 163);
+  assert.equal(course.totalTasks, 922);
 });
 
 test('серия считается по дням подряд и прерывается после пропуска', () => {
